@@ -288,7 +288,7 @@ growing — were not modelled.
 | Tests session → build session | New session: the implementer must not have written its own oracle. |
 | Ticket → next ticket | New session; each ticket is self-contained. |
 | A session left waiting | A large session idle for about an hour is compacted on its own; when you return, type `Re-read specs/<slug>.md before continuing.`, or turn it off in `/config` → Idle compaction. |
-| Context getting long | Mid-phase, keep going or hand a scoped piece to a subagent. At a boundary, prefer continuing or `/clear`; `/compact` is the last option (Pocock's `ask-matt`). After any compaction, type `Re-read specs/<slug>.md before continuing.` Scope limits live in the spec file because compaction is reported to drop them more often than requirements — one external study, not verified here. |
+| Context getting long | Mid-phase, keep going. A subagent is for noisy output — a broad scan, long logs — not for saving context: Claude Code's best practices list "Use subagents to protect your context window" among what you can stop doing. At a boundary, prefer continuing or `/clear`; `/compact` is the last option (Pocock's `ask-matt`). After any compaction, type `Re-read specs/<slug>.md before continuing.` — you, not the command: in the lab, the same instruction placed in `/harness:task` survived compaction in the summary and the agent re-read the spec in 0 of 3 runs. Scope limits live in the spec file because compaction is reported to drop them more often than requirements — one external study measured that, a second found compaction summaries keep few of the details a task needs; not verified here. |
 
 ## Large, multi-component repositories
 

@@ -1,29 +1,30 @@
-Ignoring 3 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.L5clmbEkBY/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
-I've set up the Claude Code harness for the project and committed it on a new branch, `harness-setup` (commit `1675db8`). The repo was empty, so I treated it as a new, long-lived project with three planned parts: the HTTP API, the background worker and the web frontend.
+Ignoring 3 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.m3KIZ6SShB/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+The harness is set up and committed on `master` as `7d05a18`. I checked it with a headless session: it reads the settings without errors, and asked what proves the project works and what it must never do, it answers from `CLAUDE.md`.
+
+**What I found:** the repo was empty apart from one placeholder commit. You described three parts (Python HTTP API, Python background worker, TypeScript web frontend) to be built over months. The `mattpocock-skills` plugin is already installed.
 
 **What I added:**
-- **`CLAUDE.md`** (62 lines): the project's rules for Claude. It covers what needs your approval, what is never allowed, how work is done, and where specs, decisions and glossary terms go. The project name, purpose and commands are marked `TBD` until the stack exists, because I didn't want to invent them.
+- **`CLAUDE.md`** (70 lines): what the project is, a command section, boundaries, how we work, and where project knowledge goes.
+  - Every command is an honest `TBD` until the stack exists, so nothing is invented.
+  - The API ↔ worker and API ↔ frontend contracts each need a check both sides run, and changing one needs an ADR (decision record) first.
 - **`.claude/settings.json`**:
-  - **Blocked:** reading or editing `secrets/**`, `.env.prod` and `.env.production`; editing `.git/`; force-push; `git reset --hard`.
-  - **Asks first:** push, rebase and amend.
-  - **Memory:** Claude's automatic memory is off, so project facts stay in files you can review.
-- **`.gitignore`**: personal Claude files and `.env*` files, except `.env.example`.
+  - **Auto memory off**, so project facts live in reviewed files rather than Claude's own notes.
+  - **Blocked:** reading or editing `secrets/`, `.env.prod*` and key files; editing `.git/`; force-push; `git reset --hard`.
+  - **Asks first:** push, rebase, amend, and edits under `migrations/` and `.github/`.
 
-**Left out on purpose:** per-component `CLAUDE.md` files, folders for the planned components, a glossary and decision records. Each gets created when there is real content for it. I also added no custom agents, hooks, commands or skills.
-
-**Checks:** a fresh Claude session correctly reported that there is no proof-it-works command yet. It also listed the "never" rules correctly. The settings check found no broken rules. The one warning was expected: the three always-allowed git commands (status, diff, log) are ignored until you trust this workspace once in an interactive session.
+**Left out on purpose:** per-component `CLAUDE.md` files and their directories (no component exists on disk yet), a glossary and ADRs (no term or decision yet), and any custom agents, hooks or skills.
 
 **Open questions** (also in the commit message):
-1. The project's name, purpose and users.
-2. What must never happen in this system (data loss, exposing personal data, a job running twice?).
-3. Which other paths are sensitive: production config, the migrations folder, third-party code copied into the repo.
-4. The stack: API framework, queue for the worker, frontend framework, database, Python and JS package managers, and repo layout.
-5. The one command that proves the whole project works.
-6. How the API, frontend and worker agree on their interfaces (OpenAPI, JSON Schema or shared types) and where that file lives, so changes to it require approval.
-7. Where tickets should be tracked: GitHub, GitLab or local files.
+1. What is the project called, what is it for, and who uses it?
+2. What must never happen in this system, even when inconvenient?
+3. Which other paths are sensitive (production config, vendored code, where migrations live)?
+4. What is the stack: Python framework and package manager, the queue the worker reads from, the database, the frontend framework, monorepo tooling?
+5. What one command proves the whole repo works?
+6. Which tracker should `/setup-matt-pocock-skills` use: GitHub, GitLab or local files?
+7. Do the API, worker and frontend share one set of domain terms (one glossary), or does each need its own?
 
 **Your next steps:**
-- Always start Claude Code from the repository root, or the settings won't load.
-- In `/plugin`, choose whether `mattpocock-skills` updates automatically (it's already installed). Turn off `/tdd` by adding `"deny": ["Skill(mattpocock-skills:tdd)"]` to your user settings, then run `/setup-matt-pocock-skills` to pick the tracker.
-- Start each session with `/harness:start`. Since the scope is still unclear, use `/wayfinder` first, then `/harness:task` for the first feature.
-- As the API, worker and frontend appear on disk, fill in the `TBD` commands. Add a `CLAUDE.md` to each component that has its own commands or rules.
+- Always start Claude Code at the repo root, or the block list doesn't load. Accept the trust dialog once; until then the settings' allow rules are ignored.
+- Add `"deny": ["Skill(mattpocock-skills:tdd)"]` to your **user** settings, choose how the plugin updates, then run `/setup-matt-pocock-skills`.
+- Start each session with `/harness:start`. Start the first feature with `/harness:task`, or `/wayfinder` if the direction is still unclear. Fill in the `TBD` commands and add a component's `CLAUDE.md` once that component exists.
+- Every 3–6 months, or after a model upgrade, ask for an audit of the harness.

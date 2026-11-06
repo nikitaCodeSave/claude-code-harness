@@ -35,7 +35,11 @@ name them here with what they need.>
   Large and still unclear: propose `/wayfinder` first.
 - One implementer at a time — no parallel fan-out on a bounded change.
 - Report "done" with the command and its output, not "tests pass".
-- Test order is free, but a test must be able to fail. A bug gets a failing check before the fix.
+- Test order is free, but a test must be able to fail — show it: break the behavior a new test
+  checks, see it fail on its own assertion, not on an import error, then restore the code. A bug
+  gets a failing check before the fix.
+- A new rule the work turns up — a review finding, a slip that came back — becomes a test or a
+  lint check when the code can check it, rather than a new line here.
 - Review: `/code-review` on a substantive diff. High-stakes (security, migrations, parsers,
   invariants): a fresh session reviews the change against the spec — correctness only,
   file:line, at most three rounds, then rethink the approach.

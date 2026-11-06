@@ -207,10 +207,31 @@ repositories carried no `CLAUDE.md`. Two rigs:
 - **One implementer at a time.** A pipeline with grilling, tickets, `/tdd` and 12–22 subagents
   reached the same acceptance at 3.1–4.4× the cost of a sequential flow (factors not separated); a
   controlled external study that isolated parallelism saw parallel subagents lose resolve rate on
-  bounded tasks.
+  bounded tasks. A second one (ParallACT) ran Claude Code on a frontier model in a real repository
+  with two requirements that touch the same code: agents working them in parallel met both in 16%
+  of conflicting pairs and 57% of complementary ones, one agent holding both in 62% and 86%.
 - **No test-first ritual.** A flow without it (with acceptance tests from a separate session)
   stayed within 0.05 mutation score of a `/tdd` pipeline; an external study found no gain at
   3–8.5× the tokens. A test must be able to fail, and "done" comes with the command and its output.
+- **A test shows it can fail**: break the behavior it checks, see it fail on its own assertion,
+  restore the code. In the same-session flow the agent that wrote the code also writes its tests,
+  and such tests repeat the code's mistakes — in an external study, tests generated after faulty
+  code found 14% of its errors against 25% for tests generated independently. Proving a check can
+  fail is shared practice: mutation testing (Thoughtworks Technology Radar: Adopt, with agents
+  running it in their loop), Paul Hammant's harness running each new test against the previous
+  commit, Compound Engineering keeping a check only if it fails on the defect in a throwaway copy,
+  and mattpocock-skills' `diagnosing-bugs` diffing a forced mutation against a pristine copy before
+  trusting a red test. The lab has not measured its effect on acceptance.
+- **A new rule the code can check becomes a check**, not a new line of prose; the prohibitions
+  under *Boundaries* stay where they are. First-party guidance: "If
+  something has to happen every time, make it a hook, a deny rule, or a managed setting. CLAUDE.md
+  is for guidelines, and Claude is allowed to decide a guideline doesn't apply." Thoughtworks keeps
+  agent instruction bloat on Caution: "First, convert any instructions you can into deterministic
+  hooks or checks." Compound Engineering holds a lesson "in its cheapest durable form" — a test or
+  lint rule before a standard or a document; mattpocock-skills' `/retro` sends a mechanical
+  violation to a linter or CI. In an external study of `/retro`, harness changes proposed after a
+  session removed the problem they targeted in 2 of 7 cases that could be judged and reduced it in
+  one more. The lab has not measured the line.
 - **Knowledge in files**: terms in the glossary, decisions — including ones stated "for later" — in
   ADRs, read before touching an area (multi-session). A frontier model kept earlier decisions in
   3 of 3 runs without the rule — it wrote them into a file on its own — and in 3 of 3 with it, at

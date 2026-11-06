@@ -8,6 +8,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
+## [3.4.0] — 2026-11-06
+
+*How we work* says how a test shows it can fail, and where a rule the work turns up goes; the
+manual stops suggesting a subagent to save context. The commands' prompts are unchanged — they are
+the measured ones.
+
+### Added
+- **A new rule the work turns up becomes a check.** A review finding or a slip that came back
+  becomes a test or a lint check when the code can check it, rather than a new line in
+  `CLAUDE.md`; the prohibitions under *Boundaries* stay where they are. Grounds in the README:
+  Claude Code's best practices ("If something has to happen every time, make it a hook, a deny
+  rule, or a managed setting"), Thoughtworks Technology Radar keeping agent instruction bloat on
+  Caution, Compound Engineering's "cheapest durable form", mattpocock-skills' `/retro`, and an
+  external study where harness changes proposed after a session removed the targeted problem in 2
+  of 7 judged cases. The lab has not measured the line.
+
+### Changed
+- **"A test must be able to fail" now says how to show it**: break the behavior a new test checks,
+  see it fail on its own assertion rather than an import error, restore the code. In the
+  same-session flow the agent that wrote the code writes its tests too, and an external study found
+  tests generated after faulty code catch about half the errors that independently generated tests
+  catch. The practice is shared by mutation testing (Radar: Adopt), Paul Hammant's harness,
+  Compound Engineering and mattpocock-skills' `diagnosing-bugs`; its effect on acceptance has not
+  been measured.
+- **The manual no longer offers a subagent for a long context.** *Context getting long* said to
+  hand a scoped piece to a subagent mid-phase; Claude Code's best practices list "Use subagents to
+  protect your context window" among what you can stop doing, and the kit's own position is one
+  implementer at a time. A subagent stays the tool for noisy output. The note on compaction
+  dropping scope limits now cites a second external study, and says why re-reading the spec after
+  a compaction stays a line you type: in the lab, the same instruction placed in `/harness:task`
+  survived compaction in the summary, and the agent re-read the spec in 0 of 3 runs (1 of 3
+  without it).
+- **Measured and not added:** a line telling the agent to follow the code when `CLAUDE.md` is
+  stale. With a stale project `CLAUDE.md`, sessions on both a frontier and a mid-tier model followed
+  the code in every decision in all 9 runs without the line (and in all 9 with it), named the
+  mismatch, and still built a spec that departs from the code on purpose (one small fixture, three
+  runs per cell).
+- **README grounds for one implementer at a time** add ParallACT: with Claude Code on a frontier
+  model in a real repository, parallel agents met two interacting requirements in 16% of
+  conflicting pairs and 57% of complementary ones, against 62% and 86% for one agent.
+
 ## [3.3.0] — 2026-10-30
 
 A decision is written when it is made, with the change that applies it; `/harness:wrap` only

@@ -23,3 +23,11 @@ _Avoid_: audit mode
 **Harness review**:
 What `/harness:start` proposes when nothing is in flight and an open issue labelled `harness` has at least one comment, so the same observation came up twice. Each fix goes through `/harness:task` with that issue. It comes when observations accumulate, not on a schedule, and it is not the **harness audit**.
 _Avoid_: periodic review
+
+**Transition narrative**:
+Text in a document that narrates a change instead of describing the present: a before and after, a "now" set against an old state, a date or a version in running prose. `/harness:wrap` greps the markdown a session changed for it and skips ADRs, `CHANGELOG.md` and `docs/research/`, whose dates hold the history of decisions.
+_Avoid_: history phrasing
+
+**Observation**:
+A case from a session where the owner corrected the agent or the agent repeated itself, filed by `/harness:wrap` after the owner confirms: as a comment on the open issue labelled `harness` with the same case, or as a new one. Two cases on one issue are what lets `/harness:start` propose a **harness review**.
+_Avoid_: retro note, session feedback

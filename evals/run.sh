@@ -3,6 +3,7 @@
 #
 #   ./run.sh mech      static checks (seconds, free)
 #   ./run.sh sessions  three headless runs A/B/C (~10 min, uses the subscription)
+#   ./run.sh hook      headless sessions on the SessionStart hook (~1 min, uses the subscription)
 #   ./run.sh all
 set -uo pipefail
 R="$(cd "$(dirname "$0")" && pwd)"
@@ -13,7 +14,10 @@ ONLY="${KIT_SESSIONS:-a1 b1 c1}"   # subset, e.g. KIT_SESSIONS="a1 b1"
 
 run_mech() {
   echo "== mechanical =="
-  "$R/mech/kit_consistency.sh" && echo "mechanical: PASS" || { echo "mechanical: FAIL"; return 1; }
+  local ok=0
+  "$R/mech/kit_consistency.sh" || ok=1
+  python3 "$R/mech/session_start_hook.py" || ok=1
+  [ "$ok" = 0 ] && echo "mechanical: PASS" || { echo "mechanical: FAIL"; return 1; }
 }
 
 session() { # id fixture permission-mode prompt
@@ -76,9 +80,18 @@ run_sessions() {
   [ "$fails" -eq 0 ]
 }
 
+# the hook's sessions are its acceptance tests (#3): the transcript carries the flow, the model
+# names /harness:start without calling it an injection, nothing without the marker, once more
+# after /clear and /compact, under both install paths
+run_hook() {
+  echo "== hook sessions (~1 min) =="
+  python3 -m pytest -q -m headless -p no:cacheprovider "$KIT/tests/acceptance/hook-supplies-flow"
+}
+
 case "$MODE" in
   mech) run_mech ;;
   sessions) run_sessions ;;
-  all) run_mech && run_sessions ;;
-  *) echo "usage: $0 [mech|sessions|all]"; exit 2 ;;
+  hook) run_hook ;;
+  all) run_mech && run_sessions && run_hook ;;
+  *) echo "usage: $0 [mech|sessions|hook|all]"; exit 2 ;;
 esac

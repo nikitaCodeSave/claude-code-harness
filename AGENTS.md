@@ -9,11 +9,16 @@ anything; it carries what the file tree cannot tell you. Claude Code additionall
 
 - `.claude-plugin/marketplace.json` (repo root) is the **marketplace catalog**. Each plugin's own
   manifest is `plugins/<name>/.claude-plugin/plugin.json`.
-- There is **one plugin**: `plugins/harness/`. Everything in it is a skill under `skills/`: the
-  setup skill with its templates (`skills/harness/SKILL.md`, `skills/harness/templates/`) and the
+- There is **one plugin**: `plugins/harness/`. Its skills live under `skills/`: the setup skill
+  with its templates (`skills/harness/SKILL.md`, `skills/harness/templates/`) and the
   user-invoked commands of the flow (`skills/<command>/SKILL.md`, each with
   `disable-model-invocation: true`, so they cost no context until typed). Never put a `SKILL.md` at
   the plugin root: once `skills/` exists, Claude Code no longer loads it (M8 checks this).
+- Its one hook lives under `hooks/`: `hooks/hooks.json` declares a `SessionStart` command hook
+  (`plugin.json` states that path), and `hooks/session-start.sh` supplies `hooks/flow.md`, the flow
+  text, where a `CLAUDE.md` between the session's directory and the repository root has a line that
+  is exactly `<!-- harness -->`; everywhere else it is silent. The mechanical suite runs it through
+  the command `hooks.json` declares — keep that seam, the acceptance tests plant defects there.
 - `.claude/` at the repo root is this repository's **own** dev harness. It is not part of the
   plugin and never ships.
 - `~/.claude/skills/harness` on the maintainer's machine is a **symlink to
@@ -21,6 +26,8 @@ anything; it carries what the file tree cannot tell you. Claude Code additionall
 - `evals/` is the kit's own regression suite — mechanical checks plus three headless sessions on
   fixtures, with criteria written before the runs. Dev harness, never shipped. **A test whose
   mechanism the kit has retired is deleted, not kept green.**
+- `tests/acceptance/<slug>/` holds a ticket's acceptance tests, committed before its build and
+  read-only for it. Dev harness, never shipped.
 
 ## Commands
 
@@ -32,9 +39,11 @@ anything; it carries what the file tree cannot tell you. Claude Code additionall
 # manifest validation
 claude plugin validate .
 
-# regression suite — mech: seconds, free, before every release; sessions: ~10 min, after changing SKILL.md or templates
+# regression suite — mech: seconds, free, before every release; sessions: ~10 min, after changing SKILL.md or templates;
+# hook: about a minute, after changing anything under plugins/harness/hooks/ (both use the subscription)
 ./evals/run.sh mech
 ./evals/run.sh sessions
+./evals/run.sh hook
 ```
 
 Done = `./evals/run.sh mech` exits 0, `release.sh` completes without a marketplace-drift error,

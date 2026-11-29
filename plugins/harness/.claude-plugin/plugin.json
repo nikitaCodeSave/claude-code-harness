@@ -17,5 +17,6 @@
     "onboarding",
     "monorepo",
     "long-lived-projects"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }

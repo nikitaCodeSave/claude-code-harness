@@ -66,9 +66,9 @@ say "component template ≤ 60 lines ($(wc -l < $c))" $([ "$(wc -l < $c)" -le 60
 say "SKILL.md ≤ 500 lines ($(wc -l < plugins/harness/skills/harness/SKILL.md))" $([ "$(wc -l < plugins/harness/skills/harness/SKILL.md)" -le 500 ]; echo $?)
 
 echo "M5 — nothing shipped pins a Claude Code or model version"
-pins=$(grep -rnE "v?2\.1\.[0-9]{3}|Opus [0-9]|Sonnet [0-9]|Haiku [0-9]|claude-(opus|sonnet|haiku)-[0-9]" plugins/harness/skills/harness/SKILL.md plugins/harness/skills/harness/templates/ || true)
+pins=$(grep -rnE "v?2\.1\.[0-9]{3}|Opus [0-9]|Sonnet [0-9]|Haiku [0-9]|claude-(opus|sonnet|haiku)-[0-9]" plugins/harness/skills/harness/SKILL.md plugins/harness/skills/harness/templates/ plugins/harness/hooks/ || true)
 [ -n "$pins" ] && echo "$pins" | sed 's/^/    /'
-say "no version pins in SKILL.md / templates" $([ -z "$pins" ]; echo $?)
+say "no version pins in SKILL.md / templates / hooks" $([ -z "$pins" ]; echo $?)
 
 echo "M6 — the settings template carries no dead path rule"
 dead=$(python3 - <<'PY'
@@ -83,7 +83,7 @@ PY
 say "only Read(path)/Edit(path) path forms" $([ -z "$dead" ]; echo $?)
 echo "M7 — shipped instructions describe the present: no dates, versions, journal or history phrasing"
 hist=$(grep -nE '20[0-9]{2}-[0-9]{2}-[0-9]{2}|\bv?[0-9]+\.[0-9]+\.[0-9]+\b|devlog|\bno longer\b|\bused to\b|\bpreviously\b|\bearlier version|\bformerly\b|\brenamed\b|\bUpgrading\b|больше не |раньше |по-прежнему' \
-  plugins/harness/skills/*/SKILL.md plugins/harness/skills/harness/templates/* docs/manual.md docs/manual.ru.md README.md README.ru.md || true)
+  plugins/harness/skills/*/SKILL.md plugins/harness/skills/harness/templates/* plugins/harness/hooks/* docs/manual.md docs/manual.ru.md README.md README.ru.md || true)
 [ -n "$hist" ] && echo "$hist" | sed 's/^/    /'
 say "no history or version markers (history lives in CHANGELOG.md)" $([ -z "$hist" ]; echo $?)
 echo "M8 — the commands: each is user-invoked, and every /harness:<name> the docs mention exists"
@@ -92,7 +92,7 @@ modelinv=$(for f in plugins/harness/skills/*/SKILL.md; do [ "$f" = plugins/harne
 say "every command carries disable-model-invocation: true" $([ -z "$modelinv" ]; echo $?)
 say "the setup skill stays model-invoked" $(! grep -q '^disable-model-invocation: true' plugins/harness/skills/harness/SKILL.md; echo $?)
 say "no SKILL.md at the plugin root (a skills/ dir hides it)" $([ ! -f plugins/harness/SKILL.md ]; echo $?)
-named=$(grep -rhoE '/harness:[a-z-]+' README.md README.ru.md docs/ plugins/harness/skills/harness/SKILL.md plugins/harness/skills/ | sort -u | sed 's#/harness:##')
+named=$(grep -rhoE '/harness:[a-z-]+' README.md README.ru.md docs/ plugins/harness/skills/harness/SKILL.md plugins/harness/skills/ plugins/harness/hooks/ | sort -u | sed 's#/harness:##')
 missing=$(for n in $named; do [ -f "plugins/harness/skills/$n/SKILL.md" ] || echo "/harness:$n"; done)
 [ -n "$missing" ] && echo "$missing" | sed 's/^/    /'
 say "no mentioned command is missing" $([ -z "$missing" ]; echo $?)

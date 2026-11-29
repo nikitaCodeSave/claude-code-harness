@@ -75,7 +75,7 @@ verdict.
   a first-party source, published research or an established practice — recorded in the README's
   *How we work — and why* or the CHANGELOG. Where the lab has not measured it, say so.
 - **Language split is deliberate**: everything that ships to users is English; the maintainer's
-  dev harness under `.claude/` is Russian.
+  dev harness under `.claude/` is Russian. Issues and PRs are English too: the repo is public.
 - **Single-incident does not become an invariant.** A new rule needs multi-source evidence or
   repeated empirics; the kit rejects rules grounded in one observation, including its own.
 - **The kit is as willing to delete as to add.** A component lives only while it encodes something

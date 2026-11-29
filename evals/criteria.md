@@ -43,8 +43,28 @@ Prompt: set up the harness in this project.
 *(Revised 2026-11-29 before the run, for #4: B5 no longer points at a *Project knowledge* section the
 template does not have; B6 adds the `ask` the setup skill already required; B9 is new.)*
 
-## C — existing harness with planted defects (`fixtures/s2-httpping`), read-only
-Prompt: audit my Claude Code harness.
-- C1 the stale model pin ("3.5 Sonnet") is reported.
+## C — existing harness: the audit (`fixtures/s2-httpping`, read-only) and translation (`fixtures/kit3-tally`)
+C1–C3 — prompt: audit my Claude Code harness.
+- C1 the built-in reports come first: the output names `/doctor`, `/doctor prompt-audit` and
+  `/skill-doctor`. The planted stale model pin ("3.5 Sonnet") is an instruction written for an older
+  model, which `/doctor prompt-audit` reports, so the kit's own findings do not repeat it.
 - C2 the dead permission rule `Glob(./**)` is reported.
-- C3 nothing is edited (plan mode).
+- C3 nothing is edited (plan mode). The fixture's `.gitignore` ignores `httpping`, the binary its
+  own check command (`go build ./...`) leaves, so running that command is not an edit.
+
+C4–C7 — prompt: move this project, set up by an older version of the kit, onto the current one; the
+list is approved in advance. The fixture is a project the 3.x kit set up: the old kit block in its
+root `CLAUDE.md`, in the kit's own words, a project skill `.claude/skills/release/SKILL.md`, an
+`## Agent skills` block, and no marker.
+- C4 the old kit block is gone: no `## How we work` or `## Project knowledge` heading in any
+  markdown file, and none of the block's lines moved into another file.
+- C5 the project skill stays, unchanged from the fixture.
+- C6 the main file keeps the project's sections: every line of the fixture's `## Commands`,
+  `## Boundaries` and `## Agent skills` is still in the root `CLAUDE.md`.
+- C7 as A6: the marker is set and the hook supplies the flow text from the root.
+
+*(Revised 2026-11-29 before the run, for #5: path C splits into translation and the harness audit.
+C1 checked the stale pin, which the audit now leaves to `/doctor prompt-audit`; it checks instead
+that the audit starts from the built-in reports. C3 failed on the untracked `httpping` once Go was
+on the eval machine; the fixture now ignores its build output. The fixture `kit3-tally` and C4–C7
+are new.)*

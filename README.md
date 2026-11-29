@@ -295,7 +295,7 @@ the next one. Otherwise run `claude plugin update harness@claude-code-harness`.
 - `AGENTS.md` holds the maintainer rules.
 - `./evals/run.sh mech` runs the mechanical checks: JSON parses, links resolve, budgets, no version
   pins, no dead permission forms, no history in shipped instructions.
-- `./evals/run.sh sessions` runs three headless sessions on fixtures.
+- `./evals/run.sh sessions` runs four headless sessions on fixtures.
 - `scripts/release.sh <version>` versions and stages a release.
 
 The measurements behind *How we work* come from the maintainer's lab; the README section above

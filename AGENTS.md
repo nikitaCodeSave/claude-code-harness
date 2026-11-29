@@ -23,7 +23,7 @@ anything; it carries what the file tree cannot tell you. Claude Code additionall
   plugin and never ships.
 - `~/.claude/skills/harness` on the maintainer's machine is a **symlink to
   `plugins/harness/`**, so edits here are live immediately. Edit here, never in a copy.
-- `evals/` is the kit's own regression suite — mechanical checks plus three headless sessions on
+- `evals/` is the kit's own regression suite — mechanical checks plus four headless sessions on
   fixtures, with criteria written before the runs. Dev harness, never shipped. **A test whose
   mechanism the kit has retired is deleted, not kept green.**
 - `tests/acceptance/<slug>/` holds a ticket's acceptance tests, committed before its build and

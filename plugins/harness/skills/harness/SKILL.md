@@ -128,20 +128,51 @@ gotchas and prohibitions stay. `/init` can draft; your job is the cut.
 5. Set up `mattpocock-skills` (§5).
 
 ### C — Existing harness
-1. Ask the operator to run the native audits in their session: `/doctor` (instruction files,
-   settings, agents, hooks, context weight), `/doctor prompt-audit` (instructions written for older
-   models, stale paths and commands, contradicting files) and `/skill-doctor` (skills that go
-   unused, with their context cost). Don't re-derive what they report. Then read everything under
-   `.claude/` and every `CLAUDE.md` / `AGENTS.md`; count plugin mods with the hooks.
-2. Report gaps before editing, worst first, and **edit only after approval**:
-   custom agents or commands duplicating built-ins · hooks that block mid-write · skills restating
-   `CLAUDE.md` · `CLAUDE.md` over budget or carrying derivable content · stale model or version
-   pins · a paraphrased or switched-off `AGENTS.md` (§2) · missing or dead permission rules (§6) ·
-   rulebooks copied into `.claude/docs/` (`workflow.md`, `testing.md`, `docs-discipline.md`) — the
-   flow text replaces them · missing knowledge rules · no tracker · sediment: finished
-   specs left in place, ADRs a newer one contradicts without saying so, glossary terms of dropped
-   work, research notes whose decision is recorded, archive folders · auto memory on.
-3. Apply the approved items, then fill the gaps as in path B. Deleting accumulated data or an
+
+Two operations, run apart. Translation applies where the root `CLAUDE.md` has no marker or an
+instruction file still carries the old kit block; the harness audit runs only when the operator
+asks for one. Asked for an audit in a project that also needs translation, do both, translation's
+list first: the audit then reads the harness the project keeps.
+
+#### Translation — onto the current kit
+
+Translation removes only what the kit now supplies; everything else is the project's.
+
+1. List each change with its file before touching anything:
+   - the old kit block — the `## How we work` and `## Project knowledge` sections, in whichever
+     `CLAUDE.md` or `AGENTS.md` holds them — goes whole, and so does a copy whose headings were
+     translated: recognise it by its content, since the hook (§2) sees only the English headings.
+     None of it moves into another file; the flow text supplies it;
+   - rule sets that retell the flow — `.claude/docs/workflow.md`, `testing.md`,
+     `docs-discipline.md`, a copied working-style block — go: the flow text replaces them;
+   - headings of the project's own sections that were translated go back to their English anchors
+     (`## Commands`, `## Boundaries`, `## Agent skills`), their content unchanged;
+   - the marker goes into the root `CLAUDE.md` if it is missing (§2): without it the hook
+     supplies nothing.
+2. Everything else stays as it is: project skills, rules, checks and settings, the *Commands* and
+   *Boundaries* sections, the `## Agent skills` block and the project's own sections. The main
+   file stays the main file — an `AGENTS.md`-first project keeps `AGENTS.md`, and its `CLAUDE.md`
+   stays a bridge that imports `@AGENTS.md` and carries the marker.
+3. Show the owner the list and act only after they approve it. Removing an actively used skill —
+   a rule set kept as a skill, say — needs its own confirmation, apart from the list's. Then verify
+   as in §7 and record the translation in the commit that carries it (§8).
+
+#### Harness audit — on request
+
+Only when the operator asks for one ("audit my Claude Code harness", §8).
+
+1. The built-in reports come first: ask the operator to run, in their session, `/doctor`
+   (instruction files, settings, agents, hooks, context weight), `/doctor prompt-audit`
+   (instructions written for older models, stale paths and commands, contradicting files) and
+   `/skill-doctor` (skills that go unused, with their context cost). What they report is theirs
+   and is not repeated here. Then read everything under `.claude/`.
+2. Add only what they do not report, worst first: an `AGENTS.md` switched off by a `CLAUDE.md`
+   that does not import it (§2) · dead permission rules, path forms no file check matches (§6) ·
+   copied rule sets, such as `.claude/docs/` rulebooks (translation removes those that retell the
+   flow) · sediment: finished specs left in place, ADRs a newer one contradicts without saying so,
+   glossary terms of dropped work, research notes whose decision is recorded, archive folders ·
+   auto memory on (§2) · no tracker, that is, no `## Agent skills` block (§5).
+3. Remove or edit only what the owner approves, item by item. Deleting accumulated data or an
    actively used skill is confirm-before-acting. A finished spec, research note or glossary term
    goes only after the line-by-line pass of `/harness:wrap` step 4: each line first gets its home.
 

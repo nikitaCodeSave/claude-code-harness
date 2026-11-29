@@ -15,6 +15,8 @@
 !/LICENSE
 !/CHANGELOG.md
 !/docs/
+# the glossary docs/agents/domain.md names; ADRs live under docs/adr/
+!/GLOSSARY.md
 !/scripts/
 !/.gitignore
 !/.gitattributes

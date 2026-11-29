@@ -5,7 +5,7 @@
 # session's directory up to the repository root carries the kit's marker: a line that is exactly
 # `<!-- harness -->`. A marker above the repository root does not count.
 # Silent (no output, exit 0) without the marker, and while that CLAUDE.md still carries the
-# copied kit block of the old template (a `## How we work` or `## Project knowledge` section):
+# old kit block of the 3.x template (a `## How we work` or `## Project knowledge` section):
 # the project is not translated yet, and two versions of the flow must not meet in one context.
 #
 # The output is static — no time, session or git state — so every run is byte-identical.

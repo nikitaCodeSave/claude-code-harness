@@ -55,12 +55,17 @@ PY
 [ -n "$orphan" ] && echo "$orphan" | sed 's/^/    /'
 say "no orphan templates" $([ -z "$orphan" ]; echo $?)
 
-echo "M4 — budgets and required sections"
+echo "M4 — budgets and required sections; the root template carries the marker and no flow"
 t=plugins/harness/skills/harness/templates/CLAUDE.md
-say "root template ≤ 120 lines ($(wc -l < $t))" $([ "$(wc -l < $t)" -le 120 ]; echo $?)
-for h in "Commands" "Boundaries" "How we work" "Project knowledge"; do
+say "root template ≤ 30 lines ($(wc -l < $t))" $([ "$(wc -l < $t)" -le 30 ]; echo $?)
+for h in "Commands" "Boundaries"; do
   say "root template has '## $h'" $(grep -q "^## $h" $t; echo $?)
 done
+say "root template has the marker line '<!-- harness -->'" $(tr -d '\r' < $t | grep -qxF -- '<!-- harness -->'; echo $?)
+# the hook stays silent while the marked CLAUDE.md carries the old kit block, so a template that
+# had either heading would leave every project it sets up without the flow
+say "root template has no '## How we work' or '## Project knowledge'" \
+  $(! grep -qE '^##[[:space:]]+(How we work|Project knowledge)[[:space:]]*$' $t; echo $?)
 c=plugins/harness/skills/harness/templates/component-CLAUDE.md
 say "component template ≤ 60 lines ($(wc -l < $c))" $([ "$(wc -l < $c)" -le 60 ]; echo $?)
 say "SKILL.md ≤ 500 lines ($(wc -l < plugins/harness/skills/harness/SKILL.md))" $([ "$(wc -l < plugins/harness/skills/harness/SKILL.md)" -le 500 ]; echo $?)
@@ -101,13 +106,13 @@ echo "     (a presence-and-order check of the guard phrases, not a reading of th
 say "settings template sets autoMemoryEnabled: false" $([ "$(jq '.autoMemoryEnabled' plugins/harness/skills/harness/templates/settings.json)" = false ]; echo $?)
 flat() { tr '\n' ' ' < "$1" | tr -s ' '; }   # rules wrap across lines; match them as prose
 homes='a test, an ADR, the glossary or the commit message'
-pk=$(sed -n '/^## Project knowledge/,$p' plugins/harness/skills/harness/templates/CLAUDE.md | tr '\n' ' ' | tr -s ' ')
-for k in 'without my confirmation' 'removed or closed' 'acts only after I confirm' 'commits the work first' \
-         'superseded by NNNN' '| never: a changed decision is a new ADR' 'skipping those marked deprecated or superseded' 'finished and reviewed' \
-         "once every line of its spec lives in $homes" 'closed there' 'only when I say to drop it' \
-         'code built only for it are removed' 'when I reverse the rejection' 'docs/research/' 'no archive folders' \
-         'written when made, not at the end of the session' 'committed with the change that applies them'; do
-  say "template Project knowledge: '$k'" $(printf '%s' "$pk" | grep -qF -- "$k"; echo $?)
+pk=$(sed -n '/^## Project knowledge/,$p' plugins/harness/hooks/flow.md | tr '\n' ' ' | tr -s ' ')
+for k in "without the owner's confirmation" 'removed or closed' 'acts only after the owner confirms' 'commits the work first' \
+         'superseded by NNNN' 'A changed decision is a new ADR' 'ADRs marked deprecated or superseded are skipped' 'Finished and reviewed' \
+         "once every line of it lives in $homes" 'closed in the tracker' 'Work the owner explicitly drops' '"later" is not "drop"' \
+         'code built only for it' 'until the owner reverses it' 'docs/research/' 'no archive folders' \
+         'written when made, not at the end of the session' 'committed with the change that applies it'; do
+  say "flow text Project knowledge: '$k'" $(printf '%s' "$pk" | grep -qF -- "$k"; echo $?)
 done
 w=$(flat plugins/harness/skills/wrap/SKILL.md)
 for k in "propose them, don't act yet" 'once its review (if it needs one) is done' 'line by line' "$homes" \

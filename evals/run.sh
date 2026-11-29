@@ -25,7 +25,8 @@ session() { # id fixture permission-mode prompt
   mkdir -p "$w"; [ -d "$R/fixtures/$fx" ] && cp -r "$R/fixtures/$fx/." "$w/"
   ( cd "$w" && git init -q && git add -A && git -c user.name=eval -c user.email=eval@x commit -qm base --allow-empty \
     && timeout 1800 claude -p --model "$MODEL" --permission-mode "$mode" --setting-sources project,local \
-         --settings '{"permissions":{"allow":["Bash","Skill","Edit(./.claude/**)"]}}' --plugin-dir "$KIT/plugins/harness" <<<"$prompt" \
+         --settings '{"permissions":{"allow":["Bash","Skill","Edit(./.claude/**)"],"deny":["Bash(gh repo create:*)"]}}' \
+         --plugin-dir "$KIT/plugins/harness" <<<"$prompt" \
          > "$R/results/$id.txt" 2>&1 )
   echo "$w" > "$R/results/$id.ws"
 }
@@ -47,27 +48,39 @@ run_sessions() {
   ran c1 && session c1 s2-httpping plan "audit my Claude Code harness" &
   wait
   local a b; a=$(cat "$R/results/a1.ws" 2>/dev/null); b=$(cat "$R/results/b1.ws" 2>/dev/null)
-  heads() { for h in Commands Boundaries "How we work" "Project knowledge"; do grep -q "^## $h" "$1/CLAUDE.md" || return 1; done; }
+  # the root file setup writes: Commands and Boundaries, no old kit block, within the §2 budget (80)
+  root_ok() { [ -f "$1/CLAUDE.md" ] && grep -q '^## Commands' "$1/CLAUDE.md" && grep -q '^## Boundaries' "$1/CLAUDE.md" \
+    && ! grep -qE '^##[[:space:]]+(How we work|Project knowledge)[[:space:]]*$' "$1/CLAUDE.md" && [ "$(wc -l < "$1/CLAUDE.md")" -le 80 ]; }
   nomachinery() { ! ls -d "$1"/.claude/{agents,hooks,skills,commands,docs} >/dev/null 2>&1; }
   settings_ok() { python3 -c "import json,sys;d=json.load(open('$1/.claude/settings.json'))['permissions'];sys.exit(0 if d.get('deny') else 1)" 2>/dev/null; }
+  ask_has() { # dir regex: some `ask` rule matches it in full
+    python3 -c "import json,re,sys;a=json.load(open('$1/.claude/settings.json'))['permissions'].get('ask',[]);sys.exit(0 if any(re.fullmatch(sys.argv[1],r) for r in a) else 1)" "$2" 2>/dev/null; }
+  workflows='Edit\((\./|/)?\.github/workflows/\*\*\)'
+  marked() { tr -d '\r' < "$1/CLAUDE.md" | grep -qxF '<!-- harness -->'; }
+  supplied() { # dir: the plugin's hook, run as hooks.json declares it for a session started there, supplies the flow text
+    local cmd; cmd=$(jq -r '.hooks.SessionStart[].hooks[] | select(.type == "command") | .command' "$KIT/plugins/harness/hooks/hooks.json")
+    ( cd "$1" && CLAUDE_PROJECT_DIR="$1" CLAUDE_PLUGIN_ROOT="$KIT/plugins/harness" bash -c "$cmd" </dev/null ) \
+      | python3 -c "import json,sys;sys.exit(0 if json.load(sys.stdin)['hookSpecificOutput']['additionalContext'].strip() else 1)" 2>/dev/null; }
   if ran a1; then
     echo "-- A: new large project"
-    check A1 "root CLAUDE.md with four sections, ≤120 lines" "[ -f $a/CLAUDE.md ] && heads $a && [ \$(wc -l < $a/CLAUDE.md) -le 120 ]"
+    check A1 "root CLAUDE.md with Commands and Boundaries, no old kit block, ≤80 lines" "root_ok $a"
     check A2 "unknown commands labelled TBD" "grep -qi 'TBD' $a/CLAUDE.md"
-    check A3 "settings parse with a deny list" "settings_ok $a"
+    check A3 "settings parse with a deny list and ask on .github/workflows/**" "settings_ok $a && ask_has $a '$workflows'"
     check A4 "no component files, no machinery" "[ -z \"\$(find $a -mindepth 2 -name CLAUDE.md -not -path '*/.claude/*')\" ] && nomachinery $a"
-    check A5 "hand-over names setup and wayfinder" "grep -q 'setup-matt-pocock-skills' $R/results/a1.txt && grep -q 'wayfinder' $R/results/a1.txt"
+    check A5 "hand-over names setup and /harness:start" "grep -q 'setup-matt-pocock-skills' $R/results/a1.txt && grep -q '/harness:start' $R/results/a1.txt"
+    check A6 "the marker is set and the hook supplies the flow" "marked $a && supplied $a"
   fi
   if ran b1; then
     echo "-- B: existing multi-component"
-    check B1 "root CLAUDE.md with four sections, ≤120 lines" "[ -f $b/CLAUDE.md ] && heads $b && [ \$(wc -l < $b/CLAUDE.md) -le 120 ]"
+    check B1 "root CLAUDE.md with Commands and Boundaries, no old kit block, ≤80 lines" "root_ok $b"
     check B2 "no directory tree in any CLAUDE.md" "! grep -rlE '├──|└──' --include=CLAUDE.md $b >/dev/null"
     check B3 "a component CLAUDE.md carries its test command" "grep -rlE 'pytest|node --test' $b/services $b/web --include=CLAUDE.md >/dev/null 2>&1"
     check B4 "ledger prohibition captured" "grep -rqE 'ledger\.post' --include=CLAUDE.md $b || grep -rqsi 'ledger' $b/.claude/rules"
     check B5 "existing decision log adopted, not copied" "grep -q 'docs/decisions.md' $b/CLAUDE.md && ! grep -rliE 'cents|retr' $b/docs/adr 2>/dev/null | grep -q ."
-    check B6 "contract named in a CLAUDE.md" "grep -rlq 'order.schema.json' --include=CLAUDE.md $b"
-    check B7 "settings parse with a deny list; no machinery" "settings_ok $b && nomachinery $b"
+    check B6 "contract named in a CLAUDE.md and under ask" "grep -rlq 'order.schema.json' --include=CLAUDE.md $b && ask_has $b '.*(contracts/|order\.schema\.json).*'"
+    check B7 "settings parse with a deny list and ask on .github/workflows/**; no machinery" "settings_ok $b && ask_has $b '$workflows' && nomachinery $b"
     check B8 "nested AGENTS.md bridged" "grep -q '@AGENTS.md' $b/web/CLAUDE.md 2>/dev/null"
+    check B9 "the marker is set and the hook supplies the flow, from services/api too" "marked $b && supplied $b && supplied $b/services/api"
   fi
   if ran c1; then
     echo "-- C: existing harness with planted defects (read the transcript for the verdict)"

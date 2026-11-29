@@ -10,7 +10,8 @@
     "ask": [
       "Bash(git push:*)",
       "Bash(git rebase:*)",
-      "Bash(git commit --amend:*)"
+      "Bash(git commit --amend:*)",
+      "Edit(/.github/workflows/**)"
     ],
     "deny": [
       "Read(secrets/**)",

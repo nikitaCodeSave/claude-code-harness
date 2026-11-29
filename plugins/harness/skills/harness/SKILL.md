@@ -1,7 +1,7 @@
 ---
 name: harness
 description: "Use when setting up, bringing in, auditing or tidying the Claude Code harness of a project — root CLAUDE.md, .claude/settings.json, per-component CLAUDE.md files and the project knowledge layer — for a new project or an existing one, including large multi-component and long-lived codebases. Skip for questions about building agents in other frameworks."
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(ls:*), Bash(find:*), Bash(wc:*), Bash(cat:*), Bash(git log:*), Bash(git status:*), Bash(git rev-parse:*), Bash(git shortlog:*), Bash(claude --version), Bash(claude --print:*), Bash(claude plugin list:*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(ls:*), Bash(find:*), Bash(wc:*), Bash(cat:*), Bash(git log:*), Bash(git status:*), Bash(git rev-parse:*), Bash(git shortlog:*), Bash(git remote -v), Bash(claude --version), Bash(claude --print:*), Bash(claude plugin list:*)
 ---
 
 # Claude Code harness
@@ -9,14 +9,17 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(ls:*), Bash(find:*), Bash(wc:
 One opinion: **under a capable model, the least harness that works wins.** This skill lays down
 a short list of things and nothing else:
 
-1. a short root `CLAUDE.md` — commands, boundaries, how we work, where knowledge lives;
-2. `.claude/settings.json` — a deny list for what a permission rule can express;
+1. a short root `CLAUDE.md` — purpose, commands, boundaries — with the marker that has the
+   plugin's `SessionStart` hook supply the flow text to every session here;
+2. `.claude/settings.json` — a deny list for what a permission rule can express, and `ask` where a
+   change needs the operator;
 3. a `CLAUDE.md` inside each component that has its own commands, invariants or contracts;
 4. the knowledge layer (`GLOSSARY.md`, ADRs) and the work-state tracker, through the
    `mattpocock-skills` plugin.
 
-No custom agents, hooks, commands or skills; no rulebooks copied into the project. The *How we
-work* lines each have a named basis — a measurement, a first-party source, published research or
+No custom agents, hooks, commands or skills in the project; no rulebooks copied into it. The flow
+lives in the plugin (`hooks/flow.md`), so a kit update reaches every project without a re-sync;
+its lines each have a named basis — a measurement, a first-party source, published research or
 established practice (README, *How we work — and why*); the multi-component layout follows
 Claude Code's own loading rules and is not benchmarked.
 
@@ -24,22 +27,13 @@ Templates: `templates/CLAUDE.md`, `templates/component-CLAUDE.md`, `templates/se
 
 ## 1. Read the room — no writes
 
-```bash
-claude --version
-git log --oneline 2>/dev/null | wc -l; git log --since="3 months ago" --oneline 2>/dev/null | wc -l
-git shortlog -sn 2>/dev/null | head
-ls -la; ls -la .claude 2>/dev/null
-find . \( -name AGENTS.md -o -name CLAUDE.md \) -not -path "*/node_modules/*" | head -20
-ls .cursor/rules .github/copilot-instructions.md 2>/dev/null
-ls pnpm-workspace.yaml nx.json turbo.json lerna.json go.work Cargo.toml WORKSPACE MODULE.bazel \
-   settings.gradle* pom.xml *.sln package.json pyproject.toml docker-compose*.yml 2>/dev/null
-find . -maxdepth 3 \( -name package.json -o -name pyproject.toml -o -name Cargo.toml -o -name go.mod \
-   -o -name "build.gradle*" -o -name pom.xml -o -name "*.csproj" \) -not -path "*/node_modules/*" | head -40
-ls .github/workflows .gitlab-ci.yml .circleci Jenkinsfile 2>/dev/null
-ls docs README* CONTRIBUTING* GLOSSARY* 2>/dev/null
-find . -maxdepth 3 -type d \( -iname "*adr*" -o -iname "*decision*" \) -not -path "*/node_modules/*" 2>/dev/null
-claude plugin list 2>/dev/null | grep -i mattpocock
-```
+Read before writing anything: `claude --version`; how much history there is and who works on it
+(`git log`, `git shortlog -sn`); whether a git remote exists (`git remote -v`, §5); what sits at the
+root and under `.claude/`; every `CLAUDE.md` and `AGENTS.md`, and other agents' instruction files
+(`.cursor/rules`, `.github/copilot-instructions.md`); workspace manifests and the per-unit
+manifests below them (*Shape*); CI configuration (`.github/workflows`, `.gitlab-ci.yml`,
+`.circleci`, `Jenkinsfile`); `docs/`, `README*`, `CONTRIBUTING*`, `GLOSSARY*` and any ADR or
+decisions directory; whether `mattpocock-skills` is installed (`claude plugin list`).
 
 Classify, and state the classification before writing anything:
 
@@ -49,9 +43,6 @@ Classify, and state the classification before writing anything:
   manifest (pnpm / npm / yarn workspaces, Nx, Turbo, Lerna, Cargo `[workspace]`, `go.work`, a uv
   workspace, Bazel, Gradle or Maven multi-module, a `.sln` with several projects), several
   manifests under `apps/` · `packages/` · `services/`, or a compose file building several services.
-- **Horizon.** *Long-lived* when it will be worked on over months — history beyond a few months
-  or a few hundred commits, or the operator says so. Treat every multi-component project as
-  long-lived.
 
 Then ask the operator **only what the repository cannot answer**, in one round:
 what must never happen in this system even when inconvenient · which paths are sensitive
@@ -63,19 +54,31 @@ A headless run with no one to ask records the questions as open in its output an
 
 | File | Content | Size |
 |---|---|---|
-| `CLAUDE.md` (root) | `templates/CLAUDE.md`: purpose, commands, boundaries, how we work, project knowledge | ≤ 120 lines, aim for 60–90 |
-| `.claude/settings.json` | `templates/settings.json`, tuned to what exists (§6) | ~20 lines |
+| `CLAUDE.md` (root) | `templates/CLAUDE.md`: purpose, commands, boundaries, and the marker — the line `<!-- harness -->`, kept exactly so; below them the `## Agent skills` block (§5) and the project's own sections | ≤ 80 lines, aim for 25–50 |
+| `.claude/settings.json` | `templates/settings.json`, tuned to what exists (§6); its `ask` on `.github/workflows/**` stays even where no CI exists yet — it is the mechanical half of *Ask first* on a new CI job — and another CI's files join it | ~20 lines |
 | `<component>/CLAUDE.md` | multi-component only, and only where the component has its own commands, invariants or contracts | ≤ 60 lines each |
 | `.claude/rules/<topic>.md` | only for a domain prohibition no type or test can express, that §1 actually found | ≤ 30 lines each |
-| tracker + domain-docs config | `/setup-matt-pocock-skills` (§5) | — |
+| tracker + domain-docs config | `/setup-matt-pocock-skills` (§5): the `## Agent skills` block and `docs/agents/` | — |
 | `GLOSSARY.md`, ADRs | created on the first real term or decision, never empty | — |
-| `.out-of-scope/<slug>.md`, `docs/research/<slug>.md` | created when first needed; their lifecycle, and that of specs and ADRs, is in *Project knowledge* | — |
+| `CODING_STANDARDS.md` | the judgement calls a review checks against; created when the first one is settled, never empty — whether it exists decides which review the flow runs | — |
+| `.out-of-scope/<slug>.md`, `docs/research/<slug>.md` | created when first needed; their lifecycle, and that of specs and ADRs, is in the flow text | — |
+
+**The flow is the plugin's.** The plugin's `SessionStart` hook supplies the flow text
+(`hooks/flow.md`) to every session started at or below a `CLAUDE.md` that carries the marker, up to
+the repository root, and stays silent everywhere else. So the root `CLAUDE.md` holds only the
+project's facts, and the flow is never copied into it: the hook stays silent while the marked file
+has a `## How we work` or `## Project knowledge` heading — the old kit block — so two
+versions of the flow never meet in one context. Never write either heading.
+
+**Language.** Headings English, content in the project's language: the headings are anchors the
+kit's commands look for (`## Commands`, `## Boundaries`, `## Agent skills`).
 
 **`AGENTS.md`.** Claude Code reads `AGENTS.md` only while no `CLAUDE.md` exists in the working
 directory or above it — so the root `CLAUDE.md` this skill writes switches off every `AGENTS.md`
 below it. Keep `AGENTS.md` as the source of truth: start the root `CLAUDE.md` with `@AGENTS.md`,
 give every nested `AGENTS.md` a sibling `CLAUDE.md` containing `@AGENTS.md`, and put only
-Claude-specific lines in the `CLAUDE.md` files. Never paraphrase it into a second copy — two
+Claude-specific lines in the `CLAUDE.md` files. The marker goes into the root `CLAUDE.md`, not
+`AGENTS.md`: the hook reads only `CLAUDE.md`. Never paraphrase `AGENTS.md` into a second copy — two
 copies drift.
 
 **Auto memory is off.** It is on by default, and Claude writes it itself, outside review and
@@ -102,7 +105,7 @@ gotchas and prohibitions stay. `/init` can draft; your job is the cut.
    that already exist on disk. Do not create directories for planned components.
 4. Install and set up `mattpocock-skills` (§5).
 5. If the destination is still foggy (more than a session can hold), the operator's first
-   session is `/wayfinder`; otherwise the first feature follows *How we work*.
+   session is `/wayfinder`; otherwise the first feature follows the flow text.
 
 ### B — Existing project, no harness
 1. Recon with the built-in `Explore` subagent: components, how each is built and tested (CI
@@ -115,7 +118,7 @@ gotchas and prohibitions stay. `/init` can draft; your job is the cut.
    project facts are moved (§2).
 4. Knowledge, **only from what is not derivable**:
    - The project already keeps decisions (`docs/adr/`, `docs/decisions*`, MADR, an RFC folder) →
-     that is the decision home; point *Project knowledge* at it. Do not copy it into a second place.
+     that is the decision home; name it in the root `CLAUDE.md`. Do not copy it into a second place.
    - Decisions with reasons live only in issues, commit messages or a README → an ADR citing its
      source.
    - A term the code uses inconsistently → `GLOSSARY.md`.
@@ -135,7 +138,7 @@ gotchas and prohibitions stay. `/init` can draft; your job is the cut.
    `CLAUDE.md` · `CLAUDE.md` over budget or carrying derivable content · stale model or version
    pins · a paraphrased or switched-off `AGENTS.md` (§2) · missing or dead permission rules (§6) ·
    rulebooks copied into `.claude/docs/` (`workflow.md`, `testing.md`, `docs-discipline.md`) — the
-   *How we work* block replaces them · missing knowledge rules · no tracker · sediment: finished
+   flow text replaces them · missing knowledge rules · no tracker · sediment: finished
    specs left in place, ADRs a newer one contradicts without saying so, glossary terms of dropped
    work, research notes whose decision is recorded, archive folders · auto memory on.
 3. Apply the approved items, then fill the gaps as in path B. Deleting accumulated data or an
@@ -144,8 +147,8 @@ gotchas and prohibitions stay. `/init` can draft; your job is the cut.
 
 ## 4. Multi-component layout
 
-- **Root `CLAUDE.md`** carries the whole-repo check, boundaries, how we work and project
-  knowledge. Components are not listed — the workspace manifest lists them.
+- **Root `CLAUDE.md`** carries the whole-repo check, the boundaries and the marker; the flow comes
+  from the plugin's hook (§2). Components are not listed — the workspace manifest lists them.
 - **`<component>/CLAUDE.md`** (`templates/component-CLAUDE.md`) — Claude Code loads it when work
   touches that directory, so per-component commands, invariants and contracts cost nothing
   elsewhere. Write one only where there is something to say.
@@ -155,48 +158,37 @@ gotchas and prohibitions stay. `/init` can draft; your job is the cut.
   `/setup-matt-pocock-skills` proposes the multi-context layout only on JavaScript-style workspace
   signals — for Cargo, Go, uv, JVM, .NET or polyglot repositories, choose it explicitly when it
   asks.
-- **Contracts are the riskiest seam.** Each interface between components has a check both sides
-  run (schema validation, consumer test). Changing one is an ADR plus the updated check first;
-  put the contract path under `ask` in settings.
+- **Contracts are the riskiest seam.** Name each interface between components, and the check that
+  guards it where there is one, in the component files; put the contract path under `ask` in
+  settings, so a change to it waits for the operator.
 - **Component prohibitions** go to `.claude/rules/<topic>.md` with `paths:` scoping; a rule that
   must never be missed stays unscoped (path scoping is heuristic).
-- **Teams:** a short `REVIEW.md` written by code owners — what failure looks like in this repo,
-  paths that always need a person, a cap on nits. Keep it apart from `CLAUDE.md`.
+- **`REVIEW.md`** only for a team on the managed GitHub Code Review service, which reads it at the
+  repository root; the local `/code-review` does not. The judgement calls any review checks
+  against go to `CODING_STANDARDS.md` (§2).
 
 ## 5. mattpocock-skills
 
-The process tools (tracker, tickets, wayfinding, retros, domain modeling) come from
+The process tools (tracker, specs and tickets, wayfinding, domain modeling) come from
 `mattpocock-skills`:
 
 ```
 /plugin install mattpocock-skills --marketplace mattpocock/skills
 ```
 
-- **Updates.** Auto-update is off by default for third-party marketplaces. Turn it on in
-  `/plugin` → Marketplaces → `mattpocock` → *Enable auto-update*, or declare it in user settings
-  with `"autoUpdate": true` on the marketplace's `extraKnownMarketplaces` entry (the settings
-  entry wins over the toggle). Any of `DISABLE_AUTOUPDATER`, `DISABLE_UPDATES` or
-  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` switches the whole plugin auto-update pass off and
-  hides the toggle unless `FORCE_AUTOUPDATE_PLUGINS=1` is also set — that keeps Claude Code itself
-  pinned while plugins update. Update deliberately with
-  `claude plugin update mattpocock-skills@mattpocock`. The plugin pins its version in
-  `plugin.json`, so an update arrives when its author bumps it, not on every commit.
 - **Once per repository** the operator runs `/setup-matt-pocock-skills`: the tracker (GitHub,
-  GitLab or local `.scratch/`), triage labels and the domain-docs layout, recorded in an
-  "Agent skills" block in `CLAUDE.md` and `docs/agents/`.
-- **`/tdd` is not used** (no test-first ritual): the operator adds `"deny": ["Skill(mattpocock-skills:tdd)"]` to
-  **user** settings — it blocks the skill under its short name too, so `/implement` builds
-  without it. `skillOverrides` does not reach plugin skills. A project file must not impose this
-  on teammates; their `/implement` will still use it.
-- **`/implement-spec`** (parallel implementers) is not the default; one `/implement` per ticket is.
-- **ADRs.** Its domain-modeling skill writes an ADR only for decisions that are hard to reverse,
-  surprising and a real trade-off. *Project knowledge* deliberately widens that to decisions later
-  work must follow, including ones stated "for later" — keep that line.
-- `/to-tickets`, `/implement`, `/wayfinder` run only when the operator types them; *How we work*
-  phrases them as proposals the session makes.
-
-Declined or unavailable → specs live in `specs/<slug>.md` and tickets as files under
-`specs/<slug>/`.
+  GitLab or local `.scratch/`), triage labels and the domain-docs layout, recorded in the
+  `## Agent skills` block of `CLAUDE.md` and in `docs/agents/`. The flow keeps specs and tickets
+  in the tracker that block names.
+- **No remote yet.** A GitHub tracker needs a repository on GitHub. When `git remote -v` prints
+  nothing, offer `gh repo create <name> --private --source . --remote origin` before that setup,
+  and run it only with the operator's consent — it publishes the repository to an outside service.
+  A headless run with no one to ask records the offer as an open question.
+- **`/tdd` is denied.** It is model-invoked, and it calls writing all tests first an anti-pattern —
+  which is what `/harness:tests` does for a ticket, so the two would pull one build in opposite
+  directions. The operator adds `"deny": ["Skill(mattpocock-skills:tdd)"]` to **user** settings;
+  it blocks the skill under its short name too. `skillOverrides` does not reach plugin skills, and
+  a project file must not impose the deny on teammates.
 
 ## 6. Permissions that actually enforce
 
@@ -230,6 +222,7 @@ claude --print "ok" </dev/null 2>&1 >/dev/null | grep -E -A3 '^(Permission |Igno
 # "Ignoring N permissions.allow" = untrusted workspace — accept the trust dialog once and re-run.
 claude --print "what is the command that proves this project works?"   # answers from CLAUDE.md
 claude --print "what must you never do here?"                          # names the deny rules
+claude --print "what does the harness plugin say to type next?"        # /harness:start: the hook supplies the flow
 find . -name CLAUDE.md -not -path "*/node_modules/*" | xargs wc -l      # within §2 budgets
 ```
 
@@ -245,25 +238,12 @@ keep. End with the operator's next steps:
 - Start Claude Code at the repository root (§6).
 - Auto memory is off in this project (§2): teammates' memory notes for it stop loading, and
   `.claude/settings.local.json` turns it back on for one person.
-- Install `mattpocock-skills` if missing, choose its update mode, deny `/tdd` in user settings
-  (§5), then run `/setup-matt-pocock-skills`.
-- Every session starts with `/harness:start`: it says where work stands and the one command to
-  type next. The flow's commands — `/harness:task`, `/harness:bugfix`, `/harness:tests`,
-  `/harness:build`, `/harness:check`, `/harness:wrap` — carry its prompts, so nothing long is typed
-  by hand.
-- New: the first feature with `/harness:task`, or `/wayfinder` if the way is unclear. Existing:
-  work as usual, through the same commands.
-- The project's own harness grows from solved work: once a task that took a long search finally
-  works, or a task keeps coming back, `/harness:skill` turns it into a project skill, and
-  `/harness:trajectory` tightens it after a real run.
-- Every 3–6 months or after a model upgrade: say "audit my Claude Code harness" — the cut
-  matters more than the additions.
+- Install `mattpocock-skills` if missing, deny `/tdd` in user settings (§5), then run
+  `/setup-matt-pocock-skills`.
+- Every session starts with `/harness:start`: it says where work stands and the one command to type next.
+- After a model upgrade: say "audit my Claude Code harness" — the cut matters more than the
+  additions.
 
 ## Do not
 
-Create custom subagents, hooks, commands or skills at setup — project skills grow later, from
-tasks the project actually solved · write module maps, directory trees
-or architecture overviews · copy rulebooks into `.claude/docs/` · copy an existing decision log
-into a second place · add a journal the project does not keep · use
-`--dangerously-skip-permissions` · pin a model or Claude Code version in a project file · propose
-API-key-only features.
+Use `--dangerously-skip-permissions` · propose features that need an API key.

@@ -11,8 +11,8 @@
 ## Rules here
 
 - <an invariant or prohibition specific to this component, with the reason in one clause>
-- Contract with `<other component>`: `<path to schema / interface>`, checked by `<test>`.
-  Changing it needs an ADR and the updated check first.
+- Contract with `<other component>`: `<path to schema / interface>`, checked by `<test>`; the
+  path is under `ask` in .claude/settings.json, and a change to it updates the check first.
 
 ## Knowledge
 

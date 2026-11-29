@@ -1,24 +1,30 @@
 ---
 name: skill
-description: "Turn a task this session finally solved into a project skill in .claude/skills/, so the next session does it directly. Run it right after the solution works."
+description: "When an operation is needed a second time: write it as a project skill in .claude/skills/, or shorten the project skill that covers it, from this session's tool calls."
 argument-hint: "<what the skill should do>"
 disable-model-invocation: true
 ---
 
-Using everything you learned in this session, write a project skill that does: $ARGUMENTS
+An operation this session needed a second time becomes a project skill, so the next session does it
+directly: $ARGUMENTS
 
-- **Where:** `.claude/skills/<name>/SKILL.md`, committed with the project, so every teammate's
-  session has it.
-- **Helper:** if a skill-writing skill is installed — `skill-conductor` (architecture and evals),
-  `developing-ai-agents` (when the skill runs an agent loop), `writing-for-agents`, or
-  `skill-creator` — use it for the structure and the check.
-- **Description:** when to use it, in the words a person would use to ask for it, and what it does.
-  The agent picks skills by description alone.
-- **Body:** the shortest path that worked here — which tools in which order, the inputs it needs,
-  where each result goes, the check that proves it worked, and the traps this session hit. Write
-  the logic that avoids each trap, not a pile of examples.
-- **Who calls it:** leave it model-invoked when the agent should reach for it on its own; add
-  `disable-model-invocation: true` when it has side effects only a person should trigger.
+1. **Trajectory.** List, in order, the tool calls this session made for it: the tool, its input,
+   what you took from its result and where you put it. Mark the unnecessary calls, a start from the
+   wrong tool, repeated checks and detours, then write the shortest chain a person who knows this
+   system would take.
+2. **Shorten or write.** If a project skill in `.claude/skills/` already covers the operation,
+   shorten it: change its logic where it let this session take the long way — the starting tool,
+   the order, what to read first, when to stop. Otherwise write `.claude/skills/<name>/SKILL.md`,
+   committed with the project, so every teammate's session has it:
+   - **Description:** when to use it, in the words a person would use to ask for it, and what it
+     does. The agent picks skills by description alone.
+   - **Body:** the shortest chain — which tools in which order, the inputs it needs, where each
+     result goes, the check that proves it worked, and the traps this session hit.
+   - **Who calls it:** leave it model-invoked when the agent should reach for it on its own; add
+     `disable-model-invocation: true` when it has side effects only a person should trigger.
 
-Show me the skill and commit it when I confirm. Then try it on a real task in a fresh session and
-run `/harness:trajectory` there.
+   Either way, write the logic that avoids each trap, not a pile of examples, and no rule for a
+   single slip.
+
+One pass, from this session alone: show me the new skill or the diff to the existing one, and commit
+it when I confirm.

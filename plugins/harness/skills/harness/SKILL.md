@@ -174,7 +174,7 @@ Only when the operator asks for one ("audit my Claude Code harness", §8).
    auto memory on (§2) · no tracker, that is, no `## Agent skills` block (§5).
 3. Remove or edit only what the owner approves, item by item. Deleting accumulated data or an
    actively used skill is confirm-before-acting. A finished spec, research note or glossary term
-   goes only after the line-by-line pass of `/harness:wrap` step 4: each line first gets its home.
+   goes only after the line-by-line pass of `/harness:wrap` step 3: each line first gets its home.
 
 ## 4. Multi-component layout
 

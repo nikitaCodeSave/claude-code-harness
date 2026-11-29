@@ -91,7 +91,12 @@ hist=$(grep -nE '20[0-9]{2}-[0-9]{2}-[0-9]{2}|\bv?[0-9]+\.[0-9]+\.[0-9]+\b|devlo
   plugins/harness/skills/*/SKILL.md plugins/harness/skills/harness/templates/* plugins/harness/hooks/* docs/manual.md docs/manual.ru.md README.md README.ru.md || true)
 [ -n "$hist" ] && echo "$hist" | sed 's/^/    /'
 say "no history or version markers (history lives in CHANGELOG.md)" $([ -z "$hist" ]; echo $?)
-echo "M8 — the commands: each is user-invoked, and every /harness:<name> the docs mention exists"
+echo "M8 — the commands: exactly the eight, each user-invoked, and every /harness:<name> the docs mention exists"
+# the eight user-invoked commands of the 4.0.0 spec (#2); adding or removing one is a change to what ships
+want="bugfix build check skill start task tests wrap"
+ships=$(for f in plugins/harness/skills/*/SKILL.md; do d=${f%/SKILL.md}; d=${d##*/}; [ "$d" = harness ] || echo "$d"; done | sort | xargs)
+[ "$ships" != "$want" ] && printf '    ships: %s\n    want:  %s\n' "$ships" "$want"
+say "the kit ships exactly eight commands: $want" $([ "$ships" = "$want" ]; echo $?)
 modelinv=$(for f in plugins/harness/skills/*/SKILL.md; do [ "$f" = plugins/harness/skills/harness/SKILL.md ] && continue; grep -q '^disable-model-invocation: true' "$f" || echo "$f"; done)
 [ -n "$modelinv" ] && echo "$modelinv" | sed 's/^/    /'
 say "every command carries disable-model-invocation: true" $([ -z "$modelinv" ]; echo $?)

@@ -27,7 +27,7 @@ large multi-component codebases developed over months.
 | A large repository: one instruction file can't fit every component. | A `CLAUDE.md` inside each component that has its own commands, invariants or contracts; Claude Code loads it only when work touches that directory. Contracts between components sit behind `ask`. |
 | Permission rules that look right and match nothing. | Only the rule forms Claude Code matches; a check at the end of every run prints any rule that is dead, malformed or ignored. |
 | You open a session and don't know where to start, or how to make the agent work well. | `/harness:start` says where work stands and the one command to type next; the other commands carry the measured prompts, so you never type them by hand. |
-| The project's own procedures get rediscovered in every session. | A task the project solved after a long search becomes a project skill in `.claude/skills/` — `/harness:skill` writes it from that session, `/harness:trajectory` cuts its wasted steps after a real run. |
+| The project's own procedures get rediscovered in every session. | An operation the project needs a second time becomes a project skill in `.claude/skills/` — `/harness:skill` writes it from that session's trajectory, or shortens the skill that already covers it. |
 | Projects that also use other agents (Codex, others) through `AGENTS.md`. | `AGENTS.md` stays the source of truth; `CLAUDE.md` imports it, because Claude Code reads `AGENTS.md` only while no `CLAUDE.md` is on the path. |
 
 ## How it works
@@ -99,7 +99,7 @@ plugins/harness/                  the plugin — the only thing that ships into 
   .claude-plugin/plugin.json      name, description, version (the update key)
   skills/harness/SKILL.md         the setup skill: the run described above
   skills/harness/templates/       CLAUDE.md · component-CLAUDE.md · settings.json
-  skills/<command>/SKILL.md       the commands: start, task, bugfix, tests, build, check, wrap, skill, trajectory
+  skills/<command>/SKILL.md       the commands: start, task, bugfix, tests, build, check, wrap, skill
 docs/manual.md                    the day-to-day flow, for people
 evals/                            the kit's own regression suite: mechanical checks + sessions on fixtures
 scripts/release.sh                the release ritual (maintainers)
@@ -170,9 +170,9 @@ They are user-invoked: none of them costs context until you type it.
 | A bug | `/harness:bugfix <the bug>` — a failing test first, then the fix |
 | A raw idea to discuss or challenge first | `/grill-with-docs <the idea>` (mattpocock-skills), then `/harness:task` |
 | A risky change is built | `/harness:check` — a fresh read-only reviewer against the spec, then the fixes (ordinary change: `/code-review`) |
-| End of the session | `/harness:wrap` — decisions and terms not yet written down, evidence, commit |
+| End of the session | `/harness:wrap` — what was not recorded in time, transition narrative, closures, an observation only when one is due, commit |
 | Work too big for one session | `/harness:task` → `/to-spec` → `/to-tickets` → `/harness:wrap`; per ticket `/harness:tests <ticket>`, then `/harness:build <ticket>` in a fresh session |
-| A task finally solved after a long search, or one that keeps coming back | `/harness:skill <what it does>` — a project skill from what the session learned; `/harness:trajectory` after its next run, to cut the wasted steps |
+| An operation needed a second time | `/harness:skill <what it does>` — a project skill from this session's trajectory, or the existing one shortened |
 
 The [manual](docs/manual.md) walks through each of them.
 

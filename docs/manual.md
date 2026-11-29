@@ -17,7 +17,7 @@ make the agent work well.
 | A risky change is built | `/harness:check` (ordinary change: `/code-review`) |
 | End of the session | `/harness:wrap` |
 | Work too big for one session | `/harness:task` → `/to-spec` → `/to-tickets` → `/harness:wrap`; then per ticket: `/harness:tests <ticket>` and, in a fresh session, `/harness:build <ticket>` |
-| A task finally solved after a long search, or one that keeps coming back | `/harness:skill <what it does>`, later `/harness:trajectory` |
+| An operation needed a second time | `/harness:skill <what it does>` |
 
 `/harness:start` reads the repository and tells you which of these comes next, with its argument
 filled in. The `/harness:*` commands carry the prompts that were measured, so nothing long is typed
@@ -122,9 +122,10 @@ it is not done — ask: `Show the command you ran and its output.`
   measured review ran in a separate session; the command uses a fresh subagent for the same
   reason — a reviewer who hasn't seen the reasoning.
 
-**7. `/harness:wrap`.** Decisions and terms the session has not yet written down, the check's
-output, finished or dropped work closed, what is left, and a commit that says what changed and why —
-including every file it deletes.
+**7. `/harness:wrap`.** What the session did not record in time — a decision past the ADR
+threshold, deferred work, a term; transition narrative in the docs it changed; finished or dropped
+work closed; an observation about the harness, only when you corrected the agent or it repeated
+itself; and a commit that says what changed and why — including every file it deletes.
 
 ## A raw idea — discuss it first
 
@@ -195,25 +196,24 @@ isolated parallelism saw parallel subagents lose resolve rate on bounded tasks.
 
 ## Grow the project's harness: project skills
 
-The harness in a production project grows with it. Not at setup — from tasks the project actually
-solved. A task that took a long search to get right, or one that keeps coming back, becomes a
-project skill in `.claude/skills/`, committed with the project, so the next session does it
-directly.
+The harness in a production project grows with it. Not at setup, and not from one long search —
+from repetition. An operation the project needs a second time becomes a project skill in
+`.claude/skills/`, committed with the project, so the next session does it directly.
 
-1. **Solve the task in a session**, however long it takes, until the result is right.
-2. **`/harness:skill <what it should do>`** in that same session. The agent writes the skill from
-   everything the session learned: when to use it, the shortest path that worked, the inputs, where
-   results go, the check that proves it worked, and the traps it hit — as logic, not as a pile of
-   examples.
-3. **Run the task again in a fresh session** with the skill in place. It will get the right answer,
-   often the long way round.
-4. **`/harness:trajectory`** in that session. The agent lists every tool call in order — what it
-   took from each and where it put it — marks the wasted ones, writes the shortest chain a person
-   would take, and changes the skill's logic to lead there. You confirm the diff.
-5. **Repeat 3–4** until a run takes the shortest chain. Repeat again when the skill grows.
+1. **Do the operation in a session** until the result is right.
+2. **`/harness:skill <what it should do>`** in that same session. The agent lists the session's tool
+   calls in order — what it took from each and where it put it — marks the wasted ones and writes
+   the shortest chain a person would take. If a project skill already covers the operation, it
+   shortens that skill's logic to lead there; otherwise it writes a new one: when to use it, the
+   shortest path, the inputs, where results go, the check that proves it worked, and the traps the
+   session hit — as logic, not as a pile of examples. One pass: you confirm the skill or the diff,
+   and it is committed.
 
-Helpers that write and check skills better than a bare prompt — the command uses whichever is
-installed:
+When the operation comes up again and the skill still took the long way, the same command shortens
+it from that session.
+
+Helpers that write and check skills more thoroughly than the command does, to run yourself when a
+skill deserves it:
 
 - [`skill-conductor`](https://github.com/smixs/skill-conductor) — skill architecture first, then
   evals and a gated improvement loop;

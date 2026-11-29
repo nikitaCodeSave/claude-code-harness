@@ -22,6 +22,9 @@
 # --- Regression evals for the kit (dev harness, not shipped) ---
 !/evals/
 
+# --- Acceptance tests, written from a ticket before its build (dev harness, not shipped) ---
+!/tests/
+
 # --- Dev harness for developing THIS repo (curated only) ---
 !/.claude/
 /.claude/*

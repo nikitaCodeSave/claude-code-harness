@@ -13,5 +13,9 @@ The *How we work* and *Project knowledge* sections that the 3.x root template co
 _Avoid_: copied kit block, old copied block, the block
 
 **Translation**:
-Moving a project onto the current kit by removing only what the kit now supplies, the **old kit block** first, once the owner approves the list.
+Moving a project onto the current kit by removing only what the kit now supplies, the **old kit block** first, and setting the **marker**, once the owner approves the list. One of path C's two operations in the setup skill; the project's own harness stays.
 _Avoid_: migration, upgrade
+
+**Harness audit**:
+The other operation of path C, run only on request: it starts from Claude Code's built-in reports (`/doctor`, `/doctor prompt-audit`, `/skill-doctor`), adds only what they do not report, and removes only what the owner approves.
+_Avoid_: audit mode

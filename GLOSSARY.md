@@ -19,3 +19,7 @@ _Avoid_: migration, upgrade
 **Harness audit**:
 The other operation of path C, run only on request: it starts from Claude Code's built-in reports (`/doctor`, `/doctor prompt-audit`, `/skill-doctor`), adds only what they do not report, and removes only what the owner approves.
 _Avoid_: audit mode
+
+**Harness review**:
+What `/harness:start` proposes when nothing is in flight and an open issue labelled `harness` has at least one comment, so the same observation came up twice. Each fix goes through `/harness:task` with that issue. It comes when observations accumulate, not on a schedule, and it is not the **harness audit**.
+_Avoid_: periodic review

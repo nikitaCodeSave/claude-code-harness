@@ -8,8 +8,8 @@ disable-model-invocation: true
 Get an independent review of the current change, then handle what it finds.
 
 1. Find the spec this change implements ($ARGUMENTS if it names one, else the spec in flight) and
-   the base: the commit before this work started — the parent of the commit that added the spec,
-   unless $ARGUMENTS names one.
+   the base: the merge-base of this work with the main branch (`git merge-base HEAD <main
+   branch>`), unless $ARGUMENTS names one.
 2. Spawn a subagent of type `Plan` (read-only, fresh context) with exactly this task, the spec path
    and base filled in, and nothing else — not your reasoning, not what you suspect:
    "Review the changes since commit <base> (committed and uncommitted) against <spec>. Report only

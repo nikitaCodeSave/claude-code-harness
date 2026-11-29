@@ -131,4 +131,49 @@ say "/harness:wrap acts on closures only after the confirmation" "$order"
 s=$(flat plugins/harness/skills/start/SKILL.md)
 say "/harness:start routes only reviewed or explicitly dropped work to /harness:wrap" \
   $(printf '%s' "$s" | grep -qF "explicitly dropped" && printf '%s' "$s" | grep -qF "review (if it needs one) is done"; echo $?)
+
+echo "M10 — every /name in shipped text is a /harness:* command, a skill of the installed mattpocock-skills or a listed built-in"
+unres=$(python3 - <<'PY'
+import json,os,pathlib,re
+# Claude Code's own commands and bundled skills that shipped text names; each checked in the `/` menu
+# before it was added. A name Claude Code drops or renames has to leave this list by hand.
+BUILTIN={'clear','compact','code-review','config','doctor','init','memory','plugin','run-skill-generator','skill-doctor'}
+# a /name: not part of a path, a URL, `~/x` or `${X}/x`, and not `/harness:*` or `/x.md`
+NAME=re.compile(r'(?<![\w/:.~$}-])/([a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?)(?![\w/-]|[:.][\w*])')
+config=pathlib.Path(os.environ.get('CLAUDE_CONFIG_DIR') or pathlib.Path.home()/'.claude')
+registry=config/'plugins'/'installed_plugins.json'
+def skill_name(d):
+    f=d/'SKILL.md'
+    m=re.search(r'(?m)^name:\s*["\']?([\w-]+)',f.read_text().split('\n---',1)[0]) if f.is_file() else None
+    return m.group(1) if m else d.name
+pocock,found=set(),False
+try: plugins=json.loads(registry.read_text()).get('plugins',{})
+except (OSError,ValueError): plugins={}
+for key,entries in plugins.items():
+    if key.split('@')[0]!='mattpocock-skills': continue
+    for e in entries:
+        root=pathlib.Path(e.get('installPath',''))
+        try: manifest=json.loads((root/'.claude-plugin'/'plugin.json').read_text())
+        except (OSError,ValueError): continue
+        found=True
+        dirs=[root/s for s in manifest.get('skills') or []] or [p.parent for p in root.glob('skills/*/SKILL.md')]
+        pocock|={skill_name(d) for d in dirs}
+if not found:
+    print(f"mattpocock-skills is not installed under {registry.parent}: the names it provides cannot be resolved")
+commands={p.parent.name for p in pathlib.Path('plugins/harness/skills').glob('*/SKILL.md')}
+def resolves(n):
+    ns,_,name=n.rpartition(':')
+    if ns=='harness': return name in commands
+    if ns=='mattpocock-skills': return name in pocock
+    return not ns and (name in pocock or name in BUILTIN)
+shipped=[p for p in sorted(pathlib.Path('plugins/harness').rglob('*')) if p.is_file()]
+shipped+=[pathlib.Path(p) for p in ('README.md','README.ru.md','docs/manual.md','docs/manual.ru.md')]
+for p in shipped:
+    for i,line in enumerate(p.read_text(errors='replace').splitlines(),1):
+        for m in NAME.finditer(line):
+            if not resolves(m.group(1)): print(f"/{m.group(1)} — {p}:{i}")
+PY
+)
+[ -n "$unres" ] && echo "$unres" | sed 's/^/    /'
+say "every /name resolves" $([ -z "$unres" ]; echo $?)
 exit $fail

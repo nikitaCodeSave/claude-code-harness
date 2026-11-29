@@ -227,8 +227,8 @@ The process tools (tracker, specs and tickets, wayfinding, domain modeling) come
   the session's starting directory; a session started inside a package does not load the root
   deny list. Say so in the hand-over.
 - **Path anchors.** `secrets/**` or `./secrets/**` is relative to the current directory — as a
-  deny rule a bare `secrets/**` matches a `secrets` directory at any depth below it. `/path` is
-  relative to the settings file's project; `//path` is absolute; `~/path` is home-relative.
+  deny rule a bare `secrets/**` matches a `secrets` directory at any depth below it. `/path/**` is
+  relative to the settings file's project; `//path/**` is absolute; `~/path/**` is home-relative.
 - **Only `Read(path)` and `Edit(path)` are matched against files.** `Read` also governs Grep and
   Glob; `Edit` also governs Write and NotebookEdit. `Write(path)`, `Glob(path)`, `Grep(path)` are
   parsed and never matched. A path nothing may read **or** change needs both `Read` and `Edit`

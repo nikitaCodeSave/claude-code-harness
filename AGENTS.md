@@ -98,3 +98,17 @@ repository; it simply was not the copy a reader reaches. So: before changing a c
 the identifier across `plugins/` and fix every hit or note why a hit is legitimately different.
 After changing it, grep again — the third contradiction in that audit survived a targeted edit
 because the search had been for meaning rather than for the name.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues (`gh`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, each label equal to its name. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the root, created when first needed. See `docs/agents/domain.md`.

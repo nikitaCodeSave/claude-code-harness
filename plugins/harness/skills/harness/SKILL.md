@@ -136,7 +136,7 @@ list first: the audit then reads the harness the project keeps.
 
 #### Translation — onto the current kit
 
-Translation removes only what the kit now supplies; everything else is the project's.
+Translation removes only what the kit supplies itself; everything else is the project's.
 
 1. List each change with its file before touching anything:
    - the old kit block — the `## How we work` and `## Project knowledge` sections, in whichever

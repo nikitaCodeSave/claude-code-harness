@@ -66,7 +66,7 @@ you say one of its phrases. It then:
    - **Existing:** maps the components, runs each test command once, and seeds the glossary and
      ADRs only from what the code can't tell.
    - **Already harnessed:** *translation* onto the current kit where the project has no marker or
-     still holds the copied flow — it removes only what the kit now supplies and sets the marker,
+     still holds the copied flow — it removes only what the kit supplies itself and sets the marker,
      once you approve the list; and a *harness audit* when you ask for one — Claude Code's own
      reports first, then only what they miss, and removal only with your approval.
 5. **Writes the files** from the templates below, with the marker `<!-- harness -->` in the root

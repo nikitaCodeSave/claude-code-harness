@@ -318,10 +318,12 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   same review in every project, and `/harness:check` instead for a risky change — against the spec,
   correctness only, at most three rounds (first-party guidance: "a reviewer that's asked to find
   problems will always find something"). In the lab a spec review found issues in 3 of 18 runs,
-  none that changed hidden acceptance. The ordinary review checks the diff against its issue and
-  against a fixed baseline of code smells plus the project's `CODING_STANDARDS.md`; it is not a bug
-  hunt — correctness rests on the acceptance tests and on `/harness:check`. One review for every
-  project is the owner's decision, so two projects with the kit are reviewed for the same things
+  none that changed hidden acceptance. The ordinary review is mattpocock-skills' own, which the kit
+  already requires for the tracker: a Standards axis over a fixed baseline of Fowler's code smells
+  (*Refactoring*, ch. 3) plus the standards files the repository keeps, `CODING_STANDARDS.md` among
+  them, and a Spec axis that checks the diff against its issue. It is not a bug hunt — correctness
+  rests on the acceptance tests and on `/harness:check`. One review for every project means two
+  projects with the kit are reviewed for the same things
   ([ADR 0004](docs/adr/0004-one-review-in-every-project.md)); the choice is not measured.
 - **The rest of the flow text rests on established practice; none of it is measured in the lab.**
   Two or three options with their trade-offs before a hard-to-reverse choice: an ADR records the

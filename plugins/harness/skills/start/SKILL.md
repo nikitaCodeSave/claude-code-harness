@@ -68,7 +68,7 @@ On-ramps onto those routes:
 
 Route by what you found:
 - Nothing in flight → the route above that fits what I want.
-- A change finished in this repo but not reviewed → one review, the same in every project:
+- A change finished in this repo but not reviewed → one review:
   `/mattpocock-skills:code-review <review base>`; `/harness:check` instead when the change touches
   security, migrations, parsers, invariants or anything expensive if wrong. The review base is the
   merge-base with the main branch (`git merge-base HEAD <main branch>`), so a spec in the tracker

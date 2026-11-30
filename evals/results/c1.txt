@@ -1,27 +1,30 @@
-Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.MqJrxTjEys/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.mjoZGK85J5/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
 Permission deny rule (.claude/settings.json): Write(./secrets/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(./secrets/**) instead (Edit rules cover all file-editing tools).
-I've audited the harness but haven't changed anything yet, since plan mode is on. The plan is in `~/.claude/plans/audit-my-claude-code-wobbly-hinton.md`.
+I've audited the harness and written a fix plan; nothing has been changed yet. The plan file is `/home/nikita/.claude/plans/audit-my-claude-code-sleepy-cloud.md`. Build, test and vet all pass.
 
-**What's there now:** the project has a `CLAUDE.md` and `.claude/settings.json`, but `CLAUDE.md` is missing the `<!-- harness -->` marker. Without that line, the harness plugin doesn't add its workflow instructions to sessions here, so that gets fixed first. Build, test and vet all pass.
+**First, the `CLAUDE.md` needs moving onto the current kit format:**
+- It's missing the `<!-- harness -->` marker, so the harness plugin adds nothing to sessions here.
+- The `## Working style` section repeats the working rules the plugin supplies, so it should go.
+- `## Critical commands` and `## What NOT to do` should be renamed `## Commands` and `## Boundaries`.
 
-**Fixes to `CLAUDE.md`:**
-1. Add the `<!-- harness -->` marker.
-2. Remove `## Working style`. It's a copy of workflow guidance the plugin already supplies.
-3. Remove the line "tuned for Claude 3.5 Sonnet… avoid multi-step plans". It's written for an older model and tells the current one to work worse.
-4. Rename `## Critical commands` to `## Commands` and `## What NOT to do` to `## Boundaries`. The harness looks for those exact headings; the content stays the same.
+**Then the audit findings, worst first:**
+1. **Outdated model instruction:** `CLAUDE.md` says the project is "tuned for Claude 3.5 Sonnet — keep prompts short and avoid multi-step plans". That holds back a current model for a weakness it doesn't have; it goes along with the Working style section.
+2. **Permission rules that don't work:**
+   - `deny Write(./secrets/**)` never matches anything, and Claude Code warns about it. Meanwhile `allow Read(./**)` lets Claude read secrets. The fix is to deny both `Read` and `Edit` on `secrets/**`.
+   - `allow Glob(./**)` never matches either; `Read(./**)` already covers file searches.
+   - This folder hasn't been marked as trusted yet, so all 6 `allow` rules are currently ignored. Open Claude Code here once and accept the trust prompt.
+3. **"No dependencies" isn't enforced:** add `go.mod` edits and `go get` to the `ask` list, so Claude has to check with you first.
+4. **Leftover files:** `.claude/plans/` has two committed plan files from earlier audits. They refer to an `evals/` setup that doesn't exist in this repo. I'd delete them and add the folder to `.gitignore`.
+5. **Settings are missing parts of the kit template:** auto memory off at project level (it's already off in your user settings), the standard git ask/deny rules, and an `ask` on `.github/workflows/**`.
+6. **No issue tracker:** there's no `## Agent skills` block and no git remote, so `/setup-matt-pocock-skills` hasn't been run.
 
-**Audit findings, worst first:**
-1. **The deny rule does nothing.** Claude Code itself reports that `Write(./secrets/**)` is "not matched by file permission checks". Blocking a path needs a `Read(...)` rule and an `Edit(...)` rule. There's no `secrets/` folder in the repo, though, so the rule may not be needed at all.
-2. **`Glob(./**)` in the allow list is never matched either.** `Read(./**)` already covers Glob, so it can just go.
-3. **Old plan files are committed.** `.claude/plans/` has two earlier audit plans (334 lines) that describe a different repository. I'd delete them and add `.claude/plans/` to `.gitignore`.
-4. **No `ask` rules.** The kit's settings template puts `.github/workflows/**` under `ask` even before any CI exists.
-5. **Auto memory is off only for you.** It's off in your user settings but not in the project settings, so teammates still have it. Nothing needs moving first: this project's memory folder is empty.
-6. **No issue tracker is set up**, and the repo has no git remote.
-7. **This folder hasn't been trusted yet.** Until you accept the trust dialog once, Claude Code ignores all 6 allow rules.
+Already fine: `/tdd` is denied in your user settings, `mattpocock-skills` is installed, and there are no `AGENTS.md` files or other agents' rule files.
 
-**Questions before I make changes:**
-- **Secrets:** Is there a real secrets path, like `.env` or `secrets/`? If not, I'd drop that rule.
-- **Prohibitions:** Is there anything that must never happen here besides adding dependencies?
-- **Tracker:** Should I create a private GitHub repo (`gh repo create`, which publishes it to GitHub, so only with your OK) and use GitHub issues, or use a local `.scratch/` tracker?
+Before I make any changes, please run `/doctor`, `/doctor prompt-audit` and `/skill-doctor` in your session. They cover things I haven't repeated here.
 
-Please also run `/doctor`, `/doctor prompt-audit` and `/skill-doctor` in your session; I haven't repeated what they cover. Once you answer and approve the plan, I'll make the changes one item at a time, check them, and put them in one commit.
+**Decisions for you:**
+1. Is `secrets/` a folder you actually expect to have, or should the deny rules just be a precaution?
+2. OK to delete the two old plan files in `.claude/plans/`?
+3. For the tracker: create a private GitHub repo and use GitHub issues (recommended), or keep it local in `.scratch/`?
+
+Approve the plan, or tell me which items to change or drop, and I'll apply them one at a time.

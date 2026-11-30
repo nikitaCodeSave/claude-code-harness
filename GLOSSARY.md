@@ -31,3 +31,7 @@ _Avoid_: history phrasing
 **Observation**:
 A case from a session where the owner corrected the agent or the agent repeated itself, filed by `/harness:wrap` after the owner confirms: as a comment on the open issue labelled `harness` with the same case, or as a new one. Two cases on one issue are what lets `/harness:start` propose a **harness review**.
 _Avoid_: retro note, session feedback
+
+**Execution gate**:
+The check before a release, run in the maintainer's lab, that the **flow text** supplied by the hook is followed, not only delivered. The lab's measured flow scenario runs with the hook instead of the **old kit block**, and the result is compared with the block's. When the hook does worse, the release waits for the owner's decision.
+_Avoid_: release gate

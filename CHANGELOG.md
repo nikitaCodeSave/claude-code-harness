@@ -8,6 +8,149 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
+## [4.0.0] — 2026-11-30
+
+The flow leaves the project's `CLAUDE.md` and lives only in the plugin: a `SessionStart` hook
+supplies it to sessions in the projects setup has marked, so a kit update reaches every project
+without re-syncing a copy. The kit's surface gets leaner: eight commands, a five-step
+`/harness:wrap`, a root template of about 25 lines, and path C split into translation and the
+harness audit.
+
+### Breaking
+- **The flow leaves the template.** The root `CLAUDE.md` template no longer carries *How we work*
+  and *Project knowledge*. The plugin's hook supplies the flow text (`hooks/flow.md`) wherever a
+  `CLAUDE.md` between the session's directory and the repository root has the marker line
+  `<!-- harness -->`, and stays silent everywhere else. A project set up by 3.x has no marker and
+  keeps working from its copied block; the hook also stays silent while the marked file still has
+  either heading, so two versions of the flow never meet in one context.
+- **`/harness:trajectory` is removed.** `/harness:skill` absorbs it: it writes a project skill, or
+  shortens the one that covers the operation, from this session's tool calls, in one pass. The
+  loop "again, until the run takes the shortest chain" is gone with it — a rule drawn from one run.
+- **Tickets live in the tracker** that the `## Agent skills` block names, and the flow text keeps
+  specs there too. The fallback of ticket files under `specs/<slug>/` is gone; `/harness:task`
+  keeps its measured prompt, which writes `specs/<slug>.md` where `CLAUDE.md` names no other place.
+
+### Moving a project onto 4.0.0
+- Open the project and type `/harness:start`. Where no `CLAUDE.md` carries the marker, or the one
+  that does still has the old kit block, it proposes translation first: say "move this project's
+  harness onto the current kit".
+- Translation removes only what the kit now supplies: the old kit block, whole, in whichever
+  `CLAUDE.md` or `AGENTS.md` holds it (a copy with translated headings too, recognised by its
+  content), and rule sets that retell the flow. Translated headings of the project's own sections
+  return to their English anchors, and the marker goes into the root `CLAUDE.md`. Project skills,
+  rules, checks, settings, *Commands*, *Boundaries*, `## Agent skills` and the main file stay; an
+  `AGENTS.md`-first project keeps `AGENTS.md`, with `CLAUDE.md` as the bridge that carries the
+  marker. Nothing changes until you approve the list, and removing an actively used skill needs its
+  own confirmation.
+- User settings need nothing new.
+
+### Added
+- **The `SessionStart` hook**: `hooks/hooks.json` declares one synchronous command hook on
+  `startup|clear|compact` (no `resume` or `fork`: their history already holds the text), and
+  `plugin.json` states the path. `hooks/session-start.sh` is plain bash, so a user's machine needs
+  no `jq` or Python; it searches from `CLAUDE_PROJECT_DIR`, else the working directory, up to the
+  repository root, and prints the text in one field, `hookSpecificOutput.additionalContext`, never
+  a top-level `additionalContext` as well. The output
+  is static, so two runs are byte-identical and the prompt-cache prefix stays stable. Subagents do
+  not receive the text; that is accepted, since the main session is the executor.
+- **The flow text** (`hooks/flow.md`, about 4 300 characters): its first line names the plugin
+  the project's owner installed as its source, it speaks of "the project owner" rather than "I",
+  and its last line points to `/harness:start`. Against the old kit block it adds two or three
+  options with their trade-offs before a hard-to-reverse choice; the full suite run in exactly one
+  place (CI when it runs on the change, otherwise once locally at the end); the owner's approval
+  before a new CI job or a new class of slow tests; context decisions only at a phase boundary,
+  once the state is in a file, with `/harness:wrap` before `/clear`; one review per substantive
+  diff, chosen by whether `CODING_STANDARDS.md` exists; a fix routed to a check, `CODING_STANDARDS.md`,
+  a pointer or `/harness:skill`; a change that went through a spec arriving as a pull request and a
+  trivial one committed to the main branch; an ADR only for a decision that is hard to reverse,
+  surprising without context and the result of a real trade-off; deferred work as an issue, and
+  one search of the open issues before editing an area.
+- **Path C splits in two.** Translation (above), and a harness audit run only on request: it starts
+  from Claude Code's `/doctor`, `/doctor prompt-audit` and `/skill-doctor`, adds only what they do
+  not report — a switched-off `AGENTS.md`, dead permission rules, copied rule sets, sediment, auto
+  memory on, no tracker — and removes only what the owner approves, item by item.
+- **`/harness:start`** proposes translation first where it is due, and a harness review when
+  nothing is in flight and an open issue labelled `harness` has a second case.
+- **`/harness:wrap`'s observation step**, silent unless the owner corrected the agent or it
+  repeated itself: it searches the open `harness` issues, proposes a comment on a match or a new
+  issue, creates the label on first use, and posts only after the owner confirms.
+- Setup: a `CODING_STANDARDS.md` row; a language line (headings in English, they are anchors;
+  content in the project's language); an offer of `gh repo create --private` when there is no
+  remote, run only with consent; one `--print` check that the hook supplies the flow.
+- The settings template asks before an edit to `.github/workflows/**`.
+- Mechanical checks: H1–H3 (`evals/mech/session_start_hook.py`) on the hook's declaration, its
+  gating and its output — one field, static, under an 8 000-character ceiling, no first person;
+  M10, every `/name` in shipped text resolving to a `/harness:*` command, a skill of the installed
+  mattpocock-skills or a listed built-in; M8 on exactly eight commands. `./evals/run.sh hook` runs
+  the hook's headless probes, and session `c2` runs translation on a project the 3.x kit set up.
+
+### Changed
+- **The root template** is about 25 lines: purpose, *Commands* (the whole repo, a single test,
+  CI-only checks), *Boundaries* with *Ask first* defaults for a new CI job and a new class of slow
+  tests, and the marker. Its budget is ≤ 80 lines, aim 25–50: the 3.x ≤ 120 / 60–90 carried the
+  39-line flow block.
+- **The component template** ties no ADR to a contract change: the contract path goes under `ask`.
+- **The setup skill**: §1 without *Horizon* or the bash recipe; §4 keeps `REVIEW.md` as one caveat
+  for teams on the managed GitHub Code Review service; §5 denies `/tdd` because it calls writing all
+  tests first an anti-pattern, which is what `/harness:tests` does, and names no `/implement` road
+  and no fallback tracker; §8 suggests the audit after a model upgrade only; *Do not* keeps
+  `--dangerously-skip-permissions` and features that need an API key.
+- **`/harness:start` holds the routes**: two forks (does it resolve in conversation, does it fit one
+  session) and the on-ramps (idea, bug, research, code health, resume). The `/grill-me`, `/retro`,
+  `/to-questionnaire`, `/wait-what`, `/triage` and `/handoff` routes and the reference list go;
+  `/ask-matt` routes over the Pocock skills, and `/handoff` stays in the flow's phase-boundary rule.
+- **`/harness:check`** and the Pocock review take the merge-base with the main branch as their
+  base, so a spec kept as an issue still has one.
+- **`/harness:wrap`** runs five steps: what was not recorded in time, a transition-narrative grep
+  over the markdown the session changed (skipping ADRs, `CHANGELOG.md` and `docs/research/`),
+  closures after confirmation, observations, commit.
+- **README and manual** (both languages) describe this kit: the hook in the kit's position, the
+  terminal verified and VS Code, the desktop app, Remote Control and Windows not verified, the
+  command map left to `/harness:start`, the audit after a model upgrade, the 4.0 template facts.
+  README's *How we work — and why* records the execution gate below.
+- The plugin and marketplace descriptions name the `SessionStart` hook; this repository's
+  `AGENTS.md` states the kit's position as one setup skill, user-invoked commands, templates and one
+  `SessionStart` hook.
+
+### Removed
+- *How we work* and *Project knowledge* from the root template (the hook supplies the flow).
+- `/harness:trajectory`.
+- `/harness:wrap`'s *Evidence* step, a second full run when CI already runs the suite, and
+  *What is left*.
+- "Stuck twice", a line without a named basis.
+- Ticket files under `specs/<slug>/`, and routes to `/retro`, `/implement` and `/implement-spec`.
+- The "every 3–6 months" audit cadence: the audit follows a model upgrade, and a harness review
+  follows accumulated observations.
+- Path C's offer to delete project agents, hooks and skills.
+
+### The execution gate
+- Before release, the lab's measured flow scenario ran with the flow from the hook instead of the
+  block: the same three tasks, three runs each, with the block's model, effort and simulated owner.
+  This compares the kit as shipped with the 3.x block, not the channel alone: the text differs (the
+  4.0 flow text against the 3.1 block), and the block's runs came a month earlier. The flow arrived
+  as hook context in 9 of 9 sessions, and interview, spec and "done" with the command came in 9 of 9
+  each. Full acceptance: the hook 7/9 against the block's 9/9, the verdict "worse" by the rule set
+  before the runs.
+- On the one task where the hook fell short, counting every run: the hook 3/6 (the gate's 1/3 and a
+  replication's 2/3), the block 6/6 (its original 3/3 and a same-day control's 3/3 on the hook's
+  Claude Code version), and the same 4.0 text placed in `CLAUDE.md` with no hook 5/6. That last arm
+  is the one that separates the channel, and a channel effect is not established (p ≈ 0.55 for the
+  text in `CLAUDE.md` against the hook). Every miss was interview completeness, a rule the owner
+  does not volunteer never raised, and the text in `CLAUDE.md` missed it too.
+- The release went ahead on the owner's decision (lab ADR 0021): no channel effect established, no
+  difference on the other two tasks, and reworking delivery on two misses on one task would be a
+  single-observation conclusion.
+- The fallback, if a project observes the flow not being followed (raised through
+  `/harness:wrap`'s observation step): a kit-owned file in `.claude/rules/`, written by setup and
+  refreshed by `/harness:start` by fingerprint; without `paths` frontmatter, Claude Code loads it at
+  launch with the priority of `.claude/CLAUDE.md`. It is neither built nor measured.
+
+### Not measured
+- The new lines of the flow text and the three-condition ADR threshold; whether folding
+  `trajectory` into `skill` loses anything; the effect of the removals, which change text rather
+  than a measured prompt.
+- Surfaces other than the terminal: VS Code, the desktop app, Remote Control and Windows.
+
 ## [3.4.0] — 2026-11-06
 
 *How we work* says how a test shows it can fail, and where a rule the work turns up goes; the

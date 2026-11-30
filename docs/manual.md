@@ -6,28 +6,24 @@ What to type, when, and what to check, from the first install to month six of a 
 on your project; the commands carry the way of working, so you don't have to think about how to
 make the agent work well.
 
-## Your sequence
+## What to type next
 
-| Situation | Type |
-|---|---|
-| Any session, first thing — or whenever unsure | `/harness:start` |
-| A new change | `/harness:task <what you want>` |
-| A bug | `/harness:bugfix <the bug>` |
-| A raw idea you want discussed or challenged first | `/grill-with-docs <the idea>`, then `/harness:task` |
-| A risky change is built | `/harness:check` (ordinary change: `/code-review`) |
-| End of the session | `/harness:wrap` |
-| Work too big for one session | `/harness:task` → `/to-spec` → `/to-tickets` → `/harness:wrap`; then per ticket: `/harness:tests <ticket>` and, in a fresh session, `/harness:build <ticket>` |
-| An operation needed a second time | `/harness:skill <what it does>` |
+Type `/harness:start` first thing in every session, or whenever unsure. It reads the repository and
+names the one command to type next, with its argument filled in. The routes between the commands
+live in it, so this manual does not repeat them as a table; the sections below walk through where
+they lead.
 
-`/harness:start` reads the repository and tells you which of these comes next, with its argument
-filled in. The `/harness:*` commands carry the prompts that were measured, so nothing long is typed
-by hand; they cost no context until you type them.
+The `/harness:*` commands carry the prompts that were measured, so nothing long is typed by hand;
+they cost no context until you type them. The interview, review and fix prompts inside the commands
+are the ones that were measured; the tests and build commands adapt the measured whole-spec prompts
+to a ticket.
 
-The interview, review and fix prompts inside the commands are the ones that were measured; the
-tests and build commands adapt the measured whole-spec prompts to a ticket. The *How we work* block
-in `CLAUDE.md` holds the same flow without a command: given a plain request, sessions interviewed,
-wrote the spec and reported the test command with its output in 9 of 9 runs. The commands add no
-measured quality on top of it; they are there so you always know what to type next.
+The flow text the plugin's hook supplies holds the same flow without a command. As a block in the
+project's `CLAUDE.md`, given a plain request, sessions interviewed, wrote the spec and reported the
+test command with its output in 9 of 9 runs; with the flow from the hook they did the same in 9 of
+9, and reached full acceptance in 7 of 9 against the block's 9 of 9 — with a different text from
+the block's, and no channel effect established (the README gives the conditions). The commands add no measured quality on top of it; they are there so you always know
+what to type next.
 
 ## Setup
 
@@ -75,8 +71,15 @@ keys into the file you have; don't replace it.
 > set up Claude Code harness in this project
 
 It reads the repository, picks the path (new / existing / already has a harness), asks only what
-the code cannot tell it, and hands over. Then run `/setup-matt-pocock-skills` once: it records the
-tracker (GitHub, GitLab or local files), the triage labels and where domain docs live.
+the code cannot tell it, writes the marker `<!-- harness -->` into the root `CLAUDE.md`, and hands
+over. From then on the plugin's `SessionStart` hook supplies the flow text to every session started
+at or below that file. Then run `/setup-matt-pocock-skills` once: it records the tracker (GitHub,
+GitLab or local files), the triage labels and where domain docs live.
+
+**A project whose `CLAUDE.md` holds the copied *How we work* block.** The hook stays silent there, so
+two versions of the flow never meet in one context, and `/harness:start` proposes translation
+first: say `move this project's harness onto the current kit`, approve the list, and the block goes
+and the marker comes in. The project's own skills, rules and sections stay.
 
 **Every session starts at the repository root.** The deny list in `.claude/settings.json` loads from
 the directory a session starts in. A session started inside a package runs without it.
@@ -85,7 +88,7 @@ the directory a session starts in. A session started inside a package runs witho
 
 ```
 /harness:task  →  answer the questions  →  skim the spec  →  build, same session
-   →  "done" with command and output  →  /code-review or /harness:check  →  /harness:wrap
+   →  "done" with command and output  →  one review  →  /harness:wrap
 ```
 
 **1. `/harness:task <what you want>`.** Say what you want in your own words, in any language, and
@@ -112,9 +115,11 @@ size.
 **5. Read the "done".** It must contain the command and its output. "Tests pass" with nothing under
 it is not done — ask: `Show the command you ran and its output.`
 
-**6. Review by risk.**
-- **Ordinary change:** `/code-review` on the diff. At medium effort it also reports cleanups and
-  `CLAUDE.md` conventions; fix what affects correctness, the rest is optional.
+**6. One review, by risk.**
+- **Ordinary change:** `/mattpocock-skills:code-review` when the repository has a
+  `CODING_STANDARDS.md`, the built-in `/code-review` on the diff when it has none. At medium effort
+  the built-in one also reports cleanups and `CLAUDE.md` conventions; fix what affects correctness,
+  the rest is optional.
 - **High-stakes change** — security, migrations, parsers, invariants, anything that "looks done" and
   would be expensive if wrong: `/harness:check`. A fresh read-only reviewer that hasn't seen the
   session's reasoning reviews the diff against the spec; the session reproduces each finding
@@ -130,11 +135,8 @@ itself; and a commit that says what changed and why — including every file it 
 ## A raw idea — discuss it first
 
 When the idea itself is unsettled, or you want it challenged before any spec, start with Pocock's
-grilling and build in the same session:
-
-- `/grill-with-docs <the idea>` — a relentless interview that also writes terms into `GLOSSARY.md`
-  and decisions into ADRs as they settle;
-- `/grill-me` — the same interview when the question isn't about this codebase.
+grilling and build in the same session: `/grill-with-docs <the idea>` — a relentless interview that
+also writes terms into `GLOSSARY.md` and decisions into ADRs as they settle.
 
 Then `/harness:task` in the same session: it asks only what the spec still needs, writes it and
 builds. A grilling before the build has not been measured on its own; the interview inside
@@ -150,7 +152,7 @@ test-first ritual. On a hard bug the agent may pull in `diagnosing-bugs` itself.
 ## Work that won't fit one session
 
 Use this only when the work really does not fit one session. Signs:
-- the session says so (the *How we work* block asks it to);
+- the session says so (the flow text asks it to);
 - the spec has several independent deliverables;
 - the context is filling up before the build starts.
 
@@ -159,12 +161,16 @@ the main flow, took five times the owner's turns and lost a decision — so it i
 really doesn't fit.
 
 **1. Settle it, then cut it.** `/harness:task` (or a grilling) settles what is wanted; stop before
-the build. With a tracker, `/to-spec` writes the spec into it from the conversation; without one,
-let the session write `specs/<slug>.md`. Then `/to-tickets` in the same context: vertical slices,
-each sized for one fresh session, with blockers declared. Each decision goes into an ADR as it
-settles; finish with `/harness:wrap`, which catches any still missing before you leave. A decision kept anywhere but an ADR — even as an
-out-of-scope note in the spec — can be re-asked in a later session and dropped by an owner who has
-forgotten it.
+the build. `/to-spec` writes the spec into the tracker from the conversation, then `/to-tickets` in
+the same context: vertical slices, each sized for one fresh session, with blockers declared. A
+decision past the ADR threshold goes into an ADR as it settles, and one that constrains a ticket
+goes into that ticket's body; finish with `/harness:wrap`, which catches any still missing before
+you leave. A decision kept only in the conversation can be re-asked in a later session and dropped
+by an owner who has forgotten it.
+
+Large and still foggy — you can't see the route yet: `/wayfinder` first. It charts decision tickets
+and resolves them one at a time; it plans, it does not build. Once its map clears, the work joins
+this route at `/to-spec`.
 
 **2. For each ticket — two sessions.**
 - `/harness:tests <ticket>` in its own session. Tests from the ticket's criteria, failing for now;
@@ -189,8 +195,8 @@ Why two sessions: acceptance tests written from the spec by a separate session, 
 implementer, gave the best result measured (9 of 9). Per ticket this extends that result; it is not
 measured on its own.
 
-**One ticket at a time.** `/implement-spec` builds ready tickets in parallel. In the lab, a pipeline
-that ran 12–22 subagents together with grilling, tickets and `/tdd` cost 3.1–4.4× a sequential flow
+**One ticket at a time.** Build ready tickets one after another, each in its own session, not in
+parallel. In the lab, a pipeline that ran 12–22 subagents together with grilling, tickets and `/tdd` cost 3.1–4.4× a sequential flow
 for the same acceptance (those factors were not separated); a controlled external study that
 isolated parallelism saw parallel subagents lose resolve rate on bounded tasks.
 
@@ -225,22 +231,23 @@ skill deserves it:
 None of them, and not this procedure, is measured in the lab. For a skill whose result matters,
 write a few evals for it before tuning — a check that can fail beats a smoother trajectory.
 
-`/retro` sits next to this: after a session that was harder than it should have been, it proposes
-checks and pointers for the environment rather than a skill.
+A session that was harder than it should have been is a different case. `/harness:wrap` raises an
+observation when you corrected the agent or it repeated itself, and after you confirm files it as
+an issue labelled `harness`, or as a comment on the open one with the same case. When such an issue
+has a second case and nothing is in flight, `/harness:start` proposes a harness review; each fix
+goes through `/harness:task` with the issue. A fix the code can check becomes a check, not a new line
+of prose.
 
 ## Other situations
 
-| You have | Type | Notes |
-|---|---|---|
-| A large effort whose route you can't see yet | `/wayfinder` | Charts decision tickets and resolves them one at a time. It plans; it does not build. |
-| A decision only someone else can make | `/to-questionnaire` | Turns it into a questionnaire for that person. |
-| An explanation that didn't land | `/wait-what` | Re-pitches it with the context you're missing, in the glossary's words. |
-| Bug reports and requests from other people | `/triage` | Tickets you generated yourself don't belong there. |
-| A session that was harder than it should have been | `/retro` | Proposes checks and pointers; you pick. Prefer a check that can fail over a new line of prose. |
-| A design question that talking won't settle | ask for a throwaway prototype | `prototype` is model-invoked. |
-| A codebase that feels like mud | `/improve-codebase-architecture` | A survey with candidates; each re-enters the main flow. Not measured here. |
-| Work moving to a colleague, another directory or another harness | `/handoff` | |
-| Not sure which Pocock skill fits | `/ask-matt` | Routes over the Pocock skills; `/harness:start` covers this flow. |
+`/harness:start` also routes a question to read up on first (`/research`, whose cited file goes into
+grilling), a question only a runnable answer settles (`/prototype`), and code health when you decide
+it is time (`/improve-codebase-architecture`, not measured here). Two it leaves to you:
+
+- **Work moving to a colleague, another directory or another harness:** `/handoff`, at a phase
+  boundary, once the state is in a file.
+- **Any other Pocock skill** — a questionnaire for a decision only someone else can make, an
+  explanation re-pitched, triage of other people's reports: `/ask-matt` routes over them.
 
 ## Knowledge between sessions
 
@@ -248,19 +255,23 @@ A project worked on for months needs every new session to start with its languag
 decisions, not with the first conversation. The harness keeps them in versioned files:
 
 - **Terms** → `GLOSSARY.md`, or `GLOSSARY-MAP.md` pointing at one glossary per bounded context.
-- **Decisions** that later work must follow, including ones you mention "for later" → `docs/adr/`,
-  or the decision log the project already keeps, written when made and committed with the change
-  that applies them.
+- **Decisions** that are hard to reverse, surprising without their context and the result of a real
+  trade-off — all three → `docs/adr/`, or the decision log the project already keeps, written when
+  made and committed with the change that applies them.
+- **Deferred work**, including what you mention "for later" → an issue in the tracker; a decision
+  that constrains it goes into that issue's body.
+- **Judgement calls** a review checks against → `CODING_STANDARDS.md`.
 - **Procedures** the project has solved → project skills in `.claude/skills/`.
-- **Before changing an area**, the session reads the glossary entries and the ADRs that touch it,
-  skipping those marked deprecated or superseded.
+- **Before changing an area**, the session searches the open issues once for its terms, and reads
+  the glossary entries and the ADRs that touch it, skipping those marked deprecated or superseded.
 - **Work in flight** lives in the open spec or the tracker. Nothing else.
 - **A changed decision** → a new ADR; the old one's status becomes `superseded by NNNN`. That status
   line is the only edit an accepted ADR takes.
-- **Finished or dropped work leaves no files.** A finished, reviewed spec file goes once every line
-  lives in a test, an ADR, the glossary or the commit message; a spec in a tracker is closed there. Work you explicitly drop goes
-  too — spec, tickets (`wontfix`), acceptance tests and code; a request you rejected for good goes to
-  `.out-of-scope/`. A research note in `docs/research/` lasts until its decision is recorded.
+- **Finished or dropped work leaves no files.** A finished, reviewed spec is closed in the tracker
+  once every line lives in a test, an ADR, the glossary or the commit message; a spec kept as a file
+  goes. Work you explicitly drop goes too — spec, tickets (`wontfix`), acceptance tests and code; a
+  request you rejected for good goes to `.out-of-scope/`. A research note in `docs/research/` lasts
+  until its decision is recorded.
   `/harness:wrap` proposes each removal and acts after you confirm, committing the work first. History
   is git — no archive folders.
 - **No auto memory.** The settings template turns it off: memory Claude writes itself, outside
@@ -276,9 +287,15 @@ decisions.
 - In a single smoke run, a weaker model kept 8 of 19 checks without the rules and 18 of 19 with them.
 
 So the rules are insurance. Months of accumulation — dozens of features, a spec file that keeps
-growing — were not modelled.
+growing — were not modelled. Those runs wrote every decision, including ones stated "for later",
+into an ADR; the three-condition threshold, which is mattpocock-skills' ADR format, and deferred
+work as an issue have not been measured.
 
 ## Context at phase boundaries
+
+The flow text has the agent propose a context decision — continue, `/clear`, `/handoff`, a
+subagent, `/compact <instruction>` — only at a phase boundary and only once the state is in a file,
+with `/harness:wrap` before `/clear`.
 
 | Boundary | Do |
 |---|---|
@@ -287,19 +304,22 @@ growing — were not modelled.
 | `/to-spec` → `/to-tickets` | Continue — one context. |
 | Tests session → build session | New session: the implementer must not have written its own oracle. |
 | Ticket → next ticket | New session; each ticket is self-contained. |
-| A session left waiting | A large session idle for about an hour is compacted on its own; when you return, type `Re-read specs/<slug>.md before continuing.`, or turn it off in `/config` → Idle compaction. |
-| Context getting long | Mid-phase, keep going. A subagent is for noisy output — a broad scan, long logs — not for saving context: Claude Code's best practices list "Use subagents to protect your context window" among what you can stop doing. At a boundary, prefer continuing or `/clear`; `/compact` is the last option (Pocock's `ask-matt`). After any compaction, type `Re-read specs/<slug>.md before continuing.` — you, not the command: in the lab, the same instruction placed in `/harness:task` survived compaction in the summary and the agent re-read the spec in 0 of 3 runs. Scope limits live in the spec file because compaction is reported to drop them more often than requirements — one external study measured that, a second found compaction summaries keep few of the details a task needs; not verified here. |
+| A session left waiting | A large session idle for about an hour is compacted on its own; when you return, type `Re-read <the spec> before continuing.` with its issue or path filled in, or turn it off in `/config` → Idle compaction. |
+| Context getting long | Mid-phase, keep going. A subagent is for noisy output — a broad scan, long logs — not for saving context: Claude Code's best practices list "Use subagents to protect your context window" among what you can stop doing. At a boundary, prefer continuing or `/clear`; `/compact` is the last option (Pocock's `ask-matt`). After any compaction, type `Re-read <the spec> before continuing.` — you, not the command: in the lab, the same instruction placed in `/harness:task` survived compaction in the summary and the agent re-read the spec in 0 of 3 runs. Scope limits live in the spec file because compaction is reported to drop them more often than requirements — one external study measured that, a second found compaction summaries keep few of the details a task needs; not verified here. |
 
 ## Large, multi-component repositories
 
 - **Start at the root.** A component's `CLAUDE.md` loads when work touches its directory, so its
   commands and invariants cost nothing elsewhere.
-- **Contracts between components are the riskiest seam.** Changing one means an ADR plus the
-  updated check both sides run, before the change. Contract paths sit under `ask` in settings.
+- **Contracts between components are the riskiest seam.** Contract paths sit under `ask` in
+  settings, so a change to one waits for you; the component's `CLAUDE.md` names the check that
+  guards it, and a change to the contract updates that check first.
 - **Tickets stay vertical slices** even when a deliverable crosses components.
-- **Teams:** keep a short `REVIEW.md` by code owners — what failure looks like here, which paths
-  always need a person, a cap on nits. Keep it a regular file: the review service skips a symlinked
-  one and cuts one past its size limit.
+- **Teams on the managed GitHub Code Review service:** keep a short `REVIEW.md` at the repository
+  root, by code owners — what failure looks like here, which paths always need a person, a cap on
+  nits. The service reads it; the local `/code-review` does not. Keep it a regular file: the service
+  skips a symlinked one and cuts one past its size limit. The judgement calls any review checks
+  against go to `CODING_STANDARDS.md`.
 - **Who reviews is set by risk, not by author** (Anthropic's account of how its Claude Code team
   reviews):
 
@@ -322,7 +342,7 @@ growing — were not modelled.
 | Build in a fresh session from the spec file alone | 7 of 9 against 8 of 9 in the session that wrote it. If it must be fresh, write the acceptance tests first (9 of 9). |
 | Accept "tests pass" without output | That is a claim, not evidence. |
 | Review until the reviewer is happy | A reviewer asked to find problems always finds something. Correctness only, three rounds. |
-| Write project skills up front, or add custom agents, hooks or rulebooks | A skill grows from a task the project solved; everything else is paid on every turn. |
+| Write project skills up front, or add custom agents, hooks or rulebooks to the project | A skill grows from a task the project solved; everything else is paid on every turn. |
 | Start a session journal the project doesn't keep | It duplicates the spec, the ADRs and git. |
 | Keep finished specs or an archive folder "for reference" | Sessions read them as live requirements; git keeps the history. |
 
@@ -332,19 +352,25 @@ growing — were not modelled.
 - Sessions ask questions before writing code, about your domain rather than the obvious.
 - A spec exists for every non-trivial change, with your interface in it word for word.
 - Every "done" carries a command and its output.
-- When you state a decision once, an ADR appears then, not at the end of the session, and a later
-  session cites it without being told.
-- `specs/` holds only open work, and every ADR a newer one replaced says so in its status.
+- When you state a decision past the ADR threshold once, an ADR appears then, not at the end of the
+  session, and a later session cites it without being told.
+- Only open specs and tickets remain, in the tracker or as files, and every ADR a newer one
+  replaced says so in its status.
 - Tasks that recur are project skills, and their runs get shorter.
 - `CLAUDE.md` gets shorter over time, not longer.
 
-When one of these slips repeatedly with the command typed, that is a finding about the harness —
-report it rather than adding rules.
+When one of these slips repeatedly with the command typed, that is a finding about the harness:
+`/harness:wrap` files it as an observation, an issue labelled `harness`, rather than a new rule. If
+what slips is the flow itself — sessions not following it — that is the observation the kit's
+fallback answers (README, *How we work — and why*).
 
 ## Upkeep
 
-- **Every 3–6 months, or after a model upgrade**: say `audit my Claude Code harness`. It reports what
-  to cut first; the cut matters more than the additions.
+- **After a model upgrade**: say `audit my Claude Code harness`. It starts from Claude Code's own
+  reports — `/doctor`, `/doctor prompt-audit`, `/skill-doctor` — adds only what they don't report,
+  and removes only what you approve; the cut matters more than the additions.
+- **When observations accumulate**: `/harness:start` proposes a harness review once an open issue
+  labelled `harness` has a second case and nothing is in flight.
 - **Plugins**: auto-update as set up above, or update deliberately with
   `claude plugin update <plugin>@<marketplace>`.
 - Never pin a model or Claude Code version in a project file.

@@ -6,8 +6,8 @@
 repository — and keeps it lean.** One skill reads your project and writes a short `CLAUDE.md`, a
 permission file that actually enforces, a `CLAUDE.md` per component where one is needed, and a
 place for the project's knowledge. From then on every Claude Code session starts with your
-commands, your boundaries, a way of working that was measured, and the decisions made so far —
-instead of a blank slate.
+commands, your boundaries and the decisions made so far, and the plugin's `SessionStart` hook adds
+a way of working that was measured — instead of a blank slate.
 
 It works for a new repository, an existing one, and one that already has a harness, including
 large multi-component codebases developed over months.
@@ -20,11 +20,12 @@ large multi-component codebases developed over months.
 
 | The problem | What the plugin does about it |
 |---|---|
-| Each Claude Code session starts knowing nothing about your project. | A short root `CLAUDE.md` (aimed at 60–90 lines, never over 120): the command that proves the project works, what must never happen, how work is done here, where knowledge lives. Only what a new teammate would have to be told — nothing the model can read from the code. |
-| Harnesses grow until they cost more than they help: copied rulebooks, custom agents, hooks that block mid-write. | No agents, hooks or rulebooks — the commands are user-invoked and cost nothing until typed. The audit mode reports what to cut first, and every line it writes is paid for on every turn, so it writes few. |
-| The agent builds the wrong thing, or says "done" without proof. | A *How we work* block: an interview before code, a spec with your interface copied verbatim, the build in the same session, "done" only with the command and its output, review by risk. Each line has a named basis — see [How we work — and why](#how-we-work--and-why). |
-| Decisions get lost between sessions on a project that runs for months. | Terms go to a glossary, decisions — including ones stated "for later" — to ADRs, and a session reads the ones that touch an area before changing it. |
-| A large repository: one instruction file can't fit every component. | A `CLAUDE.md` inside each component that has its own commands, invariants or contracts; Claude Code loads it only when work touches that directory. Contracts between components sit behind `ask`. |
+| Each Claude Code session starts knowing nothing about your project. | A short root `CLAUDE.md` (about 25 lines from the template, never over 80): what the project is, the command that proves it works, what must never happen. Only what a new teammate would have to be told — nothing the model can read from the code. |
+| A way of working copied into every project falls behind the kit, and mixes kit text with project text. | The flow lives in the plugin. Its `SessionStart` hook supplies the flow text to every session in a project setup has marked, again after `/clear` and after compaction, and stays silent everywhere else. Your `CLAUDE.md` holds only your project's facts, and a kit update reaches every project without a re-sync. |
+| Harnesses grow until they cost more than they help: copied rulebooks, custom agents, hooks that block mid-write. | One setup skill, commands that cost nothing until typed, and one hook that supplies text and blocks nothing; no custom agents and no rulebooks copied into your repository. A harness audit, when you ask for one, starts from Claude Code's own reports and removes only what you approve. |
+| The agent builds the wrong thing, or says "done" without proof. | The flow text: an interview before code, a spec with your interface copied verbatim, the build in the same session, "done" only with the command and its output, one review per change. Each line has a named basis — see [How we work — and why](#how-we-work--and-why). |
+| Decisions get lost between sessions on a project that runs for months. | Terms go to a glossary, a decision that is hard to reverse to an ADR when it is made, deferred work to an issue; before editing an area a session searches the open issues for its terms. |
+| A large repository: one instruction file can't fit every component. | A `CLAUDE.md` inside each component that has its own commands, invariants or contracts; Claude Code loads it only when work touches that directory. Contract paths between components sit behind `ask`. |
 | Permission rules that look right and match nothing. | Only the rule forms Claude Code matches; a check at the end of every run prints any rule that is dead, malformed or ignored. |
 | You open a session and don't know where to start, or how to make the agent work well. | `/harness:start` says where work stands and the one command to type next; the other commands carry the measured prompts, so you never type them by hand. |
 | The project's own procedures get rediscovered in every session. | An operation the project needs a second time becomes a project skill in `.claude/skills/` — `/harness:skill` writes it from that session's trajectory, or shortens the skill that already covers it. |
@@ -35,16 +36,20 @@ large multi-component codebases developed over months.
 ```mermaid
 flowchart LR
   subgraph repo["this repository = marketplace claude-code-harness"]
-    plugin["plugin harness<br/>SKILL.md + 3 templates"]
+    plugin["plugin harness<br/>setup skill + 3 templates<br/>8 commands · SessionStart hook"]
   end
+  sessions["every later Claude Code session"]
   you(["you: 'set up Claude Code harness in this project'"]) --> skill
   plugin --> skill["the skill runs in your repository"]
-  skill --> claude["CLAUDE.md"]
+  skill --> claude["CLAUDE.md with the marker"]
   skill --> settings[".claude/settings.json"]
   skill --> comp["component CLAUDE.md files"]
   skill --> know["GLOSSARY.md · docs/adr/"]
   skill --> pocock["mattpocock-skills set up"]
-  claude & settings & comp & know --> sessions["every later Claude Code session"]
+  plugin --> hook["SessionStart hook"]
+  claude -- "marker" --> hook
+  hook -- "flow text" --> sessions
+  claude & settings & comp & know --> sessions
 ```
 
 **1. The skill runs once per setup or audit.** Claude Code picks it up from its description when
@@ -52,43 +57,51 @@ you say one of its phrases. It then:
 
 1. **Reads the room, without writing.** Git history, `.claude/`, every `CLAUDE.md` and
    `AGENTS.md`, workspace manifests, CI, any existing decision log.
-2. **Classifies the project.** Its state (new, existing without a harness, existing with one), its
-   shape (one component or several) and its horizon (short, or months of work).
+2. **Classifies the project.** Its state (new, existing without a harness, existing with one) and
+   its shape (one component or several).
 3. **Asks only what the repository can't answer**, in one round: what must never happen, which
    paths are sensitive, which command proves the project works.
 4. **Takes one of three paths.**
    - **New:** a harness with honest `TBD`s instead of invented commands.
    - **Existing:** maps the components, runs each test command once, and seeds the glossary and
      ADRs only from what the code can't tell.
-   - **Already harnessed:** has you run Claude Code's own audits, reports gaps worst first, and
-     edits only what you approve.
-5. **Writes the files** from the templates below and sets up the companion plugin.
+   - **Already harnessed:** *translation* onto the current kit where the project has no marker or
+     still holds the copied flow — it removes only what the kit now supplies and sets the marker,
+     once you approve the list; and a *harness audit* when you ask for one — Claude Code's own
+     reports first, then only what they miss, and removal only with your approval.
+5. **Writes the files** from the templates below, with the marker `<!-- harness -->` in the root
+   `CLAUDE.md`, and sets up the companion plugin.
 6. **Verifies** the permission rules, that a fresh session can name the project's check command
-   and its prohibitions, and the line budgets.
+   and its prohibitions and gets the flow text from the hook, and the line budgets.
 7. **Hands over** in a commit that says what landed and what was left out.
 
-**2. After that, the plugin is not involved.** Your repository carries the harness, and Claude
-Code uses it on its own:
+**2. After that, your repository carries the harness and the plugin supplies the flow.** Claude
+Code uses them on its own:
 
 - the root `CLAUDE.md` loads in every session;
 - a component's `CLAUDE.md` loads when work touches that directory;
 - `.claude/settings.json` enforces the deny list;
-- sessions read the glossary and ADRs before touching an area, because `CLAUDE.md` says so;
+- the plugin's `SessionStart` hook supplies the flow text when a session starts, after `/clear` and
+  after compaction, wherever a `CLAUDE.md` between the session's directory and the repository root
+  carries the marker. Elsewhere it is silent, and it stays silent while that `CLAUDE.md` still holds
+  the copied flow, so two versions never meet in one context;
 - the process tools from [mattpocock-skills](https://github.com/mattpocock/skills) — `/to-spec`,
-  `/to-tickets`, `/implement`, `/wayfinder`, `/retro`, `/triage` — run when you type them.
+  `/to-tickets`, `/wayfinder`, `/grill-with-docs` — run when you type them, and the domain docs
+  they set up have a session read the glossary and the ADRs that touch an area.
 
-**3. Day to day, you type commands.** Every session starts with `/harness:start`; the rest of the
-flow is a handful of commands that carry its prompts — see [Commands](#commands) and the
-[manual](docs/manual.md).
+**3. Day to day, you type commands.** Every session starts with `/harness:start`, which names the
+command to type next; the rest of the flow is a handful of commands that carry its prompts — see
+[Commands](#commands) and the [manual](docs/manual.md).
 
 ## What lands in your repository
 
 | File | What it holds |
 |---|---|
-| `CLAUDE.md` (≤ 120 lines) | Purpose · *Commands* (the whole-repo check) · *Boundaries* (always / ask first / never) · *How we work* · *Project knowledge*. Starts with `@AGENTS.md` where the project keeps one. |
-| `.claude/settings.json` | `deny` for secrets, `.git/`, force-push and hard reset; `ask` for push, rebase and amend; read-only git commands allowed; auto memory off. Tuned to what the project has. |
-| `<component>/CLAUDE.md` (≤ 60 lines) | Only in a multi-component repository, and only where a component has its own commands, invariants or contracts. |
-| `GLOSSARY.md`, `docs/adr/` | Created on the first real term or decision, never empty. In a project that already keeps decisions, that log stays the home. |
+| `CLAUDE.md` (≤ 80 lines, about 25 from the template) | Purpose · *Commands* (the whole-repo check, a single test, CI-only checks) · *Boundaries* (always / ask first / never) · the marker `<!-- harness -->`; below them the `## Agent skills` block and the project's own sections. Starts with `@AGENTS.md` where the project keeps one. The flow is not copied here: the hook supplies it. |
+| `.claude/settings.json` | `deny` for secrets, `.git/`, force-push and hard reset; `ask` for push, rebase, amend and edits to `.github/workflows/**`; read-only git commands allowed; auto memory off. Tuned to what the project has. |
+| `<component>/CLAUDE.md` (≤ 60 lines) | Only in a multi-component repository, and only where a component has its own commands, invariants or contracts; a contract path goes under `ask`. |
+| `GLOSSARY.md`, `docs/adr/` | Created on the first real term or decision, never empty; an ADR only for a decision that is hard to reverse, surprising without its context and the result of a real trade-off. In a project that already keeps decisions, that log stays the home. |
+| `CODING_STANDARDS.md` | Created when the first judgement call a review checks against is settled; whether it exists decides which review the flow runs. |
 | `.out-of-scope/`, `docs/research/` | Created when first needed: a "no" later work must remember, and research for a decision still open. |
 
 ## Repository layout
@@ -96,10 +109,13 @@ flow is a handful of commands that carry its prompts — see [Commands](#command
 ```
 .claude-plugin/marketplace.json   the marketplace catalog: one plugin
 plugins/harness/                  the plugin — the only thing that ships into Claude Code
-  .claude-plugin/plugin.json      name, description, version (the update key)
+  .claude-plugin/plugin.json      name, description, version (the update key), the hooks path
   skills/harness/SKILL.md         the setup skill: the run described above
   skills/harness/templates/       CLAUDE.md · component-CLAUDE.md · settings.json
   skills/<command>/SKILL.md       the commands: start, task, bugfix, tests, build, check, wrap, skill
+  hooks/hooks.json                the SessionStart hook: at startup, after /clear and compaction
+  hooks/session-start.sh          looks for the marker and prints the flow text, or nothing
+  hooks/flow.md                   the flow text
 docs/manual.md                    the day-to-day flow, for people
 evals/                            the kit's own regression suite: mechanical checks + sessions on fixtures
 scripts/release.sh                the release ritual (maintainers)
@@ -114,8 +130,8 @@ CHANGELOG.md                      every change, and what to do when updating
 /plugin install mattpocock-skills --marketplace mattpocock/skills
 ```
 
-The second plugin brings the process tools the harness points at. Without it, specs live in
-`specs/<slug>.md` and tickets as files under `specs/<slug>/`.
+The second plugin brings the process tools the flow points at, and the tracker where specs and
+tickets live: `/setup-matt-pocock-skills` records it once per repository.
 
 Make these settings once, in your **user** settings (`~/.claude/settings.json`). Merge them into
 the file you have:
@@ -136,11 +152,16 @@ the file you have:
 }
 ```
 
-- **The deny** keeps `/tdd` out, so `/implement` builds without a test-first ritual (why below).
+- **The deny** keeps `/tdd` out. It is model-invoked and calls writing all tests first an
+  anti-pattern — which is what `/harness:tests` does for a ticket — so the two would pull one build
+  in opposite directions. Why the flow has no test-first ritual is below.
 - **`autoUpdate`** turns on updates, which are off by default for third-party marketplaces. If
   your settings set `DISABLE_AUTOUPDATER`, `DISABLE_UPDATES` or
   `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, plugin updates also need
   `"FORCE_AUTOUPDATE_PLUGINS": "1"` under `env`.
+- **Verified in the terminal.** The setup runs and the hook's delivery of the flow were checked
+  through Claude Code's command-line interface. Other surfaces — VS Code, the desktop app, Remote Control, Windows — are
+  not verified.
 
 ## Use
 
@@ -152,36 +173,44 @@ The same phrase works in every state; the skill picks the path from what it read
 
 - **Once per repository:** run `/setup-matt-pocock-skills` (tracker, labels, where domain docs
   live).
-- **A large effort whose route isn't clear yet:** make the first session `/wayfinder`.
-- **Always start Claude Code at the repository root:** the shared settings and their deny list
-  load from the directory a session starts in.
-- **Every few months, or after a model upgrade:** say **"audit my Claude Code harness"** — the cut
-  matters more than the additions.
+- **Every session:** start Claude Code at the repository root — the shared settings and their
+  deny list load from the directory a session starts in — and type `/harness:start`.
+- **A project whose `CLAUDE.md` still holds the copied flow:** the hook stays silent there, and
+  `/harness:start` proposes translation first — say "move this project's harness onto the current
+  kit".
+- **After a model upgrade:** say **"audit my Claude Code harness"** — it starts from Claude Code's
+  own reports, and the cut matters more than the additions.
 
 ## Commands
 
 The plugin's commands carry the way of working, so you work on the task instead of on the agent.
 They are user-invoked: none of them costs context until you type it.
 
-| Situation | Type |
-|---|---|
-| Any session, first thing — or whenever unsure | `/harness:start` — where work stands and the one command to type next |
-| A new change | `/harness:task <what you want>` — interview, spec, build in the same session |
-| A bug | `/harness:bugfix <the bug>` — a failing test first, then the fix |
-| A raw idea to discuss or challenge first | `/grill-with-docs <the idea>` (mattpocock-skills), then `/harness:task` |
-| A risky change is built | `/harness:check` — a fresh read-only reviewer against the spec, then the fixes (ordinary change: `/code-review`) |
-| End of the session | `/harness:wrap` — what was not recorded in time, transition narrative, closures, an observation only when one is due, commit |
-| Work too big for one session | `/harness:task` → `/to-spec` → `/to-tickets` → `/harness:wrap`; per ticket `/harness:tests <ticket>`, then `/harness:build <ticket>` in a fresh session |
-| An operation needed a second time | `/harness:skill <what it does>` — a project skill from this session's trajectory, or the existing one shortened |
+You need to remember one. `/harness:start`, first thing in a session or whenever unsure, reads
+where work stands and names the one command to type next, with its argument filled in; the routes
+between the commands live there. The others:
 
-The [manual](docs/manual.md) walks through each of them.
+- `/harness:task <what you want>` — interview, spec, build in the same session.
+- `/harness:bugfix <the bug>` — a failing test first, then the fix.
+- `/harness:tests <ticket>` — acceptance tests from a ticket's criteria, in their own session,
+  committed for the build.
+- `/harness:build <ticket>` — the build against those tests, in a fresh session; the tests stay
+  untouched.
+- `/harness:check` — for a risky change: a fresh read-only reviewer against the spec, then the
+  fixes, at most three rounds.
+- `/harness:wrap` — end of the session: what was not recorded in time, transition narrative,
+  closures, an observation only when one is due, commit.
+- `/harness:skill <what it does>` — an operation needed a second time becomes a project skill, or
+  the skill that covers it gets shorter.
+
+The [manual](docs/manual.md) walks through when each comes up.
 
 ## How we work — and why
 
-The *How we work* block every project gets, with what each line rests on. Measured in the
-maintainer's lab with a hidden test oracle, N=3 per cell, a frontier model implementing and a
-second model playing the product owner; a script write-protected stages from each other and the
-repositories carried no `CLAUDE.md`. Two rigs:
+The flow text every set-up project gets from the hook, with what each line rests on. Measured in
+the maintainer's lab with a hidden test oracle, N=3 per cell, a frontier model implementing and a
+second model playing the product owner; a script write-protected stages from each other, and the
+repositories carried no `CLAUDE.md` unless the arm under test put the flow there. Two rigs:
 
 - **single session** — 63 runs on three small single-language tasks with hidden requirements;
 - **multi-session** — 9 runs of one project built as three features in new sessions, with an owner
@@ -195,11 +224,23 @@ repositories carried no `CLAUDE.md`. Two rigs:
 - **Build in the session that wrote the spec.** Same session: 8 of 9 runs, the cheapest flow that
   held that rate. A fresh session building from the file alone: 7 of 9. With acceptance tests
   first written from the spec in a separate session, read-only for the implementer: 9 of 9.
-- **The `CLAUDE.md` holds the flow; the commands are navigation.** With the kit's `CLAUDE.md` and a
-  plain request, sessions interviewed, wrote the spec and reported the test command with its output
-  in 9 of 9 runs, full acceptance in 9 of 9; through `/harness:task`, 8 of 9 — within noise. Across
-  series, the template cost 1.7–2.4× the same flow typed as one prompt (medians); which of its parts
-  that comes from is not separated.
+- **The flow holds without a command; the commands are navigation.** With the flow as a block in
+  the kit's `CLAUDE.md` and a plain request, sessions interviewed, wrote the spec and reported the
+  test command with its output in 9 of 9 runs, full acceptance in 9 of 9; through `/harness:task`,
+  8 of 9 — within noise. Across series, the block cost 1.7–2.4× the same flow typed as one prompt
+  (medians); which of its parts that comes from is not separated.
+- **The flow from the hook, measured against the block** (the execution gate). The same three
+  tasks, owner, model and effort; the kit as it ships — this flow text, supplied by the hook —
+  against the copied block in `CLAUDE.md`, a different text measured a month earlier. Sessions
+  interviewed, wrote the spec and reported the command in 9 of 9 runs, and 7 of 9 reached full
+  acceptance against the block's 9 of 9: "worse", by the rule set before the runs. On the one task
+  where the hook fell short, counting the follow-up runs, it reached 3 of 6 against the block's
+  6 of 6 (three of them a same-day control), and this same text placed in `CLAUDE.md` with no hook
+  reached 5 of 6, so a channel effect is not established. Every miss, in either channel, was an
+  interview that never raised a rule the owner did not volunteer. The release went ahead on the
+  owner's decision. The fallback, if a project observes the flow not being followed, is a
+  kit-owned file in `.claude/rules/` without `paths` frontmatter, which Claude Code loads at launch
+  with the priority of `.claude/CLAUDE.md`; it is neither built nor measured.
 - **Work that won't fit one session**: tickets, each built in a fresh session from tests written
   beforehand from its criteria — an extension of the result above, not measured on its own. Only
   then: in the multi-session rig, a ticket flow without the tests-first step, run on features that
@@ -222,8 +263,8 @@ repositories carried no `CLAUDE.md`. Two rigs:
   commit, Compound Engineering keeping a check only if it fails on the defect in a throwaway copy,
   and mattpocock-skills' `diagnosing-bugs` diffing a forced mutation against a pristine copy before
   trusting a red test. The lab has not measured its effect on acceptance.
-- **A new rule the code can check becomes a check**, not a new line of prose; the prohibitions
-  under *Boundaries* stay where they are. First-party guidance: "If
+- **A fix goes where it belongs**: a new rule the code can check becomes a check, not a new line
+  of prose; the prohibitions under *Boundaries* stay where they are. First-party guidance: "If
   something has to happen every time, make it a hook, a deny rule, or a managed setting. CLAUDE.md
   is for guidelines, and Claude is allowed to decide a guideline doesn't apply." Thoughtworks keeps
   agent instruction bloat on Caution: "First, convert any instructions you can into deterministic
@@ -231,13 +272,17 @@ repositories carried no `CLAUDE.md`. Two rigs:
   lint rule before a standard or a document; mattpocock-skills' `/retro` sends a mechanical
   violation to a linter or CI. In an external study of `/retro`, harness changes proposed after a
   session removed the problem they targeted in 2 of 7 cases that could be judged and reduced it in
-  one more. The lab has not measured the line.
+  one more. A judgement call goes to `CODING_STANDARDS.md`, something hard to find gets a pointer,
+  and an operation needed a second time becomes a project skill. The lab has not measured the line.
 - **Knowledge in files**: terms in the glossary, decisions — including ones stated "for later" — in
   ADRs, read before touching an area (multi-session). A frontier model kept earlier decisions in
   3 of 3 runs without the rule — it wrote them into a file on its own — and in 3 of 3 with it, at
   about +17% cost. In one smoke run outside the planned design, a weaker model kept 8 of 19 checks
   without the rule and 18 of 19 with it. The rule is insurance against one model's habit, not a
-  measured gain on the frontier model.
+  measured gain on the frontier model. The flow text narrows it: an ADR only for a decision that is
+  hard to reverse, surprising without its context and the result of a real trade-off — all three,
+  as mattpocock-skills' ADR format asks — and deferred work as an issue in the tracker, searched
+  before an area is edited. That threshold is not measured.
 - **A decision is written when made, with the change that applies it**; the spec carries each
   decision its interview settled, with why and what it was chosen over, and `/harness:wrap` only
   catches what was missed. In the measured runs the ADRs were written this way — there was no
@@ -248,37 +293,53 @@ repositories carried no `CLAUDE.md`. Two rigs:
   instruction given only in conversation may not survive compaction. Whether the moment changes
   what survives has not been measured.
 - **Finished and dropped work leaves no files; a changed decision is marked.** A finished,
-  reviewed spec file goes once every line lives in a test, an ADR, the glossary or the commit message (a spec in a
-  tracker is closed there); work you explicitly drop goes too, with its tests, code and tickets; a
-  replaced ADR gets the status `superseded by NNNN`, and sessions skip ADRs marked deprecated or
-  superseded. Nothing is removed without your confirmation: `/harness:wrap` proposes each removal
-  and commits the work first, so git keeps it. Grounds: once its criteria are tests, a finished
-  spec restates its own oracle and drifts from the code unnoticed — the maintainer's documentation
-  rule puts the oracle before prose, after one live project where 55% of commits touched only
-  Markdown to keep prose in step with code. Nygard's ADR format keeps a reversed decision and marks
-  it superseded; mattpocock-skills offer the same statuses, plus `proposed`, as optional
-  frontmatter, create these files only when there is something to write, and keep rejected
-  requests in `.out-of-scope/`, deleting the file when a rejection is reversed; `_Avoid_` is their
-  glossary format. Their writing guide
-  names the same dynamic for agent instructions: stale layers settle because adding feels safe and
-  removing feels risky. The lab has not measured the effect on sessions.
+  reviewed spec is closed in the tracker once every line lives in a test, an ADR, the glossary or
+  the commit message (a spec kept as a file is removed); work you explicitly drop goes too, with
+  its tests, code and tickets; a replaced ADR gets the status `superseded by NNNN`, and sessions
+  skip ADRs marked deprecated or superseded. Nothing is removed without your confirmation:
+  `/harness:wrap` proposes each removal and commits the work first, so git keeps it. Grounds: once
+  its criteria are tests, a finished spec restates its own oracle and drifts from the code
+  unnoticed — the maintainer's documentation rule puts the oracle before prose, after one live
+  project where 55% of commits touched only Markdown to keep prose in step with code. Nygard's ADR
+  format keeps a reversed decision and marks it superseded; mattpocock-skills offer the same
+  statuses, plus `proposed`, as optional frontmatter, create these files only when there is
+  something to write, and keep rejected requests in `.out-of-scope/`, deleting the file when a
+  rejection is reversed; `_Avoid_` is their glossary format. Their writing guide names the same
+  dynamic for agent instructions: stale layers settle because adding feels safe and removing feels
+  risky. The lab has not measured the effect on sessions.
 - **Auto memory off in the project.** First-party: it is on by default, Claude writes it itself,
   and a project setting turns it off. Memory written outside review and outside the repository keeps
   facts the project has revised; mattpocock-skills keep a project's language and decisions in
-  reviewed, versioned files instead — the glossary and ADRs. The lab has not measured the effect. On an existing project, its project facts move into ADRs or `CLAUDE.md`
-  first; a teammate can turn it back on for themselves in `.claude/settings.local.json`.
-- **Review by risk**, against the spec, correctness only, at most three rounds (first-party
+  reviewed, versioned files instead — the glossary and ADRs. The lab has not measured the effect. On
+  an existing project, its project facts move into ADRs or `CLAUDE.md` first; a teammate can turn it
+  back on for themselves in `.claude/settings.local.json`.
+- **One review per change, by risk**: `/mattpocock-skills:code-review` when the repository has a
+  `CODING_STANDARDS.md`, the built-in `/code-review` when it has none, and `/harness:check` instead
+  for a risky change — against the spec, correctness only, at most three rounds (first-party
   guidance: "a reviewer that's asked to find problems will always find something"). In the lab a
-  spec review found issues in 3 of 18 runs, none that changed hidden acceptance.
+  spec review found issues in 3 of 18 runs, none that changed hidden acceptance. The choice by
+  `CODING_STANDARDS.md` is not measured.
+- **The rest of the flow text is not measured**: two or three options with their trade-offs before
+  a hard-to-reverse choice; the full suite run in one place (CI when it runs the suite on the
+  change, otherwise once locally at the end); the owner's approval before a new CI job or a new
+  class of slow tests; context decisions only at a phase boundary, once the state is in a file; a
+  change that went through a spec arriving as a pull request and a trivial one committed to the
+  main branch; `/wayfinder` proposed for large, unclear work. Their grounds are the maintainer's
+  decision records, not a measurement or an outside source — except that the phase-boundary rule
+  also rests on Claude Code's warning, cited above, that an instruction given only in conversation
+  may not survive compaction.
 
 ## What it deliberately doesn't do
 
-- **No machinery.** No custom agents or hooks, and no rulebook copied into `.claude/docs/`. The
-  commands are user-invoked and cost nothing until typed; project skills grow later, from tasks the
-  project solved.
-- **No enforcement of the process.** *How we work* is a set of instructions. Only what a
-  permission rule can express is enforced. In the measured runs sessions followed the block
+- **Little machinery.** One `SessionStart` hook, which supplies text and blocks nothing; no custom
+  agents, and no rulebook copied into `.claude/docs/`. The commands are user-invoked and cost
+  nothing until typed; project skills grow later, from tasks the project solved.
+- **No enforcement of the process.** The flow text is a set of instructions. Only what a
+  permission rule can express is enforced. In the measured runs sessions followed the flow
   unprompted (above); where a step is skipped, the manual gives the line to type.
+- **No flow for subagents or other vendors' agents.** The hook supplies the main session; a
+  subagent searches or reviews against the spec, and an agent reading `AGENTS.md` gets only the
+  project's facts.
 - **No journal, and no pinned model or Claude Code version** in your project's files.
 - **Not a replacement for CI or human review.** The harness tells the agent how to work; your
   checks still decide what merges.
@@ -287,18 +348,22 @@ repositories carried no `CLAUDE.md`. Two rigs:
 
 The version in `plugins/harness/.claude-plugin/plugin.json` is what Claude Code compares. With
 `autoUpdate` on, a new release arrives in the background of an interactive session and loads in
-the next one. Otherwise run `claude plugin update harness@claude-code-harness`.
+the next one. Otherwise run `claude plugin update harness@claude-code-harness`. The flow text
+arrives with the plugin, so a project needs no re-sync; one whose `CLAUDE.md` still holds the
+copied flow gets translation proposed by `/harness:start`.
 [CHANGELOG.md](CHANGELOG.md) lists every change and what to do when updating.
 
 ## Developing the kit
 
 - `AGENTS.md` holds the maintainer rules.
 - `./evals/run.sh mech` runs the mechanical checks: JSON parses, links resolve, budgets, no version
-  pins, no dead permission forms, no history in shipped instructions.
-- `./evals/run.sh sessions` runs four headless sessions on fixtures.
+  pins, no dead permission forms, no history in shipped instructions, the hook's gating and output,
+  and every slash command the docs name resolving.
+- `./evals/run.sh sessions` runs four headless sessions on fixtures; `./evals/run.sh hook` runs the
+  hook's headless probes.
 - `scripts/release.sh <version>` versions and stages a release.
 
-The measurements behind *How we work* come from the maintainer's lab; the README section above
+The measurements behind the flow text come from the maintainer's lab; the README section above
 states their conditions.
 
 ## License

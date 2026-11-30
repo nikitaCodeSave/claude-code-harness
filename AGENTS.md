@@ -64,8 +64,9 @@ verdict.
   Record what changed and why in the commit message, and anything consumers receive in
   `CHANGELOG.md`; there is no journal beyond these.
 - **Ask first**: changing what the plugin ships (adding an agent, a command, a hook). The kit's own
-  position is that it ships one setup skill, user-invoked commands and templates only; adding machinery needs a reason that
-  survives the question "does a built-in already do this?"
+  position is that it ships one setup skill, user-invoked commands, templates and one `SessionStart` hook,
+  which supplies the flow text; adding machinery needs a reason that survives the question "does a
+  built-in already do this?"
 - **Never**: edit `.claude/devlog/` (a closed journal) or `.claude/audits/` — frozen provenance. Never put a `version`
   field in the marketplace entry — `plugin.json` is authoritative and the release script fails the
   build if one appears.

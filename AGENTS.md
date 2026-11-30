@@ -13,7 +13,7 @@ anything; it carries what the file tree cannot tell you. Claude Code additionall
   with its templates (`skills/harness/SKILL.md`, `skills/harness/templates/`) and the
   user-invoked commands of the flow (`skills/<command>/SKILL.md`, each with
   `disable-model-invocation: true`, so they cost no context until typed). Never put a `SKILL.md` at
-  the plugin root: once `skills/` exists, Claude Code no longer loads it (M8 checks this).
+  the plugin root: once `skills/` exists, Claude Code does not load it (M8 checks this).
 - Its one hook lives under `hooks/`: `hooks/hooks.json` declares a `SessionStart` command hook
   (`plugin.json` states that path), and `hooks/session-start.sh` supplies `hooks/flow.md`, the flow
   text, where a `CLAUDE.md` between the session's directory and the repository root has a line that
@@ -77,15 +77,17 @@ verdict.
 
 ## Conventions that are not obvious from the files
 
-- **Nothing shipped pins a version.** `SKILL.md` and `templates/` describe behavior without binding
-  it to a Claude Code release or a model; the mechanical suite fails on a pin. Version-specific
-  knowledge about Claude Code lives in the maintainer's lab (`native-capabilities.md`), not here.
-- **Templates ship into other people's repositories.** Every line there is paid for on every turn
-  of every session in those projects; a line stays only if it has a named basis — a measurement,
+- **Nothing shipped pins a version.** Every `SKILL.md`, `templates/` and the flow text describe
+  behavior without binding it to a Claude Code release or a model; the mechanical suite (M5) fails
+  on a pin in any of them. Version-specific knowledge about Claude Code lives in the maintainer's
+  lab (`native-capabilities.md`), not here.
+- **The flow text and the templates reach other people's projects.** Every line there is paid for
+  on every turn of every session in those projects; a line stays only if it has a named basis — a measurement,
   a first-party source, published research or an established practice — recorded in the README's
   *How we work — and why* or the CHANGELOG. Where the lab has not measured it, say so.
-- **Language split is deliberate**: everything that ships to users is English; the maintainer's
-  dev harness under `.claude/` is Russian. Issues and PRs are English too: the repo is public.
+- **Language split is deliberate**: everything that ships to users is English, except the Russian
+  twins of the README and the manual (`README.ru.md`, `docs/manual.ru.md`), which say what their
+  English files say; the maintainer's dev harness under `.claude/` is Russian. Issues and PRs are English too: the repo is public.
 - **Single-incident does not become an invariant.** A new rule needs multi-source evidence or
   repeated empirics; the kit rejects rules grounded in one observation, including its own.
 - **The kit is as willing to delete as to add.** A component lives only while it encodes something

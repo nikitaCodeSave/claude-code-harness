@@ -38,3 +38,6 @@ A case from a session where the owner corrected the agent or the agent repeated 
 
 **Execution gate**:
 The check before a release, run in the maintainer's lab, that the **flow text** supplied by the hook is followed, not only delivered. The lab's measured flow scenario runs with the hook instead of the **old kit block**, and the result is compared with the block's. When the hook does worse, the release waits for the owner's decision.
+
+**Judgement call**:
+A rule a reviewer has to read and weigh, because no test, check or linter can enforce it. It goes to `CODING_STANDARDS.md`, the file `/mattpocock-skills:code-review` checks a diff against; a rule a check can enforce becomes that check instead.

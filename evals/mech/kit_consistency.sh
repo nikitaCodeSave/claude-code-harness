@@ -71,9 +71,9 @@ say "component template ≤ 60 lines ($(wc -l < $c))" $([ "$(wc -l < $c)" -le 60
 say "SKILL.md ≤ 500 lines ($(wc -l < plugins/harness/skills/harness/SKILL.md))" $([ "$(wc -l < plugins/harness/skills/harness/SKILL.md)" -le 500 ]; echo $?)
 
 echo "M5 — nothing shipped pins a Claude Code or model version"
-pins=$(grep -rnE "v?2\.1\.[0-9]{3}|Opus [0-9]|Sonnet [0-9]|Haiku [0-9]|claude-(opus|sonnet|haiku)-[0-9]" plugins/harness/skills/harness/SKILL.md plugins/harness/skills/harness/templates/ plugins/harness/hooks/ || true)
+pins=$(grep -rnE "v?2\.1\.[0-9]{3}|Opus [0-9]|Sonnet [0-9]|Haiku [0-9]|claude-(opus|sonnet|haiku)-[0-9]" plugins/harness/skills/*/SKILL.md plugins/harness/skills/harness/templates/ plugins/harness/hooks/ || true)
 [ -n "$pins" ] && echo "$pins" | sed 's/^/    /'
-say "no version pins in SKILL.md / templates / hooks" $([ -z "$pins" ]; echo $?)
+say "no version pins in the commands, the setup skill, templates or hooks" $([ -z "$pins" ]; echo $?)
 
 echo "M6 — the settings template carries no dead path rule"
 dead=$(python3 - <<'PY'

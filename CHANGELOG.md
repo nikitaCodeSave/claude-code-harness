@@ -23,9 +23,13 @@ practice layer, before the kit was extracted into this standalone repository.
   against a new Claude Code release came from a session that had read the changelog and the type
   declarations but not the product documentation; reading the documentation in that same pass found
   two errors in work already pushed and made one step redundant. What stays: a skill is worth
-  having because its path was exercised, so this is not free research. The basis is that one case
-  and a structural reason — a trajectory holds only what the session happened to open; not
-  measured.
+  having because its path was exercised, so this is not free research. Bases: mattpocock-skills'
+  `research` investigates "against primary sources (official docs, source code, specs, first-party
+  APIs), not a secondary write-up of them"; Anthropic's skill authoring best practices build a
+  skill from a completed task ("Complete a task without a Skill") and refine it "based on observed
+  behavior rather than assumptions", which is why what the sources add must be checked; the guide
+  itself has the person, not a source, supply domain expertise. A trajectory holds only what the
+  session happened to open, and the case above shows the gap once. Not measured.
 
 ## [4.0.0] — 2026-11-30
 

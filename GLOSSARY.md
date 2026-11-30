@@ -37,7 +37,7 @@ _Avoid_: history phrasing
 A case from a session where the owner corrected the agent or the agent repeated itself, filed by `/harness:wrap` after the owner confirms: as a comment on the open issue labelled `harness` with the same case, or as a new one. Two cases on one issue are what lets `/harness:start` propose a **harness review**.
 
 **Execution gate**:
-The check before a release, run in the maintainer's lab, that the **flow text** supplied by the hook is followed, not only delivered. The lab's measured flow scenario runs with the hook instead of the **old kit block**, and the result is compared with the block's. When the hook does worse, the release waits for the owner's decision.
+The one-time check, run in the maintainer's lab before the release that moved the **flow text** from the **old kit block** into the hook, that the flow text supplied by the hook is followed, not only delivered: the lab's measured flow scenario ran with the hook instead of the block, and the result was compared with the block's. Later releases do not repeat it.
 
 **Judgement call**:
 A rule a reviewer has to read and weigh, because no test, check or linter can enforce it. It goes to `CODING_STANDARDS.md`, the file `/mattpocock-skills:code-review` checks a diff against; a rule a check can enforce becomes that check instead.

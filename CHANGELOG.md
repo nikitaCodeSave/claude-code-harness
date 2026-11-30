@@ -39,9 +39,10 @@ sources.
   invokes each, where it sits on the routes and what it leaves; it is keyed by skill, so it does
   not repeat `/harness:start`'s command map. The manual names one review by risk and says that
   `/harness:wrap` catches a judgement call for `CODING_STANDARDS.md`. It carries no numbers, no
-  justifications and no "not measured" notes, names none of the commands the kit replaces, calls
-  Pocock's skills by their short names (`/mattpocock-skills:code-review` keeps its full name), and
-  uses "route" for a path through sessions and commands and "flow" only for the flow text. Why: a
+  justifications and no "not measured" notes, names none of the commands the kit replaces and
+  `/tdd` only in the install section's deny, calls Pocock's skills by their short names
+  (`/mattpocock-skills:code-review` keeps its full name), and uses "route" for a path through
+  sessions and commands and "flow" only for the flow text. Why: a
   user who has chosen the kit read evidence in every section instead of what to type; the most
   basic route, grilling then the build, was not laid out as one; the Pocock skills a session meets
   were placed nowhere; and the manual sent "any other Pocock skill" to a router whose route builds

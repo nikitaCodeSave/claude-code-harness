@@ -367,8 +367,8 @@ is in a file, with `/harness:wrap` before `/clear`.
 
 ## Don't
 
-- Don't use `/tdd`, or prescribe red-green-refactor to the implementer. Tests written beforehand by
-  *another* session, and a failing check before a bug fix, are not that ritual.
+- Don't prescribe red-green-refactor or a test-first ritual to the implementer. Tests written
+  beforehand by *another* session, and a failing check before a bug fix, are not that ritual.
 - Don't take the route bigger than one session for work that fits one session.
 - Don't fan out parallel implementers on a bounded change; build tickets one at a time.
 - Don't build in a fresh session from the spec alone: build in the session that wrote it, or write

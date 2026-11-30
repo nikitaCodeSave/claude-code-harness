@@ -21,7 +21,7 @@ No custom agents, hooks, commands or skills in the project; no rulebooks copied 
 lives in the plugin (`hooks/flow.md`), so a kit update reaches every project without a re-sync;
 its lines each have a named basis — a measurement, a first-party source, published research or
 established practice (README, *How we work — and why*); the multi-component layout follows
-Claude Code's own loading rules and is not benchmarked.
+Claude Code's own loading rules.
 
 Templates: `templates/CLAUDE.md`, `templates/component-CLAUDE.md`, `templates/settings.json`.
 

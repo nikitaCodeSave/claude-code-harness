@@ -117,7 +117,7 @@ plugins/harness/                  the plugin — the only thing that ships into 
   hooks/hooks.json                the SessionStart hook: at startup, after /clear and compaction
   hooks/session-start.sh          looks for the marker and prints the flow text, or nothing
   hooks/flow.md                   the flow text
-docs/manual.md                    the day-to-day flow, for people
+docs/manual.md                    the manual: install, every session, the routes, the Pocock skills, between sessions, don't
 evals/                            the kit's own regression suite: mechanical checks + sessions on fixtures
 scripts/release.sh                the release ritual (maintainers)
 CHANGELOG.md                      every change, and what to do when updating
@@ -220,7 +220,13 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
 
 - **Interview before code**, then write the spec (single session). Where the owner did not correct
   the agent's final report: without the interview, full acceptance in 3 of 9 runs; with it, 7 to 9
-  of 9, depending on where the build ran.
+  of 9, depending on where the build ran. An owner who corrected the report got 5 of 9 without the
+  interview, by doing that correcting themselves.
+- **Grilling first, when the ask is not yet clear.** When the ask and its fixed interface cannot yet
+  be stated in one message, the basic route starts with `/grill-with-docs`, then `/harness:task` in
+  the same session; mattpocock-skills' own router, `ask-matt`, starts its main route there too. A
+  grilling before the build is not measured on its own; the interview inside `/harness:task` is the
+  measured default for an ask that is already clear.
 - **The interface you fixed goes into the spec verbatim.** In a smoke run, one dropped interface
   line zeroed an acceptance suite.
 - **Build in the session that wrote the spec.** Same session: 8 of 9 runs, the cheapest flow that
@@ -230,7 +236,9 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   the kit's `CLAUDE.md` and a plain request, sessions interviewed, wrote the spec and reported the
   test command with its output in 9 of 9 runs, full acceptance in 9 of 9; through `/harness:task`,
   8 of 9 — within noise. Across series, the block cost 1.7–2.4× the same flow typed as one prompt
-  (medians); which of its parts that comes from is not separated.
+  (medians); which of its parts that comes from is not separated. The interview, review and fix
+  prompts inside the commands are the measured ones; `/harness:tests` and `/harness:build` adapt
+  the measured whole-spec prompts to a ticket.
 - **The flow from the hook, measured against the block** (the execution gate). The same three
   tasks, owner, model and effort; the kit as it ships — this flow text, supplied by the hook —
   against the copied block in `CLAUDE.md`, a different text measured a month earlier. Sessions
@@ -281,10 +289,12 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   3 of 3 runs without the rule — it wrote them into a file on its own — and in 3 of 3 with it, at
   about +17% cost. In one smoke run outside the planned design, a weaker model kept 8 of 19 checks
   without the rule and 18 of 19 with it. The rule is insurance against one model's habit, not a
-  measured gain on the frontier model. The flow text narrows it: an ADR only for a decision that is
+  measured gain on the frontier model. Months of accumulation — dozens of features, a spec that
+  keeps growing — were not modelled. The flow text narrows it: an ADR only for a decision that is
   hard to reverse, surprising without its context and the result of a real trade-off — all three,
   as mattpocock-skills' ADR format asks — and deferred work as an issue in the tracker, searched
-  before an area is edited. That threshold is not measured.
+  before an area is edited. That threshold is not measured. No session journal beside them: it
+  would duplicate the spec, the ADRs and git.
 - **A decision is written when made, with the change that applies it**; the spec carries each
   decision its interview settled, with why and what it was chosen over, and `/harness:wrap` only
   catches what was missed. In the measured runs the ADRs were written this way — there was no
@@ -319,7 +329,9 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   same review in every project, and `/harness:check` instead for a risky change — against the spec,
   correctness only, at most three rounds (first-party guidance: "a reviewer that's asked to find
   problems will always find something"). In the lab a spec review found issues in 3 of 18 runs,
-  none that changed hidden acceptance. The ordinary review is mattpocock-skills' own, which the kit
+  none that changed hidden acceptance. The measured review ran in a separate session;
+  `/harness:check` hands the review to a fresh subagent for the same reason — a reviewer who has
+  not seen the session's reasoning. The ordinary review is mattpocock-skills' own, which the kit
   already requires for the tracker: a Standards axis over a fixed baseline of Fowler's code smells
   (*Refactoring*, ch. 3) plus the standards files the repository keeps, `CODING_STANDARDS.md` among
   them, and a Spec axis that checks the diff against its issue. It is not a bug hunt — correctness
@@ -332,6 +344,11 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   them in the change itself rests on Google's guide for code reviewers: it is "usually best to
   insist" on the cleanup now, because one left for later usually "never happens". The guide sends a
   problem the change only exposes around it to a filed bug; the kit defers none. Not measured.
+- **Who reviews a pull request is set by risk, not by author**: green automated checks for a
+  low-risk change, one person for a medium one, two people for a high one; sensitive paths and CI
+  workflows always need a person; the person who directed the agent counts as one reviewer, and an
+  agent's approval does not count as a person's. Basis: Anthropic's account of how its Claude Code
+  team reviews. Not measured in the lab.
 - **A substantive change on its own branch, committed before its review.** A substantive change —
   one that gets a review — is built on its own branch, committed before its review, and arrives as
   a pull request; a trivial change is committed to the main branch without a review. On the main
@@ -344,6 +361,35 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   `/mattpocock-skills:code-review` reads only committed work against the merge-base with the main
   branch, which on the main branch with nothing committed is `HEAD` itself — an empty diff
   ([ADR 0005](docs/adr/0005-a-reviewed-change-is-built-on-its-own-branch.md)). Not measured.
+- **Context at a phase boundary.** A subagent is for noisy output — a broad scan, long logs — not
+  for saving context: Claude Code's best practices list "Use subagents to protect your context
+  window" among what you can stop doing. At a boundary, continuing or `/clear` comes first and
+  `/compact` last, the order Pocock's `ask-matt` gives its phase-boundary tree. After any
+  compaction the owner, not a command, types `Re-read <the spec> before continuing.`: in the lab,
+  the same instruction placed in `/harness:task` survived compaction in the summary, and the agent
+  re-read the spec in 0 of 3 runs. Scope limits live in the spec because compaction is reported to
+  drop them more often than requirements — one external study measured that, a second found
+  compaction summaries keep few of the details a task needs; not verified here.
+- **Project skills from repetition** (`/harness:skill`). A skill comes from an operation the project
+  needed a second time, not up front: Anthropic's skill authoring best practices build a skill from
+  a completed task ("Complete a task without a Skill") and refine it "based on observed behavior
+  rather than assumptions". Its steps are checked against the operation's primary sources, as
+  mattpocock-skills' `research` investigates "against primary sources (official docs, source code,
+  specs, first-party APIs)". Custom agents, hooks and rulebooks added to a project up front are
+  paid for on every turn. The procedure, and the helpers the manual lists for writing and checking
+  skills, are not measured; a few evals before tuning give a skill a check that can fail.
+- **The routes through Pocock's other skills** sit where mattpocock-skills' own router, `ask-matt`,
+  puts them: `/triage` for issues you did not write, onto the main route once triaged; `/research`
+  and `/to-questionnaire` as detours whose results go into grilling; `/prototype` for a question
+  only a runnable answer settles; `/improve-codebase-architecture` for code health, its pick taken
+  into grilling as an idea. Each route builds with the kit's commands, not with Pocock's
+  `/implement`. These routes, code health with `/improve-codebase-architecture` among them, are not
+  measured.
+- **Large, multi-component repositories** follow Claude Code's own loading rules: a component's
+  `CLAUDE.md` loads only when work touches its directory, so its commands, invariants and contracts
+  cost nothing elsewhere, and the shared settings load from the directory a session starts in, so
+  sessions start at the root. A contract path sits under `ask`, so a change to it waits for the
+  owner, and the component's `CLAUDE.md` names the check that guards it. Not measured.
 - **The rest of the flow text rests on established practice; none of it is measured in the lab.**
   Two or three options with their trade-offs before a hard-to-reverse choice: an ADR records the
   options considered and their pros and cons (MADR's *Considered Options*), and mattpocock-skills'

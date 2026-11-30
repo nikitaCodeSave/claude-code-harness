@@ -154,8 +154,9 @@ CADENCE = {
                      r"|кажды[ейх]\s+(?:несколько\s+|\d+(?:\s*[–-]\s*\d+)?\s+)месяц"
                      r"|\b3\s*[–-]\s*6\s+месяц|раз\s+в\s+(?:квартал|полгода|год)\b|ежеквартальн", re.I),
 }
+# #12 names the same moment "after a model change"; either wording is the moment, not a calendar.
 UPGRADE = {
-    "en": re.compile(r"\bafter a model upgrade\b", re.I),
+    "en": re.compile(r"\bafter a model (?:upgrade|change)\b", re.I),
     "ru": re.compile(r"после\s+(?:смены|обновления|апгрейда)\s+модели", re.I),
 }
 AUDIT_PHRASE = "audit my Claude Code harness"

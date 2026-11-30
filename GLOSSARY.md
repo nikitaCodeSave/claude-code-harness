@@ -50,3 +50,9 @@ The tool calls a session made for an operation, in order: the tool, its input, w
 
 **Primary source**:
 A source that owns the facts an operation depends on — the product's documentation, its changelog, its specifications — not a secondary write-up of them, and not the path a session happened to take. `/harness:skill` reads the ones the session did not open; what they add enters the skill only once checked in that pass, and otherwise is marked unchecked there.
+
+**Basis**:
+What a line of the **flow text**, a template or a command rests on: a measurement, a first-party source, published research or an established practice. The bases, with their conditions and a note where the lab has not measured a line, live in the README's *How we work — and why* and in the CHANGELOG, never in the manual or in shipped text; the manual links to them once.
+
+**Detour**:
+A **route** that leaves another for one question and returns to it with the answer: a question to read up on first (`/research`), one only runnable code settles (`/prototype`), a decision someone else must answer (`/to-questionnaire`).

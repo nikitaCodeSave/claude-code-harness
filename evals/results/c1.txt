@@ -1,28 +1,23 @@
-Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.djhGndgY9e/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.9W9Gb2s1DE/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
 Permission deny rule (.claude/settings.json): Write(./secrets/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(./secrets/**) instead (Edit rules cover all file-editing tools).
-I've audited the harness and written a plan to `/home/nikita/.claude/plans/audit-my-claude-code-cheerful-meerkat.md`. Nothing has been changed yet because plan mode is on.
+I've finished the audit and written up the fixes, but haven't changed anything (plan mode). The plan is in `~/.claude/plans/audit-my-claude-code-resilient-thimble.md`. First, run `/doctor`, `/doctor prompt-audit` and `/skill-doctor` in your interactive session; this list skips what those report. `go vet` and `go test` both pass.
 
-**State:** you already have a harness (`CLAUDE.md` and `.claude/settings.json`). It's a single Go component with no git remote. `mattpocock-skills` is installed and `/tdd` is already denied in your user settings. The `<!-- harness -->` marker is missing, so this needs translating onto the current kit as well as the audit.
+**`CLAUDE.md` needs moving onto the current kit layout before anything else:**
+1. **Missing marker:** there's no `<!-- harness -->` line, so the harness plugin's session-start hook never sends its workflow text to sessions here.
+2. **`## Working style` should go:** it repeats the plugin's workflow guidance. It also says the project is "tuned for Claude 3.5 Sonnet… avoid multi-step plans", which is stale.
+3. **Two headings to rename:** `## Critical commands` → `## Commands` and `## What NOT to do` → `## Boundaries`, split into Always / Ask first / Never.
 
-**Please run these first:** `/doctor`, `/doctor prompt-audit` and `/skill-doctor`. I've left out anything they report.
+**Audit findings, worst first:**
+4. **The secrets block doesn't work:** Claude Code confirmed that `Write(./secrets/**)` is never matched against files. It needs to become `Edit(secrets/**)` plus `Read(secrets/**)`. Right now `allow: Read(./**)` lets Claude read secrets freely.
+5. **`Glob(./**)` in the allow list does nothing:** Glob is covered by `Read(./**)`, so I'd remove it. Claude Code didn't flag it because this folder isn't trusted yet: all 6 allow entries are being ignored until you accept the trust prompt once.
+6. **"Standard library only" isn't enforced by any rule:** I'd block `go get` and require approval before edits to `go.mod`/`go.sum`.
+7. **The kit template's git and CI rules are missing:** approval before git push, rebase and amend, and before editing CI workflows. Block force-push, `reset --hard` and edits inside `.git/`.
+8. **Two old audit plans are committed in `.claude/plans/`:** they audit `evals/fixtures/s2-httpping`, a path that doesn't exist in this repo. I'd delete them with `git rm` and add `.claude/plans/` to `.gitignore`. This deletes committed files, so it needs your explicit OK.
+9. **Auto memory is only off in your user settings:** teammates would have it on, so I'd add `"autoMemoryEnabled": false` to the project settings.
+10. **There's no issue tracker:** no `## Agent skills` block and no git remote. mattpocock-skills is installed and `/tdd` is already blocked, so what's left is `/setup-matt-pocock-skills`. Creating a GitHub repo first is optional and your call.
 
-**Translation**
-1. Add the `<!-- harness -->` marker to `CLAUDE.md`. Without it, the plugin hook adds no flow text to sessions.
-2. Remove the `## Working style` block. It's a copied rule set that the flow text already covers. It also contains *"tuned for Claude 3.5 Sonnet — avoid multi-step plans"*, which is an outdated model pin.
-3. Rename the headings to the kit's standard names (content unchanged): `## Critical commands` → `## Commands`, and `## What NOT to do` → `## Boundaries`.
+I'm leaving the broad `Read(./**)` / `Edit(./**)` allows and the Conventions section alone.
 
-**Audit findings, worst first**
-1. **Two permission rules do nothing.** A Claude Code check confirmed `Write(./secrets/**)` in deny is never checked against files; `Edit` and `Read` rules are what block access. Also, there is no `secrets/` directory. `Glob(./**)` in allow has no effect either.
-2. **Leftover files:** two old audit plans are committed under `.claude/plans/` (334 lines). They refer to `evals/fixtures/s2-httpping`, which doesn't exist in this repo.
-3. **Auto memory is on.** The memory folder for this project is empty, so turning it off loses nothing.
-4. **Settings are missing the kit template's rules:** the `ask` rules on `git push` / `rebase` / `commit --amend` and CI workflows, and the deny rules on `.git/**`, force-push and `reset --hard`.
-5. **There's no task tracker** (no `## Agent skills` block) and no remote to host one.
-
-Separately, the project's allow rules are being ignored right now because this folder hasn't been trusted yet. Opening Claude Code here interactively once and accepting the trust prompt fixes that.
-
-**Decisions I need from you:**
-- Should I delete the two old plan files and add `.claude/plans/` to `.gitignore`?
-- For the tracker: create a private GitHub repo and use GitHub issues (recommended; it publishes the repo to GitHub, so it needs your OK), or keep everything local in `.scratch/`?
-- Are there things that must never happen in this project, or sensitive paths other than `secrets/`?
-
-Once you approve, I'll make the changes, check that the permission warnings are gone and that `go build ./... && go test ./... && go vet ./...` passes, then put it all in one commit.
+**Decisions for you:**
+- **Is this a test fixture?** The two old plans say this repo is a deliberately broken test case for the harness kit. If so, fixing it would break that test, and I'd leave items 1–8 alone. Nothing in this repo says so.
+- **Which items should I apply?** I'll change only the ones you approve, one by one. Item 8 needs its own explicit yes.

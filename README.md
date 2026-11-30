@@ -28,7 +28,7 @@ large multi-component codebases developed over months.
 | A large repository: one instruction file can't fit every component. | A `CLAUDE.md` inside each component that has its own commands, invariants or contracts; Claude Code loads it only when work touches that directory. Contract paths between components sit behind `ask`. |
 | Permission rules that look right and match nothing. | Only the rule forms Claude Code matches; a check at the end of every run prints any rule that is dead, malformed or ignored. |
 | You open a session and don't know where to start, or how to make the agent work well. | `/harness:start` says where work stands and the one command to type next; the other commands carry the measured prompts, so you never type them by hand. |
-| The project's own procedures get rediscovered in every session. | An operation the project needs a second time becomes a project skill in `.claude/skills/` — `/harness:skill` writes it from that session's trajectory, or shortens the skill that already covers it. |
+| The project's own procedures get rediscovered in every session. | An operation the project needs a second time becomes a project skill in `.claude/skills/` — `/harness:skill` writes it from that session's trajectory and the primary sources the operation depends on, or shortens the skill that already covers it. |
 | Projects that also use other agents (Codex, others) through `AGENTS.md`. | `AGENTS.md` stays the source of truth; `CLAUDE.md` imports it, because Claude Code reads `AGENTS.md` only while no `CLAUDE.md` is on the path. |
 
 ## How it works

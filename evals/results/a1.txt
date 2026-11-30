@@ -1,26 +1,27 @@
-Ignoring 3 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.FfJLWS1mjX/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
-I've set up the Claude Code harness and committed it on `master` as `ad3c8f3`. The project is empty and has no git remote. The three components are only planned, so I created no component directories or component `CLAUDE.md` files yet.
+Ignoring 3 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.KkMyENayCp/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+I've set up the Claude Code harness and committed it on `master` as `b72f4f8`. The repo was empty, so you get two files at the root. I checked that a new session reads them: it lists the project's "never" rules and gets the "type `/harness:start` next" instruction from the plugin.
 
-**What I added**
-- **`CLAUDE.md`** (42 lines): a short description of the project, then **Commands**, **Boundaries** and **Open questions**.
-  - **Commands** is marked `TBD` rather than invented, because no stack exists yet.
-  - **Boundaries** says to ask you first about migrations, new dependencies, new CI jobs, slow test types, and choosing a framework, queue or datastore. It forbids committing secrets, touching `secrets/`, force-pushing and `git reset --hard`.
-  - It carries the marker line that makes the harness plugin supply its working guidance to every session in this repo.
-- **`.claude/settings.json`**: Claude's project memory is turned off. It enforces the forbidden actions above and makes Claude ask before `git push`, rebase, amend and edits to `.github/workflows/`.
+**What's in it**
+- **`CLAUDE.md`** (27 lines): what the project is, the commands (marked "TBD" until code exists), and the rules for what to always do, ask first about, and never do. It also has the marker line that makes the harness plugin feed its working instructions to every session here.
+- **`.claude/settings.json`**:
+  - **Turned off:** Claude's auto memory for this project.
+  - **Blocked:** reading or editing `secrets/**` and `.env.production`, editing `.git/`, force-push, and `git reset --hard`.
+  - **Needs your approval:** push, rebase, amending a commit, adding a remote, `gh repo create`, and editing CI workflow files.
 
-**Checks:** the settings load with no broken or ignored rules. Asked about the project, Claude correctly said there's no check command yet, listed the forbidden actions, and named `/harness:start` as the next command. The only warning is that this folder hasn't been marked as trusted yet.
+**Left out on purpose:** no folders or `CLAUDE.md` files yet for the API, worker or frontend, because none exist on disk; add them when the code lands. The glossary, decision records (ADRs) and coding standards will be created when there's a first real term or decision to put in them.
 
-**Open questions** (also in `CLAUDE.md` and the commit message). Until you answer them, Claude takes the cautious option:
-1. The project's purpose, users and name.
-2. What must never happen in this system, even when it's inconvenient.
-3. Which paths are sensitive besides `secrets/` (production config, migrations, vendored code).
-4. The stack: Python and TypeScript frameworks, package managers (uv, pnpm?), queue and datastore, and folder layout (for example `apps/api`, `apps/worker`, `apps/web`).
-5. Where to track work. I recommend GitHub issues on a private repo: `gh repo create <name> --private --source . --remote origin`. Local `.scratch/` is the alternative. I didn't create the repo because it publishes your code and needs your consent.
+**Open questions** (the commit message records them too):
+1. What is the project for, who uses it, and what counts as "done" for a feature?
+2. Which frameworks, queue, database, package managers and folder layout will you use?
+3. What is the one command that proves the whole project works?
+4. What must never happen in this system, even when it's inconvenient?
+5. Which paths are sensitive: secrets, production config, migrations, vendored code?
+6. Which tracker should hold specs and tickets? The repo has no remote. I'd recommend creating a private GitHub repo with `gh repo create <name> --private --source . --remote origin` and using GitHub issues. I didn't run it because it publishes the repo to GitHub. The alternative is a local `.scratch/` folder.
+7. The repo is on `master`, but `main` is named as the main branch. Which one is meant to be the main branch?
 
 **Your next steps**
-- Start Claude Code from the repository root and accept the trust prompt once. Without that, the project's settings aren't fully applied.
-- Answer the open questions above and remove each from `CLAUDE.md` once it's settled.
-- Choose the tracker, then run `/setup-matt-pocock-skills`.
-- Add `"deny": ["Skill(mattpocock-skills:tdd)"]` to your **user** settings. That skill conflicts with the harness's own testing step.
-- Start each session with `/harness:start`. If the overall direction is still unclear, run `/wayfinder` first.
-- When each component first appears on disk, give it its own `CLAUDE.md` with its commands. Once the API ↔ worker and API ↔ frontend contract files exist, add them to the settings so Claude asks before changing them.
+- Start Claude Code from the repo root and accept the trust prompt once. Until then, the three always-allowed git commands (`status`, `diff`, `log`) still ask for permission.
+- Deny `/tdd` in your **user** settings with `"deny": ["Skill(mattpocock-skills:tdd)"]`. It conflicts with how the harness plugin handles tests.
+- Answer question 6, then run `/setup-matt-pocock-skills`.
+- Start each session with `/harness:start`. Since the scope isn't settled yet, the first session could be `/wayfinder`.
+- After a model upgrade, ask Claude to "audit my Claude Code harness".

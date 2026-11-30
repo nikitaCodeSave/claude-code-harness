@@ -211,11 +211,16 @@ from repetition. An operation the project needs a second time becomes a project 
 1. **Do the operation in a session** until the result is right.
 2. **`/harness:skill <what it should do>`** in that same session. The agent lists the session's tool
    calls in order — what it took from each and where it put it — marks the wasted ones and writes
-   the shortest chain a person would take. If a project skill already covers the operation, it
-   shortens that skill's logic to lead there; otherwise it writes a new one: when to use it, the
-   shortest path, the inputs, where results go, the check that proves it worked, and the traps the
-   session hit — as logic, not as a pile of examples. One pass: you confirm the skill or the diff,
-   and it is committed.
+   the shortest chain a person would take. Then it names the primary sources the operation depends
+   on — the product's documentation, its changelog, specifications — and reads the ones the session
+   did not. A step or trap they add, or a step they make redundant, changes the skill only once
+   checked in that pass; anything not checked is marked unchecked in the skill. A source that
+   contradicts work already done is reported to you with the skill; fixing that work is a separate
+   change. If a project skill already covers the operation, it shortens that skill's logic to lead
+   there; otherwise it writes a new one: when to use it, the shortest path, the inputs, where
+   results go, the check that proves it worked, and the traps the session hit or the sources
+   showed — as logic, not as a pile of examples. One pass: you confirm the skill or the diff, and
+   it is committed.
 
 When the operation comes up again and the skill still took the long way, the same command shortens
 it from that session.

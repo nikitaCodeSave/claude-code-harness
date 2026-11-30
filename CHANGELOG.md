@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
+## [Unreleased]
+
+### Changed
+- **`/harness:skill` rests on the operation's primary sources as well as on the session's
+  trajectory** (#15). After listing the session's tool calls and writing the shortest chain, it
+  names the primary sources the operation depends on — the product's documentation, its changelog,
+  specifications — and reads the ones the session did not. A step or trap they add, or a step they
+  make redundant, changes the skill only once checked in the same pass; anything not checked is
+  marked unchecked in the skill. A source that contradicts work already done is reported to the
+  owner with the skill, and fixing that work is a separate change. The closing line drops "from
+  this session alone". Why: the command read as "describe the path you took", so a source the
+  session never opened never reached the skill. In one downstream project, a skill for updating
+  against a new Claude Code release came from a session that had read the changelog and the type
+  declarations but not the product documentation; reading the documentation in that same pass found
+  two errors in work already pushed and made one step redundant. What stays: a skill is worth
+  having because its path was exercised, so this is not free research. The basis is that one case
+  and a structural reason — a trajectory holds only what the session happened to open; not
+  measured.
+
 ## [4.0.0] — 2026-11-30
 
 The flow leaves the project's `CLAUDE.md` and lives only in the plugin: a `SessionStart` hook

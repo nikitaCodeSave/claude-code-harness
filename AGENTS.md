@@ -84,7 +84,9 @@ verdict.
 - **The flow text and the templates reach other people's projects.** Every line there is paid for
   on every turn of every session in those projects; a line stays only if it has a named basis — a measurement,
   a first-party source, published research or an established practice — recorded in the README's
-  *How we work — and why* or the CHANGELOG. Where the lab has not measured it, say so.
+  *How we work — and why* or the CHANGELOG. Where the lab has not measured a line, say so in the
+  README's *How we work — and why* or in the CHANGELOG, never in the manual or in shipped text.
+  The manual instructs; its one pointer to the bases is a link to that README section.
 - **Language split is deliberate**: everything that ships to users is English, except the Russian
   twins of the README and the manual (`README.ru.md`, `docs/manual.ru.md`), which say what their
   English files say; the maintainer's dev harness under `.claude/` is Russian. Issues and PRs are English too: the repo is public.

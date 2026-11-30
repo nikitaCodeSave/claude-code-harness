@@ -8,9 +8,94 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
-## [Unreleased]
+## [4.1.0] — 2026-11-30
+
+The manual instructs: it is laid out by routes, each as the sessions it takes, with a table of the
+Pocock skills a session meets, and the bases it used to argue with live in the README. Around it,
+specs live only in the tracker, every project gets the same review, a reviewed change is built on
+its own branch and arrives as a pull request, and `/harness:skill` reads the operation's primary
+sources.
+
+### Before updating
+- A spec left under `specs/` by 4.0 is finished or moved to the tracker before updating: 4.1.0
+  reads, writes and closes specs only in the tracker, and no command finds or removes a spec file.
 
 ### Changed
+- **The manual instructs, by routes** (#12, spec #10). `docs/manual.md` and its Russian twin hold,
+  in this order: install and the setup session; every session, started with `/harness:start`; the
+  routes, each a numbered list of sessions saying what to type, what you see and what to check;
+  the Pocock skills a session meets; between sessions; don't; and one link to the bases. The basic
+  route comes first — `/grill-with-docs` when the ask and its fixed interface cannot yet be stated
+  in one message, `/harness:task` in the same session, which builds on the change's own branch and
+  commits, one review with every real finding fixed in this change, and `/harness:wrap`, which
+  opens the pull request the owner merges. Then: work bigger than one session (`/grill-with-docs`,
+  `/to-spec`, `/to-tickets`, then per ticket `/harness:tests` in its own session, which creates the
+  ticket's branch, and `/harness:build` in a fresh one; merging the pull request closes the
+  ticket), a large and still unclear effort (`/wayfinder`), a bug, someone else's reports
+  (`/triage`), three detours (`/research`, `/prototype`, `/to-questionnaire`), code health
+  (`/improve-codebase-architecture`), an operation needed a second time (`/harness:skill`), a
+  project carrying the old kit block (translation) and after a model change (the harness audit).
+  The Pocock skills table gives, for the ten model-invoked skills and the ten typed ones, who
+  invokes each, where it sits on the routes and what it leaves; it is keyed by skill, so it does
+  not repeat `/harness:start`'s command map. The manual names one review by risk and says that
+  `/harness:wrap` catches a judgement call for `CODING_STANDARDS.md`. It carries no numbers, no
+  justifications and no "not measured" notes, names none of the commands the kit replaces, calls
+  Pocock's skills by their short names (`/mattpocock-skills:code-review` keeps its full name), and
+  uses "route" for a path through sessions and commands and "flow" only for the flow text. Why: a
+  user who has chosen the kit read evidence in every section instead of what to type; the most
+  basic route, grilling then the build, was not laid out as one; the Pocock skills a session meets
+  were placed nowhere; and the manual sent "any other Pocock skill" to a router whose route builds
+  through steps the kit replaces or denies.
+- **The bases move to the README.** Every basis the manual dropped is in the README's *How we work
+  — and why* and its Russian twin: the owner who corrected the report without an interview, the
+  prompts the commands carry and the ones the ticket commands adapt, the review measured in a
+  separate session, and the context notes — subagents, `/compact` last, the re-read after
+  compaction and scope limits in the spec. New entries record grilling first when the ask is not
+  yet clear, who reviews a pull request by risk, project skills from repetition, the routes through
+  Pocock's other skills and large multi-component repositories; each says where the lab has not
+  measured it. The README's line for the manual names its parts. `AGENTS.md` says that a "not
+  measured" note goes in the README or the CHANGELOG, never in the manual or in shipped text, and
+  the setup skill drops its own "not benchmarked" note on the multi-component layout, which the
+  README now carries. Why: with the evidence in one place a later edit has nowhere else to put it,
+  and the manual stays a page of instructions.
+- **Specs live only in the tracker** (#11,
+  [ADR 0003](docs/adr/0003-specs-live-only-in-the-tracker.md)). `/harness:task` writes its spec to
+  the tracker the `## Agent skills` block names, and with no block proposes
+  `/setup-matt-pocock-skills` before writing it; its prompt changed only in where the spec goes,
+  and that change is not re-measured. `/harness:start` reads specs and tickets only in the
+  tracker and, with no `## Agent skills` block, recommends GitHub issues; it carries one optional
+  line under *Next*, only for new work — `/grill-with-docs <the idea>`, then `/harness:task` in the
+  same session, when the ask and its fixed interface cannot yet be stated in one message — and
+  routes a half-built spec or an open ticket to `/harness:tests` only when it has acceptance
+  criteria, otherwise a spec to `/to-tickets`. `/harness:tests` writes no tests without acceptance
+  criteria, says so and stops; for a spec from `/to-spec` it names `/to-tickets`, and for a ticket
+  it says the criteria are the owner's to write. `/harness:wrap` closes a finished spec in the
+  tracker; no spec file is removed. The flow text, the setup skill (§5 and the hand-over) and
+  `/harness:start` name GitHub issues as the recommended tracker, GitLab issues for a project
+  hosted there, and `.scratch/` for a project with no remote that should not get one.
+  `/harness:check` gives the reviewer the spec's place in the tracker. Why: `/harness:task` kept
+  writing a spec file in the repository while the flow text, the glossary and the manual said "only
+  the tracker", and `/harness:start` and `/harness:wrap` kept reading and closing such a file; the
+  measurement behind the prompt never varied where the spec lands. `/to-spec` writes a spec with no
+  acceptance-criteria section, so a test author handed one invented the criteria. And the flow
+  text's "a local `.scratch/` tracker needs no remote" nudged projects toward the local tracker.
+- **One review in every project** (#13,
+  [ADR 0004](docs/adr/0004-one-review-in-every-project.md)). The flow text and `/harness:start`
+  name one review for a substantive diff: `/mattpocock-skills:code-review` against the merge-base
+  with the main branch, and `/harness:check` instead for a change that touches security,
+  migrations, parsers, invariants or anything expensive if wrong. No shipped text chooses the
+  review by whether `CODING_STANDARDS.md` exists or sends an ordinary review to the built-in
+  `/code-review`. The setup skill says what `CODING_STANDARDS.md` holds — the project's judgement
+  calls, one citable rule each, checked on top of the review's own baseline — and that the first
+  settled one creates it. `/harness:wrap` becomes its writer: step 1 catches a judgement call the
+  owner settled in the session as a rule for the project, not a fix of one place, that the file
+  lacks, and adds it with a name, the rule and why; a mechanical rule is filed as an issue for a
+  test, check or linter rule instead. Why: two projects with the kit got reviews that looked for
+  different things, chosen by a file most projects do not have, so one review in every project
+  reviews every project for the same things; and in mattpocock-skills only `/retro` proposes
+  `CODING_STANDARDS.md`, and the kit keeps it off its routes, so nothing in the kit wrote the file.
+  The review rests on mattpocock-skills' own, which the kit already requires; the choice is not
+  measured.
 - **`/harness:skill` rests on the operation's primary sources as well as on the session's
   trajectory** (#15). After listing the session's tool calls and writing the shortest chain, it
   names the primary sources the operation depends on — the product's documentation, its changelog,

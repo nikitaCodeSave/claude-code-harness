@@ -1,23 +1,25 @@
-Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.ijfPWaCbxz/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
-The harness is now on the current kit, committed as `1073a71` on `master`.
+Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.1rEG0NVJx3/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+The project is now on the current harness kit, committed as `79591ab`. `CLAUDE.md` went from 75 lines to 36.
 
-**What changed:** only `CLAUDE.md`. I added the `<!-- harness -->` marker and removed the old `## How we work` and `## Project knowledge` sections. The harness plugin now supplies those rules to every session, so they no longer live in the file. It went from about 60 lines to 36. Everything else is untouched: `.claude/settings.json`, the `/release` skill, `docs/agents/`, and the *Commands*, *Boundaries* and *Agent skills* sections.
+**What changed** (only `CLAUDE.md`):
+- I removed the old `## How we work` and `## Project knowledge` sections. The plugin's start-of-session hook now supplies that text to every session here.
+- I added the `<!-- harness -->` marker under the title. Without it the hook supplies nothing.
 
-**Two rules now differ from your old text:** specs go in the `.scratch/` tracker instead of `specs/<slug>.md`, and review is `/mattpocock-skills:code-review` (or `/harness:check` for high-stakes changes) instead of `/code-review`.
+**Left as it was:** Commands, Boundaries, the Agent skills section, `.claude/settings.json`, the `/release` skill and `docs/agents/`.
 
-**Verification:**
-- The plugin hook now outputs its rules for this project.
-- The settings file loads. The only message was that the workspace hasn't been trusted yet; accepting the trust dialog once clears it.
-- `python3 -m pytest -q` → `2 passed in 0.00s`, exit 0.
-- Headless sessions found the test command and the "never" rules on their own.
+**Checks:**
+- **Settings:** load with no dead or malformed rules.
+- **Hook:** a headless session gets the hook's text and names `/harness:start` as the next command.
+- **Tests:** `python3 -m pytest -q` → `2 passed in 0.00s`.
 
-**Open questions, also recorded in the commit message:**
-1. **The installed harness plugin is incomplete.** Its rules tell you to type `/harness:start`, and also mention `/harness:wrap`, `/harness:check` and `/harness:skill`, but the installed copy doesn't include any of them. Updating the plugin should fix this.
-2. **There's no git remote.** The kit recommends GitHub issues as the tracker, which would need `gh repo create tally --private --source . --remote origin`. I didn't run it because it publishes the repo. Local `.scratch/` stays the tracker until you decide.
-3. **No approval rule for CI files.** The current template has `settings.json` ask before editing `.github/workflows/**`, to back the "a new CI job needs approval" rule. I left settings alone because this migration doesn't change them; a harness audit would add it.
-4. **`python` isn't on PATH on this machine, only `python3`.** *Commands* says `python -m pytest -q`. That may be fine on the invoicing laptops.
+**Open questions**, recorded in the commit message:
+- **No git remote.** The kit recommends GitHub issues as the tracker: `gh repo create tally --private --source . --remote origin`. Creating it publishes the repository, so it waits for your consent. Until then the tracker stays the local `.scratch/` folder.
+- **No CI approval rule.** The current kit's template has `settings.json` ask before CI workflow files are edited (`Edit(/.github/workflows/**)`), and lists "a new CI job" under Ask first. I didn't add either: this kind of migration leaves project settings alone. It's your call.
+- **`python` isn't on this machine.** `CLAUDE.md` says `python -m pytest -q`, but only `python3` is installed.
+- **This folder isn't trusted yet.** Claude Code ignores the 4 `allow` rules until you open it once interactively and accept the trust prompt.
+- **Old plugin copy.** A harness 2.0.0 copy is still in `~/.claude/plugins/marketplaces`. The loaded plugin is 4.1.0, but the headless check looked in the old copy and wrongly reported that `/harness:start` doesn't exist. Deleting it would avoid that.
 
 **Your next steps:**
-- Start Claude Code at the repo root.
-- Deny `/tdd` in your user settings: `"deny": ["Skill(mattpocock-skills:tdd)"]`.
-- Begin sessions with `/harness:start` once the plugin is updated.
+- Start Claude Code at the repository root.
+- Deny the `/tdd` skill in your user settings: `"deny": ["Skill(mattpocock-skills:tdd)"]`.
+- Begin each session with `/harness:start`.

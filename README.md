@@ -200,7 +200,8 @@ between the commands live there. The others:
 - `/harness:check` — for a risky change: a fresh read-only reviewer against the spec, then the
   fixes, at most three rounds.
 - `/harness:wrap` — end of the session: what was not recorded in time, transition narrative,
-  closures, an observation only when one is due, commit.
+  closures, an observation only when one is due, commit, and the pull request for a change on its
+  own branch.
 - `/harness:skill <what it does>` — an operation needed a second time becomes a project skill, or
   the skill that covers it gets shorter.
 
@@ -324,7 +325,24 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   them, and a Spec axis that checks the diff against its issue. It is not a bug hunt — correctness
   rests on the acceptance tests and on `/harness:check`. One review for every project means two
   projects with the kit are reviewed for the same things
-  ([ADR 0004](docs/adr/0004-one-review-in-every-project.md)); the choice is not measured.
+  ([ADR 0004](docs/adr/0004-one-review-in-every-project.md)); the choice is not measured. The
+  findings of either review are handled one way: each reproduced before anything changes, every
+  real one fixed in this change with none deferred to later work, the rest rejected in one sentence
+  each — `/harness:check`'s own rule, carried over to the ordinary review. Google's guide for code
+  reviewers insists on the cleanup in the change itself, because a cleanup promised for later and
+  not done immediately afterwards "never happens". Not measured.
+- **A substantive change on its own branch, committed before its review.** A substantive change —
+  one that gets a review — is built on its own branch, committed before its review, and arrives as
+  a pull request; a trivial change is committed to the main branch without a review. On the main
+  branch, the command that makes the change's first commit creates the branch — `/harness:task`
+  once the spec is in the tracker, `/harness:tests` before it commits the tests, `/harness:bugfix`
+  before the failing test — and `/harness:wrap` pushes it and opens the pull request, which names
+  the issues it closes; merging closes them, so a ticket that blocks another is merged before the
+  blocked one starts. Basis: trunk-based development, where short-lived branches carry code review
+  and CI and very small teams commit to trunk directly. The review needs the commit:
+  `/mattpocock-skills:code-review` reads only committed work against the merge-base with the main
+  branch, which on the main branch with nothing committed is `HEAD` itself — an empty diff
+  ([ADR 0005](docs/adr/0005-a-reviewed-change-is-built-on-its-own-branch.md)). Not measured.
 - **The rest of the flow text rests on established practice; none of it is measured in the lab.**
   Two or three options with their trade-offs before a hard-to-reverse choice: an ADR records the
   options considered and their pros and cons (MADR's *Considered Options*), and mattpocock-skills'
@@ -334,9 +352,7 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   hardening guide for Actions puts `.github/workflows` under code owners, so a change there first
   needs a designated reviewer's approval. Context decisions only at a phase boundary, once the state
   is in a file: Claude Code's warning, cited above, that an instruction given only in conversation
-  may not survive compaction. A change that went through a spec arriving as a pull request, a
-  trivial one committed to the main branch: trunk-based development, where short-lived branches
-  carry code review and CI and very small teams commit to trunk directly. `/wayfinder` for large,
+  may not survive compaction. `/wayfinder` for large,
   unclear work: mattpocock-skills' own routing sends a huge, foggy effort there.
 
 ## What it deliberately doesn't do

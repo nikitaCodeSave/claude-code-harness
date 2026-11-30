@@ -30,6 +30,44 @@ practice layer, before the kit was extracted into this standalone repository.
   behavior rather than assumptions", which is why what the sources add must be checked; the guide
   itself has the person, not a source, supply domain expertise. A trajectory holds only what the
   session happened to open, and the case above shows the gap once. Not measured.
+- **A substantive change is built on its own branch, committed before its review, and arrives as a
+  pull request; a trivial change is committed to the main branch without a review** (#16,
+  [ADR 0005](docs/adr/0005-a-reviewed-change-is-built-on-its-own-branch.md)). The flow text states
+  this one criterion in place of "a change that went through a spec arrives as a pull request". On
+  the main branch, the command that makes the change's first commit creates the branch:
+  `/harness:task` once the spec is in the tracker and before the build, `/harness:tests` before it
+  commits the tests, `/harness:bugfix` before the failing test. Each names it `<issue>-<slug>`
+  (`<feature>` for a `.scratch/` tracker), uses a non-main branch already checked out as is, and
+  defers to a branch convention the project's `CLAUDE.md` names. `/harness:task` commits the build
+  on that branch after "done", its message referencing the spec's issue; `/harness:bugfix` commits
+  the fix there; `/harness:build` works and commits on its ticket's branch. `/harness:start` has no
+  "not committed" route: finished and reviewed work goes to `/harness:wrap`, and an open pull
+  request is the owner's to merge. `/harness:wrap`, after the owner confirms, commits, pushes the
+  branch and opens a pull request whose body names the issues it closes; it does not close a
+  finished GitHub or GitLab spec or ticket itself, merging does, so a ticket another one waits on
+  is merged before that one starts. With no remote it proposes merging the branch into the main
+  branch locally, then closes the spec or ticket. A spec's line-by-line check stays before the pull
+  request. `/harness:task`'s prompt changed only in the branch and the commit, and is not
+  re-measured. Why: the one review, `/mattpocock-skills:code-review`, reads `git diff
+  <base>...HEAD` — committed work only — and stops on an empty diff, while the kit reviewed before
+  it committed and created no branch. On the main branch the merge-base was `HEAD` itself, so the
+  review saw nothing on the one-session route, where the work was uncommitted, and nothing on the
+  ticket route, where `/harness:build` had committed to the main branch; with nothing committed the
+  review's Spec axis also had no commit message to find the issue in. A branch alone does not fix
+  it, nor does a commit alone: the merge-base differs from `HEAD` only once a branch carries
+  commits. The basis is trunk-based development, where short-lived branches carry code review and
+  CI. Not measured.
+- **The findings of either review are handled one way** (#14, built with #16). The flow text's
+  review line and `/harness:start`'s route for a finished, unreviewed change say it: reproduce each
+  finding before changing anything, fix every real one in this change with none deferred to later
+  work, and reject the rest in one sentence each. One round, no re-review; `/harness:check` keeps
+  its prompt. Why: the review line named which review to run, not what to do with what it finds,
+  and `/mattpocock-skills:code-review` only reports. After the review of #11's build the agent
+  proposed fixing some findings, moving some to a later ticket and leaving some real defects as they
+  were, and the owner had every one fixed; with ADR 0004 making that review the one every project
+  runs, the gap reached every project. Bases: `/harness:check` already carried the rule for its own
+  review; Google's guide for code reviewers insists on the cleanup in the change itself, because a
+  cleanup promised for later and not done immediately afterwards "never happens". Not measured.
 
 ## [4.0.0] — 2026-11-30
 

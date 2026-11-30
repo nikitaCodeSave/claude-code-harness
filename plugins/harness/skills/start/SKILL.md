@@ -16,8 +16,8 @@ Look, in this order:
    translation, and the plugin supplies no flow text here until it is done. Propose translation
    first, as *Next*: tell me to say "move this project's harness onto the current kit"; what the
    rest of this finds goes under *Then*.
-3. `git status`, the current branch and its merge-base with the main branch. Uncommitted work means
-   a task is in flight.
+3. `git status`, the current branch and its merge-base with the main branch. Uncommitted work, or a
+   branch with commits the main branch lacks, means a task is in flight.
 4. Open work: specs and tickets in the tracker the `## Agent skills` block in `CLAUDE.md` names,
    nowhere else, and open pull requests. With no such block there is no tracker: propose
    `/setup-matt-pocock-skills` as *Next*, before any new spec, with GitHub issues as the recommended
@@ -71,11 +71,17 @@ Route by what you found:
 - A change finished in this repo but not reviewed → one review:
   `/mattpocock-skills:code-review <review base>`; `/harness:check` instead when the change touches
   security, migrations, parsers, invariants or anything expensive if wrong. The review base is the
-  merge-base with the main branch (`git merge-base HEAD <main branch>`), so a spec in the tracker
-  still has one.
-- Finished and reviewed, not committed → `/harness:wrap`.
-- A spec whose criteria all pass and whose review (if it needs one) is done, still open, or work
-  I've explicitly dropped → `/harness:wrap`: it proposes the closures and acts once I confirm.
+  merge-base with the main branch (`git merge-base HEAD <main branch>`), and the review reads only
+  what is committed on the change's branch: work still in the working tree goes there in a commit
+  first. Reproduce each finding before changing anything; fix every real one in this change, none
+  deferred to later work, and reject the rest in one sentence each.
+- Finished and reviewed → `/harness:wrap`: it pushes the branch and opens the pull request once I
+  confirm.
+- A spec whose criteria all pass and whose review (if it needs one) is done, still open with no
+  pull request, or work I've explicitly dropped → `/harness:wrap`: it proposes the closures and acts
+  once I confirm.
+- An open pull request for finished work → mine to merge; the merge closes the spec or ticket it
+  names, and the tickets it blocks start from a main branch with its code.
 - A spec left half-built by an earlier session: with acceptance criteria → `/harness:tests <spec>`
   now, then `/harness:build <spec>` in a fresh session; without acceptance criteria →
   `/to-tickets <spec>`.

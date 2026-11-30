@@ -9,6 +9,10 @@ Build what $ARGUMENTS describes. Its acceptance tests, committed in an earlier s
 agreed check and are read-only for you: do not edit them. If a test looks wrong, say so — do not
 work around it. Done means they and the existing suite pass; report the command and its output.
 
+Work on its branch, the one its acceptance tests were committed on; switch to it if this session is
+elsewhere.
+
 At the end, show the tests were left untouched: run `git diff --stat <the commit that added them>
--- <their directory>` and show that it prints nothing. Commit the build. If $ARGUMENTS is a ticket,
-remind me that `/harness:wrap` closes it — an open ticket keeps the tickets it blocks waiting.
+-- <their directory>` and show that it prints nothing. Commit the build on that branch. If
+$ARGUMENTS is a ticket, remind me that `/harness:wrap` opens its pull request and merging it closes
+the ticket — an open ticket keeps the tickets it blocks waiting.

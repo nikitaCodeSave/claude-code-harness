@@ -10,9 +10,9 @@ Project context from the `harness` Claude Code plugin, which the owner of this p
 - A test shows it can fail: break the behavior a new test checks, see it fail on its own assertion, not on an import error, then restore the code. A bug gets a failing check before the fix.
 - While work is in progress, run the tests it touches. The full suite runs in exactly one place: in CI when CI runs it on the change, otherwise once locally at the end. A new CI job or a new class of slow tests (Docker, network, browser end-to-end) needs the owner's approval first.
 - Context decisions — continue, `/clear`, `/handoff`, a subagent, `/compact <instruction>` — are proposed only at a phase boundary, and only once the state is in a file; `/harness:wrap` comes before `/clear`.
-- One review per substantive diff: `/mattpocock-skills:code-review` against the merge-base with the main branch; `/harness:check` instead when the change touches security, migrations, parsers, invariants or anything expensive if wrong.
+- One review per substantive diff: `/mattpocock-skills:code-review` against the merge-base with the main branch; `/harness:check` instead when the change touches security, migrations, parsers, invariants or anything expensive if wrong. Reproduce each finding before changing anything; fix every real one in this change, none deferred to later work, and reject the rest in one sentence each.
 - A fix for something the work turned up goes where it belongs: a mechanical rule becomes a test, check or linter rule; a judgement call goes to `CODING_STANDARDS.md`; something hard to find gets a pointer where it is looked for; an operation needed a second time becomes a project skill through `/harness:skill`.
-- A change that went through a spec arrives as a pull request; a trivial change is committed to the main branch.
+- A substantive change — one that gets a review — is built on its own branch, committed before its review, and arrives as a pull request; a trivial change is committed to the main branch without a review.
 
 ## Project knowledge
 

@@ -14,5 +14,6 @@ elsewhere.
 
 At the end, show the tests were left untouched: run `git diff --stat <the commit that added them>
 -- <their directory>` and show that it prints nothing. Commit the build on that branch. If
-$ARGUMENTS is a ticket, remind me that `/harness:wrap` opens its pull request and merging it closes
-the ticket — an open ticket keeps the tickets it blocks waiting.
+$ARGUMENTS is a ticket, remind me that it closes when its branch is merged, through the pull request
+`/harness:wrap` opens or, with no remote, the local merge it proposes — an open ticket keeps the
+tickets it blocks waiting.

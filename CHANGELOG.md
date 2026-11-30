@@ -41,14 +41,16 @@ practice layer, before the kit was extracted into this standalone repository.
   defers to a branch convention the project's `CLAUDE.md` names. `/harness:task` commits the build
   on that branch after "done", its message referencing the spec's issue; `/harness:bugfix` commits
   the fix there; `/harness:build` works and commits on its ticket's branch. `/harness:start` has no
-  "not committed" route: finished and reviewed work goes to `/harness:wrap`, and an open pull
-  request is the owner's to merge. `/harness:wrap`, after the owner confirms, commits, pushes the
+  "not committed" route: finished and reviewed work goes to `/harness:wrap`, a finished trivial
+  change goes there without a review, and an open pull request is the owner's to merge. `/harness:wrap`, after the owner confirms, commits, pushes the
   branch and opens a pull request whose body names the issues it closes; it does not close a
   finished GitHub or GitLab spec or ticket itself, merging does, so a ticket another one waits on
   is merged before that one starts. With no remote it proposes merging the branch into the main
   branch locally, then closes the spec or ticket. A spec's line-by-line check stays before the pull
   request. `/harness:task`'s prompt changed only in the branch and the commit, and is not
-  re-measured. Why: the one review, `/mattpocock-skills:code-review`, reads `git diff
+  re-measured. `/harness:bugfix`, `/harness:tests` and `/harness:build`, which carry or adapt
+  measured prompts, change only there too, plus `/harness:build`'s reminder of how a ticket closes;
+  none is re-measured. Why: the one review, `/mattpocock-skills:code-review`, reads `git diff
   <base>...HEAD` — committed work only — and stops on an empty diff, while the kit reviewed before
   it committed and created no branch. On the main branch the merge-base was `HEAD` itself, so the
   review saw nothing on the one-session route, where the work was uncommitted, and nothing on the
@@ -65,9 +67,11 @@ practice layer, before the kit was extracted into this standalone repository.
   and `/mattpocock-skills:code-review` only reports. After the review of #11's build the agent
   proposed fixing some findings, moving some to a later ticket and leaving some real defects as they
   were, and the owner had every one fixed; with ADR 0004 making that review the one every project
-  runs, the gap reached every project. Bases: `/harness:check` already carried the rule for its own
-  review; Google's guide for code reviewers insists on the cleanup in the change itself, because a
-  cleanup promised for later and not done immediately afterwards "never happens". Not measured.
+  runs, the gap reached every project. Bases: `/harness:check` already reproduced, fixed and
+  rejected its reviewer's findings this way; Google's guide for code reviewers holds it "usually
+  best to insist" on the cleanup in the change itself, because one left for later usually "never
+  happens" — it sends a problem the change only exposes around it to a filed bug, while the kit
+  defers none. Not measured.
 
 ## [4.0.0] — 2026-11-30
 

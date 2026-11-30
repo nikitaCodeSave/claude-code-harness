@@ -14,6 +14,9 @@ _Avoid_: backlog
 **Route**:
 A path from a starting situation — an idea, a bug, someone else's report, a large effort still unclear — to closed work, laid out as the sessions it takes and the commands typed in each.
 
+**Substantive change**:
+A change that gets a review — `/mattpocock-skills:code-review`, or `/harness:check` for a risky one. It is built on its own branch, committed before its review and arrives as a pull request; a trivial change is committed to the main branch without a review. The flow text's non-trivial change is the same class.
+
 **Old kit block**:
 The *How we work* and *Project knowledge* sections in a project's `CLAUDE.md`, recognised by those two headings: a copy of what the **flow text** supplies.
 _Avoid_: copied kit block, the block

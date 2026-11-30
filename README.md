@@ -328,9 +328,10 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   ([ADR 0004](docs/adr/0004-one-review-in-every-project.md)); the choice is not measured. The
   findings of either review are handled one way: each reproduced before anything changes, every
   real one fixed in this change with none deferred to later work, the rest rejected in one sentence
-  each — `/harness:check`'s own rule, carried over to the ordinary review. Google's guide for code
-  reviewers insists on the cleanup in the change itself, because a cleanup promised for later and
-  not done immediately afterwards "never happens". Not measured.
+  each. `/harness:check` reproduces, fixes and rejects its reviewer's findings the same way. Fixing
+  them in the change itself rests on Google's guide for code reviewers: it is "usually best to
+  insist" on the cleanup now, because one left for later usually "never happens". The guide sends a
+  problem the change only exposes around it to a filed bug; the kit defers none. Not measured.
 - **A substantive change on its own branch, committed before its review.** A substantive change —
   one that gets a review — is built on its own branch, committed before its review, and arrives as
   a pull request; a trivial change is committed to the main branch without a review. On the main

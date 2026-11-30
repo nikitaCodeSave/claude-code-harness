@@ -68,15 +68,17 @@ On-ramps onto those routes:
 
 Route by what you found:
 - Nothing in flight → the route above that fits what I want.
-- A change finished in this repo but not reviewed → one review:
+- A substantive change finished in this repo but not reviewed → one review:
   `/mattpocock-skills:code-review <review base>`; `/harness:check` instead when the change touches
   security, migrations, parsers, invariants or anything expensive if wrong. The review base is the
   merge-base with the main branch (`git merge-base HEAD <main branch>`), and the review reads only
-  what is committed on the change's branch: work still in the working tree goes there in a commit
-  first. Reproduce each finding before changing anything; fix every real one in this change, none
+  what is committed on the change's own branch. Work still in the working tree is committed there
+  first; on the main branch, it moves to a branch of its own, named as `/harness:task` names one.
+  Reproduce each finding before changing anything; fix every real one in this change, none
   deferred to later work, and reject the rest in one sentence each.
-- Finished and reviewed → `/harness:wrap`: it pushes the branch and opens the pull request once I
-  confirm.
+- A trivial change, finished → `/harness:wrap`: it commits it to the main branch, without a review.
+- Finished and reviewed → `/harness:wrap`: once I confirm, it opens the pull request, or, with no
+  remote, proposes merging the branch locally.
 - A spec whose criteria all pass and whose review (if it needs one) is done, still open with no
   pull request, or work I've explicitly dropped → `/harness:wrap`: it proposes the closures and acts
   once I confirm.

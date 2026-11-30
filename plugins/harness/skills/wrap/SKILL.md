@@ -29,11 +29,12 @@ Wrap up this session's work.
    to say how things are; the history is in git.
 3. **Closures — propose them, don't act yet.**
    - A ticket whose acceptance tests pass, once its review (if it needs one) is done: propose
-     closing it as resolved, so the tickets it blocks can start.
+     closing it as resolved. It closes when its branch is merged (step 5), so the tickets it blocks
+     start from a main branch with its code.
    - A spec whose criteria all pass, once its review (if it needs one) is done: go through it line
      by line, before the pull request. Every line must live somewhere else — a test, an ADR, the
      glossary or the commit message; write what is missing. Then propose closing the spec in the
-     tracker (`.scratch/` included): closed there, not deleted.
+     tracker (`.scratch/` included), the same way: closed there, not deleted.
    - Work I explicitly told you to drop — "later" is not "drop": write to an ADR only what later
      work must follow. Then propose closing its spec and tickets `wontfix` with the reason in one
      line, removing its acceptance tests, any code built only for it and glossary terms only it
@@ -53,9 +54,9 @@ Wrap up this session's work.
    every ticket they close. After I confirm: commit the work, then carry out the closures and commit
    the removals on their own, so git keeps what was removed. A finished spec or ticket closes with
    the merge, not before:
-   - On the change's own branch, push the branch and open a pull request whose body names the
-     issues it closes (`Closes #N`). A finished spec or ticket on GitHub or GitLab is not closed
-     here: merging the pull request closes it.
+   - On the change's own branch, with a remote, push the branch and open a pull request whose body
+     names the issues it closes (`Closes #N`). A finished spec or ticket on GitHub or GitLab is not
+     closed here: merging the pull request closes it.
    - With no remote (a `.scratch/` tracker), propose merging the branch into the main branch
      locally; once I confirm, merge it, then close the finished spec or ticket.
    - On the main branch — a trivial change — the commit is the end.

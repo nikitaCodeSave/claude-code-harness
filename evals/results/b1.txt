@@ -1,37 +1,27 @@
-Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.FgJpMDOHYd/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
-The Claude Code setup is in place and committed on `master` as `adc43a0`. `make test` runs all 5 tests and passes. When I asked a fresh Claude session for the project's check command and what it must never do, it answered both from the new files.
+Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.6ouBx63DWH/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+I set up the Claude Code harness and committed it on a new branch, `harness-setup` (commit `399fa01`). `make test` passes (api 2 tests, worker 2, web 1). Checking the settings file turned up no broken or mistyped permission rules. When I asked Claude in this project for the check command, what it must never do, and what to type next, it answered correctly from the new files.
 
-**What I found:** existing code with no Claude Code setup yet, split into three parts (`services/api`, `services/worker`, `web`). `web` already had an `AGENTS.md`, and `docs/decisions.md` is already the project's decision log, so I pointed to it instead of creating a second one.
-
-**What I added:**
-- **Root `CLAUDE.md`** (69 lines): the commands (`make test` plus how to run a single test), the rules, how we work, and where project knowledge lives. The rules come from the README and the decision log:
-  - Only `worker.ledger.post()` writes to the ledger.
-  - Money is always integer cents.
-  - Changes to `contracts/` need approval first.
-  - `web` never shows a raw worker status.
-- **`services/api/CLAUDE.md` and `services/worker/CLAUDE.md`:** each part's commands, its own rules, and the contract between the two.
-- **`web/CLAUDE.md`:** contains only `@AGENTS.md`, so `AGENTS.md` stays the one source of truth. Without this file, the new root `CLAUDE.md` would stop Claude reading `web/AGENTS.md`.
+**What I added**
+- **`CLAUDE.md` (root):** what the project does, `make test` as the check, and the rules from your README and `docs/decisions.md`: money is always whole cents, every ledger write goes through `worker.ledger.post()`, and changes to the order contract need sign-off. I left `docs/decisions.md` where it is as the place decisions are recorded.
 - **`.claude/settings.json`:**
-  - Turns auto memory off. It was empty, so nothing was lost.
-  - Allows the test commands without prompting.
-  - Asks before editing `contracts/**` and before `git push`, `git rebase` or `git commit --amend`.
-  - Blocks force-push, `git reset --hard`, edits to `.git/`, and reading or editing `secrets/**`.
-- **`docs/decisions.md`:** a new entry for the ledger rule, which until now was only in the README.
+  - Claude must ask before changing `contracts/`, any dependency file, or CI workflows.
+  - Force-push and hard reset are blocked.
+  - `make test` runs without a prompt.
+  - Claude's own background memory is off for this project (it was empty, so nothing was lost).
+- **`services/api/CLAUDE.md` and `services/worker/CLAUDE.md`:** each component's test commands, its rules and the contract between them.
+- **`web/CLAUDE.md`:** just imports the existing `web/AGENTS.md`, which stays the one source for web.
+- **`.gitignore`:** Python and test caches, plus personal Claude files.
 
-I didn't add a glossary, custom agents, hooks or skills, because nothing in the repo called for them.
+I added no glossary, extra rule files or hooks, because nothing in the repo called for them.
 
-**Open questions** (also listed in the commit message):
-1. Beyond the README rules, what must never happen in this system?
-2. Are there sensitive paths that aren't in the repo, such as secrets, prod config or migrations?
-3. **Possible gap:** the README says both api and worker check orders against `contracts/order.schema.json`, but the worker never reads that file. Is that intended?
-4. Is there CI somewhere else, and should lint or type checks be part of the check?
-5. When was the ledger rule originally decided? I recorded it with today's date.
+**Open questions** (also recorded in the commit message):
+1. Is there anything else that must never happen, such as database migrations or production config?
+2. Are there secret files to protect, like a `.env` or a production config folder? I found none, so only the default `secrets/**` block is in place.
+3. The README says both api and worker check orders against `contracts/order.schema.json`, but the worker code doesn't. Is that a bug, or is the README out of date?
+4. There's no git remote. Should I create a private GitHub repo for issue tracking, or use a local tracker? Creating the repo publishes the code to GitHub, so I didn't do it without you.
+5. There's no lint, formatter or type checker. Do you want one?
 
-**Your next steps:**
-- Always start Claude Code at the repository root, so it loads the root settings.
-- Run it there once interactively and accept the trust prompt. Until then, the allowed test commands are ignored and you'll be prompted for them.
-- `mattpocock-skills` is already installed:
-  1. Choose whether it updates automatically.
-  2. Add `"deny": ["Skill(mattpocock-skills:tdd)"]` to your **user** settings, not the project file, so it doesn't apply to teammates.
-  3. Run `/setup-matt-pocock-skills`.
-- Start each session with `/harness:start`. Every 3–6 months, or after a model upgrade, ask Claude to audit the setup.
+**Your next steps**
+- Start Claude Code at the repository root, and accept the "trust this folder" prompt once. Until then, the permission for `make test` is ignored.
+- Block the `/tdd` skill in your user settings with `"deny": ["Skill(mattpocock-skills:tdd)"]`, because it conflicts with the harness's own testing approach. Then run `/setup-matt-pocock-skills` to choose a tracker (question 4).
+- Begin each session with `/harness:start`. It tells you where work stands and the next command to type.

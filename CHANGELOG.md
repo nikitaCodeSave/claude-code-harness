@@ -26,9 +26,18 @@ harness audit.
 - **`/harness:trajectory` is removed.** `/harness:skill` absorbs it: it writes a project skill, or
   shortens the one that covers the operation, from this session's tool calls, in one pass. The
   loop "again, until the run takes the shortest chain" is gone with it — a rule drawn from one run.
-- **Tickets live in the tracker** that the `## Agent skills` block names, and the flow text keeps
-  specs there too. The fallback of ticket files under `specs/<slug>/` is gone; `/harness:task`
-  keeps its measured prompt, which writes `specs/<slug>.md` where `CLAUDE.md` names no other place.
+- **Specs and tickets have one home**: the tracker the `## Agent skills` block names — GitHub or
+  GitLab issues, or mattpocock-skills' local `.scratch/<feature>/`, which needs no remote. Without
+  that block there is no tracker yet, and the flow text and `/harness:start` propose
+  `/setup-matt-pocock-skills` before the first spec; the flow text says "no other place holds them".
+  In the execution gate, with no block to name a tracker, sessions improvised `docs/specs/`, where
+  `/harness:start` would not find them. The 3.x fallback — spec files under `specs/` and ticket
+  files under `specs/<slug>/` — is gone. One exception is kept on purpose: `/harness:task`'s
+  measured prompt still writes `specs/<slug>.md` when `CLAUDE.md` names no place for specs, and
+  `/harness:start` and `/harness:wrap` still find and close such a file.
+- **Documents keep one name each**: ADRs in `docs/adr/` or the decision log the root `CLAUDE.md`
+  names, `docs/research/<slug>.md`, `.out-of-scope/<concept>.md` (mattpocock-skills' name, which the
+  setup skill gave as `<slug>`), `CODING_STANDARDS.md`, `GLOSSARY.md`.
 
 ### Moving a project onto 4.0.0
 - Open the project and type `/harness:start`. Where no `CLAUDE.md` carries the marker, or the one
@@ -146,7 +155,10 @@ harness audit.
   launch with the priority of `.claude/CLAUDE.md`. It is neither built nor measured.
 
 ### Not measured
-- The new lines of the flow text and the three-condition ADR threshold; whether folding
+- The new lines of the flow text — README's *How we work — and why* names the established practice
+  each rests on: MADR, Fowler's *Continuous Integration*, GitHub's hardening guide for Actions,
+  trunk-based development, mattpocock-skills' routing — and the three-condition ADR threshold;
+  whether folding
   `trajectory` into `skill` loses anything; the effect of the removals, which change text rather
   than a measured prompt.
 - Surfaces other than the terminal: VS Code, the desktop app, Remote Control and Windows.

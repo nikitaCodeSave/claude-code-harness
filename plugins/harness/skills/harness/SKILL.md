@@ -61,7 +61,7 @@ A headless run with no one to ask records the questions as open in its output an
 | tracker + domain-docs config | `/setup-matt-pocock-skills` (§5): the `## Agent skills` block and `docs/agents/` | — |
 | `GLOSSARY.md`, ADRs | created on the first real term or decision, never empty | — |
 | `CODING_STANDARDS.md` | the judgement calls a review checks against; created when the first one is settled, never empty — whether it exists decides which review the flow runs | — |
-| `.out-of-scope/<slug>.md`, `docs/research/<slug>.md` | created when first needed; their lifecycle, and that of specs and ADRs, is in the flow text | — |
+| `.out-of-scope/<concept>.md`, `docs/research/<slug>.md` | created when first needed; their lifecycle, and where specs, tickets and ADRs live, is in the flow text | — |
 
 **The flow is the plugin's.** The plugin's `SessionStart` hook supplies the flow text
 (`hooks/flow.md`) to every session started at or below a `CLAUDE.md` that carries the marker, up to
@@ -210,7 +210,7 @@ The process tools (tracker, specs and tickets, wayfinding, domain modeling) come
 - **Once per repository** the operator runs `/setup-matt-pocock-skills`: the tracker (GitHub,
   GitLab or local `.scratch/`), triage labels and the domain-docs layout, recorded in the
   `## Agent skills` block of `CLAUDE.md` and in `docs/agents/`. The flow keeps specs and tickets
-  in the tracker that block names.
+  in the tracker that block names and nowhere else: until this runs, the project has no tracker.
 - **No remote yet.** A GitHub tracker needs a repository on GitHub. When `git remote -v` prints
   nothing, offer `gh repo create <name> --private --source . --remote origin` before that setup,
   and run it only with the operator's consent — it publishes the repository to an outside service.

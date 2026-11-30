@@ -1,0 +1,31 @@
+Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.WGgw6nNrdQ/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+The project is now on the current kit (v4.0.0). The change is committed as `4a38485` on a new branch, `harness-translation`; `master` hasn't changed and nothing was pushed.
+
+**What changed:** only `CLAUDE.md`, which went from 75 to 36 lines.
+- I removed the old `## How we work` and `## Project knowledge` sections. The plugin's start-of-session hook now supplies that text to every session.
+- I added the `<!-- harness -->` marker under the title. Without it the hook sends nothing.
+
+**What stayed the same:**
+- The Commands, Boundaries and `## Agent skills` sections in `CLAUDE.md`
+- `docs/agents/`
+- `.claude/settings.json` (auto memory was already off)
+- The `/release` skill
+
+**Checks I ran:**
+- `python3 -m pytest -q` → `2 passed in 0.00s`, exit 0.
+- Settings check: the only output was "Ignoring 4 permissions.allow entries … this workspace has not been trusted". Your allow rules won't load until you open Claude Code here once and accept the trust dialog.
+- I started fresh sessions without the IDE and asked them questions. They gave the check command and the Never rules from `CLAUDE.md`, and quoted `/harness:start` from the hook's text, so the hook is working.
+
+**Open questions** (also written in the commit message):
+1. This machine has no `python`, only `python3`, but Commands says `python -m …`. Should that line change, or is a virtualenv expected?
+2. `python -m tally` fails from the repo root unless you run `pip install -e .` or set `PYTHONPATH=src`. Should Commands include that install step?
+3. The current kit's settings template has an `ask` rule on `.github/workflows/**`, paired with "a new CI job" under Ask first. I left both out because the migration only removes what the kit now supplies, and you have no CI yet. Do you want them?
+4. This is a problem in your user setup, not the project. Sessions only list the plugin's `harness:harness` skill, not `/harness:start`, `/harness:wrap` and the others, even though the hook works. A stale 2.0.0 copy also sits in `~/.claude/plugins/marketplaces/claude-code-harness`. Until this is fixed, the `/harness:start` the hook suggests won't be available.
+5. I couldn't confirm that `/tdd` is denied in your user settings. The line to add there is `"deny": ["Skill(mattpocock-skills:tdd)"]`.
+6. The repo has no git remote. Your tracker is local (`.scratch/`), so it doesn't need one for now.
+
+**Your next steps:**
+- Start Claude Code at the repository root, which also lets you accept the trust dialog.
+- Merge `harness-translation`.
+- Begin sessions with `/harness:start` once item 4 is fixed.
+- After a model upgrade, ask to "audit my Claude Code harness".

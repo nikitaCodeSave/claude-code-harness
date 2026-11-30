@@ -101,8 +101,9 @@ command to type next; the rest of the flow is a handful of commands that carry i
 | `.claude/settings.json` | `deny` for secrets, `.git/`, force-push and hard reset; `ask` for push, rebase, amend and edits to `.github/workflows/**`; read-only git commands allowed; auto memory off. Tuned to what the project has. |
 | `<component>/CLAUDE.md` (≤ 60 lines) | Only in a multi-component repository, and only where a component has its own commands, invariants or contracts; a contract path goes under `ask`. |
 | `GLOSSARY.md`, `docs/adr/` | Created on the first real term or decision, never empty; an ADR only for a decision that is hard to reverse, surprising without its context and the result of a real trade-off. In a project that already keeps decisions, that log stays the home. |
+| Specs and tickets | In the tracker the `## Agent skills` block names — GitHub or GitLab issues, or `.scratch/<feature>/`; `/setup-matt-pocock-skills` sets it up once per repository. Nowhere else; closed when finished, never archived. |
 | `CODING_STANDARDS.md` | Created when the first judgement call a review checks against is settled; whether it exists decides which review the flow runs. |
-| `.out-of-scope/`, `docs/research/` | Created when first needed: a "no" later work must remember, and research for a decision still open. |
+| `.out-of-scope/<concept>.md`, `docs/research/<slug>.md` | Created when first needed: a "no" later work must remember, and research for a decision still open. |
 
 ## Repository layout
 
@@ -319,15 +320,19 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   guidance: "a reviewer that's asked to find problems will always find something"). In the lab a
   spec review found issues in 3 of 18 runs, none that changed hidden acceptance. The choice by
   `CODING_STANDARDS.md` is not measured.
-- **The rest of the flow text is not measured**: two or three options with their trade-offs before
-  a hard-to-reverse choice; the full suite run in one place (CI when it runs the suite on the
-  change, otherwise once locally at the end); the owner's approval before a new CI job or a new
-  class of slow tests; context decisions only at a phase boundary, once the state is in a file; a
-  change that went through a spec arriving as a pull request and a trivial one committed to the
-  main branch; `/wayfinder` proposed for large, unclear work. Their grounds are the maintainer's
-  decision records, not a measurement or an outside source — except that the phase-boundary rule
-  also rests on Claude Code's warning, cited above, that an instruction given only in conversation
-  may not survive compaction.
+- **The rest of the flow text rests on established practice; none of it is measured in the lab.**
+  Two or three options with their trade-offs before a hard-to-reverse choice: an ADR records the
+  options considered and their pros and cons (MADR's *Considered Options*), and mattpocock-skills'
+  ADR format asks for a real trade-off. Targeted tests while work is in progress and the full suite
+  in one place: Fowler's *Continuous Integration* runs a fast commit build first and the slower
+  suites in a second stage on the CI service. The owner's approval before a new CI job: GitHub's
+  hardening guide for Actions puts `.github/workflows` under code owners, so a change there first
+  needs a designated reviewer's approval. Context decisions only at a phase boundary, once the state
+  is in a file: Claude Code's warning, cited above, that an instruction given only in conversation
+  may not survive compaction. A change that went through a spec arriving as a pull request, a
+  trivial one committed to the main branch: trunk-based development, where short-lived branches
+  carry code review and CI and very small teams commit to trunk directly. `/wayfinder` for large,
+  unclear work: mattpocock-skills' own routing sends a huge, foggy effort there.
 
 ## What it deliberately doesn't do
 

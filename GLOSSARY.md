@@ -8,6 +8,10 @@ _Avoid_: harness tag, kit flag
 The text the plugin's `SessionStart` hook supplies to a session, `plugins/harness/hooks/flow.md`: how work is done when no command was typed, ending with the pointer to `/harness:start`.
 _Avoid_: hook text, flow block
 
+**Tracker**:
+Where a project's specs and tickets live: the place its `## Agent skills` block names — GitHub or GitLab issues, or local files under `.scratch/<feature>/`. Without that block a project has no tracker until `/setup-matt-pocock-skills` makes one; nothing else holds specs or tickets.
+_Avoid_: issue system, backlog, specs folder
+
 **Old kit block**:
 The *How we work* and *Project knowledge* sections that the 3.x root template copied into each project's `CLAUDE.md`, recognised by those two headings.
 _Avoid_: copied kit block, old copied block, the block

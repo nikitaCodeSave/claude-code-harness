@@ -161,7 +161,8 @@ the main flow, took five times the owner's turns and lost a decision — so it i
 really doesn't fit.
 
 **1. Settle it, then cut it.** `/harness:task` (or a grilling) settles what is wanted; stop before
-the build. `/to-spec` writes the spec into the tracker from the conversation, then `/to-tickets` in
+the build. `/to-spec` writes the spec into the tracker from the conversation (no `## Agent skills`
+block in `CLAUDE.md` yet: run `/setup-matt-pocock-skills` first), then `/to-tickets` in
 the same context: vertical slices, each sized for one fresh session, with blockers declared. A
 decision past the ADR threshold goes into an ADR as it settles, and one that constrains a ticket
 goes into that ticket's body; finish with `/harness:wrap`, which catches any still missing before
@@ -264,7 +265,10 @@ decisions, not with the first conversation. The harness keeps them in versioned 
 - **Procedures** the project has solved → project skills in `.claude/skills/`.
 - **Before changing an area**, the session searches the open issues once for its terms, and reads
   the glossary entries and the ADRs that touch it, skipping those marked deprecated or superseded.
-- **Work in flight** lives in the open spec or the tracker. Nothing else.
+- **Specs and tickets** → the tracker the `## Agent skills` block names: GitHub or GitLab issues, or
+  `.scratch/<feature>/`. Without that block there is no tracker yet: `/setup-matt-pocock-skills`
+  makes one, and a local `.scratch/` needs no remote. That is all the work in flight; nothing else
+  holds it.
 - **A changed decision** → a new ADR; the old one's status becomes `superseded by NNNN`. That status
   line is the only edit an accepted ADR takes.
 - **Finished or dropped work leaves no files.** A finished, reviewed spec is closed in the tracker

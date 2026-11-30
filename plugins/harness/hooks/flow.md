@@ -2,7 +2,7 @@ Project context from the `harness` Claude Code plugin, which the owner of this p
 
 ## How work is done here
 
-- A non-trivial change starts with an interview: ask until the spec could be written, then write it where the tracker the `## Agent skills` block names keeps specs — what and why, acceptance criteria as checks, non-goals, scope limits, each decision the interview settled with why and what it was chosen over, and any interface the owner fixed, copied verbatim. Then build it in the same session.
+- A non-trivial change starts with an interview: ask until the spec could be written, then write it where *Project knowledge* below keeps specs — what and why, acceptance criteria as checks, non-goals, scope limits, each decision the interview settled with why and what it was chosen over, and any interface the owner fixed, copied verbatim. Then build it in the same session.
 - At a choice that is hard to reverse, lay out two or three options with their trade-offs before recommending one; the owner decides.
 - Work that will not fit one session: say so and propose a spec, then tickets. Each ticket is built in a fresh session against acceptance tests written beforehand, in a separate session, from its criteria; the building session does not edit those tests — if one looks wrong, it says so. Large and still unclear: propose `/wayfinder` first.
 - One executor at a time: no parallel fan-out on a bounded change.
@@ -17,8 +17,9 @@ Project context from the `harness` Claude Code plugin, which the owner of this p
 ## Project knowledge
 
 - A file is created when first needed, never empty, and describes the present; history is git, so no archive folders. Nothing is removed or closed without the owner's confirmation: `/harness:wrap` proposes it, acts only after the owner confirms, and commits the work first.
-- An ADR (in `docs/adr/`, or the decision log the project already keeps) records a decision that is hard to reverse, surprising without its context and the result of a real trade-off — all three. It is written when made, not at the end of the session, and committed with the change that applies it. A changed decision is a new ADR; the old one's status becomes `superseded by NNNN`, and ADRs marked deprecated or superseded are skipped.
+- An ADR (in `docs/adr/`, or the decision log the root `CLAUDE.md` names) records a decision that is hard to reverse, surprising without its context and the result of a real trade-off — all three. It is written when made, not at the end of the session, and committed with the change that applies it. A changed decision is a new ADR; the old one's status becomes `superseded by NNNN`, and ADRs marked deprecated or superseded are skipped.
 - Deferred work becomes an issue in the tracker; a decision that constrains future work goes into the body of the issue it constrains. Before editing an area, search the open issues once for its terms.
+- Specs and tickets live in the tracker the `## Agent skills` block names: GitHub or GitLab issues, or `.scratch/<feature>/`. Without that block there is no tracker yet: propose `/setup-matt-pocock-skills` before the first spec — a local `.scratch/` tracker needs no remote. No other place holds them.
 - A spec is open work. Finished and reviewed, it is closed in the tracker once every line of it lives in a test, an ADR, the glossary or the commit message. Work the owner explicitly drops goes too — "later" is not "drop" — with the acceptance tests and code built only for it.
 - `CODING_STANDARDS.md` holds the judgement calls a review checks against; `docs/research/<slug>.md` holds research for a decision still open, until that decision is recorded; `.out-of-scope/<concept>.md` holds a request the owner rejected that later work must not re-propose, and why, until the owner reverses it.
 

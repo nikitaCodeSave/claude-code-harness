@@ -18,10 +18,11 @@ Look, in this order:
    rest of this finds goes under *Then*.
 3. `git status`, the current branch and its merge-base with the main branch. Uncommitted work means
    a task is in flight.
-4. Open work: specs (where the *Agent skills* block in `CLAUDE.md` says, else `specs/`), open
-   tickets in the tracker it names, and open pull requests. A spec or ticket is open while its
-   acceptance criteria are not all covered by code and passing tests. Read tracker state only;
-   change nothing.
+4. Open work: specs and tickets in the tracker the `## Agent skills` block in `CLAUDE.md` names
+   (and any spec `/harness:task` wrote under `specs/`), and open pull requests. With no such block
+   there is no tracker: propose `/setup-matt-pocock-skills` as *Next*, before any new spec. A spec
+   or ticket is open while its acceptance criteria are not all covered by code and passing tests.
+   Read tracker state only; change nothing.
 5. Open issues labelled `harness` in that tracker, with how many comments each has (on GitHub,
    `gh issue list --label harness --json number,title,comments`).
 6. The last few commits.

@@ -1,0 +1,92 @@
+# Coding standards
+
+The judgement calls a review of a diff in this repository checks against: each needs a reader,
+because no check enforces it. A rule that `evals/mech/`, `tests/acceptance/` or `release.sh`
+enforces is not listed — the check is the rule. Read this with `AGENTS.md`: its *Boundaries*,
+*Conventions that are not obvious* and *Reviewing work here* are standards too and are not repeated
+here.
+
+A rule enters when the owner settles it on more than one source (`AGENTS.md`: a single incident
+does not become an invariant), as a named rule, the breach it catches and its basis; a mechanical
+one becomes a check instead. A rule nothing needs any more goes.
+
+## Checks and tests
+
+### A new or changed check is shown to fail
+
+A check the diff adds or changes is seen red on a planted defect, failing on its own assertion and
+not on an import error or a broken fixture, next to a green control; the commit says so.
+- Breach: only a green run is reported; the red came from a broken fixture; the check's oracle
+  cannot see a change under `plugins/`.
+- Basis: #2 *Testing Decisions*; `evals/README.md`; 6d74cb6; 946abe7; 0d95ec1; 0a39859.
+
+### A test checks a decision where it is met
+
+A test reads the shipped text, the command or the hook output the way the model or the user meets
+it, checks the decision, not its wording, and takes expected values from the ticket, not from the
+text as it stands.
+- Breach: a test pinned to one phrasing; expected values copied from the current docs.
+- Basis: #2 and #10 *Testing Decisions*; 0d95ec1; abd4699.
+
+### A verification claim names the level it checked
+
+A commit, the CHANGELOG or a document says which level ran — text-level tests, `mech`, headless
+sessions, a real terminal — and names any suite it skipped, with why.
+- Breach: "checked in the CLI" for text-level tests; a red run read as evidence.
+- Basis: 8ff879f; #2 user story 35; 117bce4; 0b6b8e1.
+
+## Claims and evidence
+
+### A measured claim keeps its conditions
+
+A claim resting on a run keeps its n, what was pooled and what was not varied; a rewrite or a
+shortening keeps every caveat.
+- Breach: a comparison stated as the effect of one variable when the arms differed in another too;
+  pooled runs presented as one series.
+- Basis: 3c204f1; 7ab37e2; 8ff879f; ADR 0003.
+
+### An attribution is checked against its source
+
+A quote is verbatim, a figure matches its source, and "X says…" is something X says.
+- Breach: a claim credited to a study that does not contain it.
+- Basis: 6d74cb6; b6cc22d; f07fbd9; `.claude/audits/lifecycle-3-2-0/`.
+
+### A measured command prompt stays as measured
+
+A diff to `/harness:task` or another measured prompt changes only what its ticket names, and the
+CHANGELOG says the changed part is not re-measured.
+- Breach: rewording the interview while changing where the spec goes.
+- Basis: ADR 0002 and ADR 0003, *Consequences*; #2; ee0d7c0.
+
+## Documents
+
+### Documents describe the present
+
+No "now" set against an old state and no before and after — beyond the dates, versions and phrases
+M7 catches, and in files M7 does not scan: `GLOSSARY.md`, `AGENTS.md`, `evals/README.md`. ADRs,
+`CHANGELOG.md`, `docs/research/`, commit messages and frozen files are exempt.
+- Breach: "removes only what the kit now supplies".
+- Basis: `GLOSSARY.md`, *Transition narrative*; 1daf874; 5589167; the wrap of #11.
+
+### The Russian twins change with their English files
+
+`README.ru.md` and `docs/manual.ru.md` say what `README.md` and `docs/manual.md` say, in the same
+change; commands to type stay in English.
+- Breach: a fix in one language only.
+- Basis: 4680514; 8ff879f; 8ab19a0; #10 user story 23.
+
+### Glossary terms, not their *Avoid* words
+
+Shipped text and documents use the `GLOSSARY.md` term; a term that enters them or changes meaning
+updates the glossary in the same change.
+- Breach: "flow" for a route; "migration" for a translation.
+- Basis: 5589167; 15dddb6; 4413b03; 5108fbb; #10 user story 26.
+
+## Duplication that is deliberate
+
+Not a smell here; check instead that the copies agree (`AGENTS.md`, *Reviewing work here*: grep the
+mechanism's name across the tree):
+- the English and Russian twins of the README and the manual;
+- one fact in several shipped files, since each command is read on its own when typed: the review
+  choice is in the flow text and in `/harness:start`, where specs live is in the flow text, the
+  setup skill and the commands that read or write them.

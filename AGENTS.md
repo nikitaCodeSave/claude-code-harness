@@ -93,6 +93,8 @@ verdict.
 
 ## Reviewing work here
 
+The judgement calls a review checks against, beyond this file, are in `CODING_STANDARDS.md`.
+
 Prefer refuting to confirming. The content is prose, so style notes are noise; what matters is
 whether a claim is true of the current Claude Code, whether it contradicts another document in the
 repo, and whether a document that ships verbatim smuggled in a perishable fact. Where a claim rests

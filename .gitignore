@@ -17,6 +17,8 @@
 !/docs/
 # the glossary docs/agents/domain.md names; ADRs live under docs/adr/
 !/GLOSSARY.md
+# the judgement calls a review checks against (/mattpocock-skills:code-review reads it)
+!/CODING_STANDARDS.md
 !/scripts/
 !/.gitignore
 !/.gitattributes

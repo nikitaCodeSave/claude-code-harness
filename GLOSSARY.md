@@ -2,7 +2,6 @@
 
 **Marker**:
 A line that is exactly `<!-- harness -->` in a `CLAUDE.md` between the session's directory and the repository root. It is what the plugin's `SessionStart` hook looks for before it supplies the **flow text**.
-_Avoid_: harness tag, kit flag
 
 **Flow text**:
 The text the plugin's `SessionStart` hook supplies to a session, `plugins/harness/hooks/flow.md`: how work is done when no command was typed, ending with the pointer to `/harness:start`.
@@ -10,19 +9,21 @@ _Avoid_: hook text, flow block
 
 **Tracker**:
 Where a project's specs and tickets live: the place its `## Agent skills` block names — GitHub or GitLab issues, or local files under `.scratch/<feature>/`. Without that block a project has no tracker until `/setup-matt-pocock-skills` makes one; nothing else holds specs or tickets.
-_Avoid_: issue system, backlog, specs folder
+_Avoid_: backlog
+
+**Route**:
+A path from a starting situation — an idea, a bug, someone else's report, a large effort still unclear — to closed work, laid out as the sessions it takes and the commands typed in each.
 
 **Old kit block**:
-The *How we work* and *Project knowledge* sections that the 3.x root template copied into each project's `CLAUDE.md`, recognised by those two headings.
-_Avoid_: copied kit block, old copied block, the block
+The *How we work* and *Project knowledge* sections in a project's `CLAUDE.md`, recognised by those two headings: a copy of what the **flow text** supplies.
+_Avoid_: copied kit block, the block
 
 **Translation**:
-Moving a project onto the current kit by removing only what the kit now supplies, the **old kit block** first, and setting the **marker**, once the owner approves the list. One of path C's two operations in the setup skill; the project's own harness stays.
+Moving a project onto the kit by removing only what the kit supplies itself, the **old kit block** first, and setting the **marker**, once the owner approves the list. One of path C's two operations in the setup skill; the project's own harness stays.
 _Avoid_: migration, upgrade
 
 **Harness audit**:
 The other operation of path C, run only on request: it starts from Claude Code's built-in reports (`/doctor`, `/doctor prompt-audit`, `/skill-doctor`), adds only what they do not report, and removes only what the owner approves.
-_Avoid_: audit mode
 
 **Harness review**:
 What `/harness:start` proposes when nothing is in flight and an open issue labelled `harness` has at least one comment, so the same observation came up twice. Each fix goes through `/harness:task` with that issue. It comes when observations accumulate, not on a schedule, and it is not the **harness audit**.
@@ -34,8 +35,6 @@ _Avoid_: history phrasing
 
 **Observation**:
 A case from a session where the owner corrected the agent or the agent repeated itself, filed by `/harness:wrap` after the owner confirms: as a comment on the open issue labelled `harness` with the same case, or as a new one. Two cases on one issue are what lets `/harness:start` propose a **harness review**.
-_Avoid_: retro note, session feedback
 
 **Execution gate**:
 The check before a release, run in the maintainer's lab, that the **flow text** supplied by the hook is followed, not only delivered. The lab's measured flow scenario runs with the hook instead of the **old kit block**, and the result is compared with the block's. When the hook does worse, the release waits for the owner's decision.
-_Avoid_: release gate

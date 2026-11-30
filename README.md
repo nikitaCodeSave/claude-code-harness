@@ -66,7 +66,7 @@ you say one of its phrases. It then:
    - **Existing:** maps the components, runs each test command once, and seeds the glossary and
      ADRs only from what the code can't tell.
    - **Already harnessed:** *translation* onto the current kit where the project has no marker or
-     still holds the copied flow — it removes only what the kit supplies itself and sets the marker,
+     still holds the old kit block — it removes only what the kit supplies itself and sets the marker,
      once you approve the list; and a *harness audit* when you ask for one — Claude Code's own
      reports first, then only what they miss, and removal only with your approval.
 5. **Writes the files** from the templates below, with the marker `<!-- harness -->` in the root
@@ -101,7 +101,7 @@ command to type next; the rest of the flow is a handful of commands that carry i
 | `.claude/settings.json` | `deny` for secrets, `.git/`, force-push and hard reset; `ask` for push, rebase, amend and edits to `.github/workflows/**`; read-only git commands allowed; auto memory off. Tuned to what the project has. |
 | `<component>/CLAUDE.md` (≤ 60 lines) | Only in a multi-component repository, and only where a component has its own commands, invariants or contracts; a contract path goes under `ask`. |
 | `GLOSSARY.md`, `docs/adr/` | Created on the first real term or decision, never empty; an ADR only for a decision that is hard to reverse, surprising without its context and the result of a real trade-off. In a project that already keeps decisions, that log stays the home. |
-| Specs and tickets | In the tracker the `## Agent skills` block names — GitHub or GitLab issues, or `.scratch/<feature>/`; `/setup-matt-pocock-skills` sets it up once per repository. Nowhere else; closed when finished, never archived. |
+| Specs and tickets | In the tracker the `## Agent skills` block names — GitHub issues (recommended), GitLab issues for a project hosted there, or `.scratch/<feature>/` for a project with no remote that should not get one; `/setup-matt-pocock-skills` sets it up once per repository. Nowhere else; closed when finished, never archived. |
 | `CODING_STANDARDS.md` | Created when the first judgement call a review checks against is settled; whether it exists decides which review the flow runs. |
 | `.out-of-scope/<concept>.md`, `docs/research/<slug>.md` | Created when first needed: a "no" later work must remember, and research for a decision still open. |
 

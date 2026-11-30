@@ -1,25 +1,34 @@
-Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.4UU4a1pDgd/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
-The harness is in place and committed as `eb49099` on a new branch, `harness-setup`. Nothing was pushed: there is no remote. `make test` passes (api 2 tests, worker 2, web 1). When I checked with Claude Code itself, it named `make test` as the proof command, listed the right prohibitions and pointed to `/harness:start`.
+Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.rRCcYCGbuH/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+I set up the Claude Code harness and committed it as `c8f225e` on a new branch, `harness-setup`. `make test` passes (6 tests), and the setup checks pass apart from one trust warning, explained below.
 
-**What I found:** code but no harness except `web/AGENTS.md`, and three components (api, worker, web) that share `contracts/order.schema.json`. `docs/decisions.md` already records decisions, so it stays where decisions go.
+**What I found:** an existing project with no Claude setup yet, made of three separately tested parts. `services/api` and `services/worker` are Python, `web` is Node, and docker-compose builds all three. There's no CI, no git remote and no `.gitignore`. Past decisions are already kept in `docs/decisions.md`.
 
 **What I added:**
-- **`CLAUDE.md`** (29 lines): what the project does, `make test` as the done check, and rules taken from the README and `docs/decisions.md`. Money is always integer cents. The ledger is only written through `worker.ledger.post()`. Changes under `contracts/` need your approval first.
-- **`.claude/settings.json`**: blocks force-push, `reset --hard`, and reading or editing secrets and `.env`; asks before pushing or editing `contracts/**`; allows `make test`; turns auto memory off (this project had no memory notes to move).
-- **`services/api/CLAUDE.md`** and **`services/worker/CLAUDE.md`**: how to run all tests or a single one, the rules for that component, and the shared contract.
-- **`web/CLAUDE.md`**: just `@AGENTS.md`, so the existing `AGENTS.md` stays the one source and keeps loading.
-- **`.gitignore`**: Python and Node caches and personal-only files. The test run had left `__pycache__` directories, which I deleted.
+- **`CLAUDE.md` at the root** (30 lines): what the project is, the commands, and the rules.
+  - The one command that proves it works is `make test`.
+  - Never write to the ledger except through `worker.ledger.post()`.
+  - Money is always whole cents, never floats.
+  - Ask before any change under `contracts/`.
+  - It points to `docs/decisions.md` as the place for decisions.
+- **`.claude/settings.json`:** blocks secrets, force-push, `git reset --hard` and edits to `.git`. It asks first before changes to `contracts/**` and `.github/workflows/**`, and allows `make test` without asking. Auto memory is off; there were no saved notes to move first.
+- **`services/api/CLAUDE.md` and `services/worker/CLAUDE.md`:** each part's test commands, its rules (cents only, the 3-retry limit, the ledger as the only writer), and the shared order format in `contracts/order.schema.json`.
+- **`web/CLAUDE.md`:** only imports `@AGENTS.md`, so `web/AGENTS.md` stays the single source of its notes.
+- **`docs/decisions.md`:** I added the README's ledger rule as a decision, noting it came from the README.
 
-**Deliberately not added:** a glossary or ADRs (none needed, and `docs/decisions.md` already holds decisions), `.claude/rules`, and coding standards.
+**Checks:** Claude, asked from these files, named `make test` as the check and listed the "never" rules correctly. The harness plugin is picked up and says to type `/harness:start`. All the `CLAUDE.md` files are within the size limits.
 
-**Open questions** (also in the commit message):
-1. Besides the README rules, what must never happen, and which paths are sensitive? Denying `.env` is a guess.
-2. The README says both api and worker validate orders against the schema, but the worker never reads it. Is that intended, or a gap to fix?
-3. There is no git remote. Should I create a private GitHub repo for issue tracking (`gh repo create`), or should issues stay in a local `.scratch/` folder?
-4. Should lint or type checks (e.g. ruff, pyright) become part of the done check?
+The trust warning: Claude Code is ignoring the 4 allow rules until you accept the trust dialog once in an interactive session here.
+
+**Open questions** (also listed in the commit message):
+1. Is there anything else that must never happen, beyond the ledger, cents and retry-limit rules?
+2. Are there sensitive paths that aren't in the repo yet, such as secrets, production config or migrations?
+3. The README says both the api and the worker check orders against `contracts/order.schema.json`, but the worker doesn't. Should the worker be fixed, or the README corrected? I've noted the gap in `services/worker/CLAUDE.md`.
+4. There's no git remote. I recommend `gh repo create <name> --private --source . --remote origin` and GitHub issues as the tracker; the alternative is a local `.scratch/` tracker. I didn't run it because it publishes the repo to GitHub.
+5. Should I add a `.gitignore`? Running the tests leaves untracked `__pycache__` folders; I deleted the ones I created.
 
 **Your next steps:**
-- Run Claude Code here once and accept the trust prompt. Until then the project's allow rules are ignored.
-- Always start Claude Code from the repository root, so the root settings load.
-- Run `/setup-matt-pocock-skills` (the plugin is already installed) after answering question 3. Also add `"deny": ["Skill(mattpocock-skills:tdd)"]` to your user settings.
+- Always start Claude Code at the repository root, so the root settings load.
+- Accept the trust dialog once.
+- Add `"deny": ["Skill(mattpocock-skills:tdd)"]` to your **user** settings.
+- Run `/setup-matt-pocock-skills` to set up the issue tracker. Until you do, the project has none.
 - Start each session with `/harness:start`.

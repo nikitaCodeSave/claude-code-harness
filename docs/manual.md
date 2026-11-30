@@ -73,8 +73,9 @@ keys into the file you have; don't replace it.
 It reads the repository, picks the path (new / existing / already has a harness), asks only what
 the code cannot tell it, writes the marker `<!-- harness -->` into the root `CLAUDE.md`, and hands
 over. From then on the plugin's `SessionStart` hook supplies the flow text to every session started
-at or below that file. Then run `/setup-matt-pocock-skills` once: it records the tracker (GitHub,
-GitLab or local files), the triage labels and where domain docs live.
+at or below that file. Then run `/setup-matt-pocock-skills` once: it records the tracker (GitHub
+issues recommended; GitLab issues for a project hosted there; local `.scratch/` for a project with
+no remote that should not get one), the triage labels and where domain docs live.
 
 **A project whose `CLAUDE.md` holds the copied *How we work* block.** The hook stays silent there, so
 two versions of the flow never meet in one context, and `/harness:start` proposes translation
@@ -290,7 +291,7 @@ decisions.
 - With the rules it also kept 3 of 3, at about +17% cost.
 - In a single smoke run, a weaker model kept 8 of 19 checks without the rules and 18 of 19 with them.
 
-So the rules are insurance. Months of accumulation — dozens of features, a spec file that keeps
+So the rules are insurance. Months of accumulation — dozens of features, a spec that keeps
 growing — were not modelled. Those runs wrote every decision, including ones stated "for later",
 into an ADR; the three-condition threshold, which is mattpocock-skills' ADR format, and deferred
 work as an issue have not been measured.
@@ -309,7 +310,7 @@ with `/harness:wrap` before `/clear`.
 | Tests session → build session | New session: the implementer must not have written its own oracle. |
 | Ticket → next ticket | New session; each ticket is self-contained. |
 | A session left waiting | A large session idle for about an hour is compacted on its own; when you return, type `Re-read <the spec> before continuing.` with its issue or path filled in, or turn it off in `/config` → Idle compaction. |
-| Context getting long | Mid-phase, keep going. A subagent is for noisy output — a broad scan, long logs — not for saving context: Claude Code's best practices list "Use subagents to protect your context window" among what you can stop doing. At a boundary, prefer continuing or `/clear`; `/compact` is the last option (Pocock's `ask-matt`). After any compaction, type `Re-read <the spec> before continuing.` — you, not the command: in the lab, the same instruction placed in `/harness:task` survived compaction in the summary and the agent re-read the spec in 0 of 3 runs. Scope limits live in the spec file because compaction is reported to drop them more often than requirements — one external study measured that, a second found compaction summaries keep few of the details a task needs; not verified here. |
+| Context getting long | Mid-phase, keep going. A subagent is for noisy output — a broad scan, long logs — not for saving context: Claude Code's best practices list "Use subagents to protect your context window" among what you can stop doing. At a boundary, prefer continuing or `/clear`; `/compact` is the last option (Pocock's `ask-matt`). After any compaction, type `Re-read <the spec> before continuing.` — you, not the command: in the lab, the same instruction placed in `/harness:task` survived compaction in the summary and the agent re-read the spec in 0 of 3 runs. Scope limits live in the spec because compaction is reported to drop them more often than requirements — one external study measured that, a second found compaction summaries keep few of the details a task needs; not verified here. |
 
 ## Large, multi-component repositories
 
@@ -343,7 +344,7 @@ with `/harness:wrap` before `/clear`.
 | Use `/tdd`, or prescribe red-green-refactor to the implementer | A flow without it reached a mutation score within 0.05 of a pipeline that drove `/tdd`. Its suite included acceptance tests from a separate session, so the comparison is "independent tests, no ritual" against "ritual". An external study found no gain from test-first at 3–8.5× the tokens. Tests written beforehand by *another* session and a failing check before a bug fix are not this ritual. |
 | Use the ticket flow for work that fits one session | 11× the cost, five times the owner's turns, and one lost decision (above). |
 | Fan out parallel implementers on a bounded change | See "One ticket at a time". |
-| Build in a fresh session from the spec file alone | 7 of 9 against 8 of 9 in the session that wrote it. If it must be fresh, write the acceptance tests first (9 of 9). |
+| Build in a fresh session from the spec alone | 7 of 9 against 8 of 9 in the session that wrote it. If it must be fresh, write the acceptance tests first (9 of 9). |
 | Accept "tests pass" without output | That is a claim, not evidence. |
 | Review until the reviewer is happy | A reviewer asked to find problems always finds something. Correctness only, three rounds. |
 | Write project skills up front, or add custom agents, hooks or rulebooks to the project | A skill grows from a task the project solved; everything else is paid on every turn. |

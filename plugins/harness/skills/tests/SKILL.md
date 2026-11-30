@@ -5,9 +5,9 @@ argument-hint: "<ticket or spec>"
 disable-model-invocation: true
 ---
 
-Read $ARGUMENTS. If it has no acceptance criteria, write no tests and say so — never invent them.
-For a spec from `/to-spec`, name `/to-tickets`: it splits the spec into tickets, and each ticket
-comes back here.
+Read $ARGUMENTS. If it has no acceptance criteria, write no tests, say so and stop — never invent
+them. For a spec from `/to-spec`, name `/to-tickets`: it splits the spec into tickets, and each
+ticket comes back here. For a ticket, say its criteria are mine to write into it first.
 
 Otherwise turn every acceptance criterion into tests under tests/acceptance/<slug>/,
 exercising only the public interface it names. Take expected values from it, not from the code. Do
@@ -19,5 +19,5 @@ broken fixture; rewrite any that doesn't. A test that already passes means its c
 true at this commit — say so instead of keeping a test that cannot fail. If `CLAUDE.md` names
 another place for acceptance tests, use it.
 
-Commit the tests on their own and give me the commit id. The build runs in a fresh session:
-`/harness:build $ARGUMENTS`.
+Once the tests are written, commit them on their own and give me the commit id. The build runs in
+a fresh session: `/harness:build $ARGUMENTS`.

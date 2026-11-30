@@ -63,7 +63,8 @@ CHANGELOG says the changed part is not re-measured.
 ### Documents describe the present
 
 No "now" set against an old state and no before and after — beyond the dates, versions and phrases
-M7 catches, and in files M7 does not scan: `GLOSSARY.md`, `AGENTS.md`, `evals/README.md`. ADRs,
+M7 catches, and in files M7 does not scan: `GLOSSARY.md`, `AGENTS.md`, `CODING_STANDARDS.md`,
+`docs/agents/`, `evals/README.md`. ADRs,
 `CHANGELOG.md`, `docs/research/`, commit messages and frozen files are exempt.
 - Breach: "removes only what the kit now supplies".
 - Basis: `GLOSSARY.md`, *Transition narrative*; 1daf874; 5589167; the wrap of #11.

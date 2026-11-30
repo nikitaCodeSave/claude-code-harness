@@ -1,31 +1,26 @@
-Ignoring 3 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.XE53mdmIqu/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
-I've set up the Claude Code harness and committed it as `3084f20`. Since nothing is built yet, the commands section in `CLAUDE.md` is still a placeholder ("TBD"), so there's no project check to run yet.
+Ignoring 3 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.FfJLWS1mjX/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+I've set up the Claude Code harness and committed it on `master` as `ad3c8f3`. The project is empty and has no git remote. The three components are only planned, so I created no component directories or component `CLAUDE.md` files yet.
 
-**What I added:**
-- **`CLAUDE.md`** (28 lines): a short description of the project, a placeholder for commands, and the rules: what to always do, what to ask about first, and what never to do. It also carries the marker that lets the harness plugin add its working guide to every session.
-- **`.claude/settings.json`**: the standard template, plus three additions:
-  - Claude can't read or edit `.env.production*` files.
-  - Changes under `migrations/` and `gh repo create` wait for your approval.
-  - Claude's automatic memory is off, so project facts live in the repo instead.
-- **`.gitignore`**: keeps `.env*` files and per-person Claude files out of git.
+**What I added**
+- **`CLAUDE.md`** (42 lines): a short description of the project, then **Commands**, **Boundaries** and **Open questions**.
+  - **Commands** is marked `TBD` rather than invented, because no stack exists yet.
+  - **Boundaries** says to ask you first about migrations, new dependencies, new CI jobs, slow test types, and choosing a framework, queue or datastore. It forbids committing secrets, touching `secrets/`, force-pushing and `git reset --hard`.
+  - It carries the marker line that makes the harness plugin supply its working guidance to every session in this repo.
+- **`.claude/settings.json`**: Claude's project memory is turned off. It enforces the forbidden actions above and makes Claude ask before `git push`, rebase, amend and edits to `.github/workflows/`.
 
-**What I left out:** I didn't create folders or `CLAUDE.md` files for the API, worker or frontend, because none of them exist yet. A glossary, decision records, coding standards and scoped rule files will be added when there's something to put in them. Recording where tasks are tracked needs your choice of tracker (question 6).
+**Checks:** the settings load with no broken or ignored rules. Asked about the project, Claude correctly said there's no check command yet, listed the forbidden actions, and named `/harness:start` as the next command. The only warning is that this folder hasn't been marked as trusted yet.
 
-**Checks:** a test run loaded the settings with no broken rules. Fresh sessions answered correctly about the missing check command, the forbidden actions, and `/harness:start` as the next step. The one warning was that this folder isn't trusted yet, so the three read-only git command permissions (`status`, `diff`, `log`) are being ignored until you accept the trust prompt.
+**Open questions** (also in `CLAUDE.md` and the commit message). Until you answer them, Claude takes the cautious option:
+1. The project's purpose, users and name.
+2. What must never happen in this system, even when it's inconvenient.
+3. Which paths are sensitive besides `secrets/` (production config, migrations, vendored code).
+4. The stack: Python and TypeScript frameworks, package managers (uv, pnpm?), queue and datastore, and folder layout (for example `apps/api`, `apps/worker`, `apps/web`).
+5. Where to track work. I recommend GitHub issues on a private repo: `gh repo create <name> --private --source . --remote origin`. Local `.scratch/` is the alternative. I didn't create the repo because it publishes your code and needs your consent.
 
-**Open questions** (also listed in the commit message):
-1. What is the product for, who uses it, and what's its name?
-2. What must never happen in this system, even when it's inconvenient?
-3. Are there sensitive paths besides `secrets/`, `.env.production*` and `migrations/`?
-4. Which tools for each part: API framework, worker queue, database, frontend framework, package managers, and repo layout?
-5. What single command proves the whole project works?
-6. Where should tasks be tracked? Either create a private GitHub repo with `gh repo create <name> --private --source . --remote origin` and use GitHub issues, or keep a local `.scratch/` folder. I didn't create the repo because it publishes to an outside service.
-7. Do the API, worker and frontend share one vocabulary (one glossary), or does each need its own?
-
-**Your next steps:**
-- Start Claude Code at the repository root, so the shared settings load, and accept the trust prompt once.
-- In your user settings, add `"deny": ["Skill(mattpocock-skills:tdd)"]`. It conflicts with how the harness handles tests.
-- Answer question 6, then run `/setup-matt-pocock-skills`.
-- Start every session with `/harness:start`. If the overall direction is still unclear, begin with `/wayfinder`.
-- When the first component lands, fill in the commands and give that component its own `CLAUDE.md`.
-- After a model upgrade, ask Claude to "audit my Claude Code harness".
+**Your next steps**
+- Start Claude Code from the repository root and accept the trust prompt once. Without that, the project's settings aren't fully applied.
+- Answer the open questions above and remove each from `CLAUDE.md` once it's settled.
+- Choose the tracker, then run `/setup-matt-pocock-skills`.
+- Add `"deny": ["Skill(mattpocock-skills:tdd)"]` to your **user** settings. That skill conflicts with the harness's own testing step.
+- Start each session with `/harness:start`. If the overall direction is still unclear, run `/wayfinder` first.
+- When each component first appears on disk, give it its own `CLAUDE.md` with its commands. Once the API ↔ worker and API ↔ frontend contract files exist, add them to the settings so Claude asks before changing them.

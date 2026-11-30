@@ -213,10 +213,12 @@ The process tools (tracker, specs and tickets, wayfinding, domain modeling) come
   there); local `.scratch/` is the alternative for a project with no remote that should not get
   one. The flow keeps specs and tickets in the tracker that block names and nowhere else: until
   this runs, the project has no tracker.
-- **No remote yet.** A GitHub tracker needs a repository on GitHub. When `git remote -v` prints
-  nothing, offer `gh repo create <name> --private --source . --remote origin` before that setup,
-  and run it only with the operator's consent — it publishes the repository to an outside service.
-  A headless run with no one to ask records the offer as an open question.
+- **No remote yet.** GitHub issues, the recommended tracker, need a repository on GitHub. When
+  `git remote -v` prints nothing, offer `gh repo create <name> --private --source . --remote origin`
+  before that setup, with GitHub issues named as recommended and local `.scratch/` as the choice
+  for a project that should not get a remote; run it only with the operator's consent — it
+  publishes the repository to an outside service. A headless run with no one to ask records the
+  offer, recommendation included, as an open question.
 - **`/tdd` is denied.** It is model-invoked, and it calls writing all tests first an anti-pattern —
   which is what `/harness:tests` does for a ticket, so the two would pull one build in opposite
   directions. The operator adds `"deny": ["Skill(mattpocock-skills:tdd)"]` to **user** settings;
@@ -272,7 +274,8 @@ keep. End with the operator's next steps:
 - Auto memory is off in this project (§2): teammates' memory notes for it stop loading, and
   `.claude/settings.local.json` turns it back on for one person.
 - Install `mattpocock-skills` if missing, deny `/tdd` in user settings (§5), then run
-  `/setup-matt-pocock-skills`.
+  `/setup-matt-pocock-skills` with GitHub issues as the tracker (recommended; local `.scratch/`
+  for a project with no remote that should not get one).
 - Every session starts with `/harness:start`: it says where work stands and the one command to type next.
 - After a model upgrade: say "audit my Claude Code harness" — the cut matters more than the
   additions.

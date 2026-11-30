@@ -21,7 +21,8 @@ Look, in this order:
 4. Open work: specs and tickets in the tracker the `## Agent skills` block in `CLAUDE.md` names,
    nowhere else, and open pull requests. With no such block there is no tracker: propose
    `/setup-matt-pocock-skills` as *Next*, before any new spec, with GitHub issues as the recommended
-   tracker (local `.scratch/` is for a project with no remote that should not get one). A spec or
+   tracker (GitLab issues for a project hosted there; local `.scratch/` for a project with no
+   remote that should not get one). A spec or
    ticket is open while its acceptance criteria are not all covered by code and passing tests.
    Read tracker state only; change nothing.
 5. Open issues labelled `harness` in that tracker, with how many comments each has (on GitHub,
@@ -78,8 +79,9 @@ Route by what you found:
 - A spec left half-built by an earlier session: with acceptance criteria → `/harness:tests <spec>`
   now, then `/harness:build <spec>` in a fresh session; without acceptance criteria →
   `/to-tickets <spec>`.
-- Open tickets → the first unblocked one: without acceptance tests → `/harness:tests <ticket>`;
-  with tests committed → `/harness:build <ticket>` in a fresh session.
+- Open tickets → the first unblocked one: without acceptance tests → `/harness:tests <ticket>`
+  when it has acceptance criteria, and without criteria tell me they are mine to write into it
+  first; with tests committed → `/harness:build <ticket>` in a fresh session.
 - A conversation that just settled work too big for one session → `/to-spec`, then `/to-tickets`,
   then `/harness:wrap` before leaving.
 - An operation this session needed a second time → `/harness:skill <what it does>`.

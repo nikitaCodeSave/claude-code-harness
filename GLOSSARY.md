@@ -41,3 +41,9 @@ The check before a release, run in the maintainer's lab, that the **flow text** 
 
 **Judgement call**:
 A rule a reviewer has to read and weigh, because no test, check or linter can enforce it. It goes to `CODING_STANDARDS.md`, the file `/mattpocock-skills:code-review` checks a diff against; a rule a check can enforce becomes that check instead.
+
+**Trajectory**:
+The tool calls a session made for an operation, in order: the tool, its input, what was taken from its result and where it went. `/harness:skill` writes the shortest chain from it, then checks that chain against the operation's **primary sources**.
+
+**Primary source**:
+A source that owns the facts an operation depends on — the product's documentation, its changelog, its specifications — not a secondary write-up of them, and not the path a session happened to take. `/harness:skill` reads the ones the session did not open; what they add enters the skill only once checked in that pass, and otherwise is marked unchecked there.

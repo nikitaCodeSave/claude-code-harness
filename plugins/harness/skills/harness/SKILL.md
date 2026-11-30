@@ -60,7 +60,7 @@ A headless run with no one to ask records the questions as open in its output an
 | `.claude/rules/<topic>.md` | only for a domain prohibition no type or test can express, that §1 actually found | ≤ 30 lines each |
 | tracker + domain-docs config | `/setup-matt-pocock-skills` (§5): the `## Agent skills` block and `docs/agents/` | — |
 | `GLOSSARY.md`, ADRs | created on the first real term or decision, never empty | — |
-| `CODING_STANDARDS.md` | the judgement calls a review checks against; created when the first one is settled, never empty — whether it exists decides which review the flow runs | — |
+| `CODING_STANDARDS.md` | the project's judgement calls, which `/mattpocock-skills:code-review` checks a diff against on top of its own baseline, one citable rule each; created when the first one is settled, never empty | — |
 | `.out-of-scope/<concept>.md`, `docs/research/<slug>.md` | created when first needed; their lifecycle, and where specs, tickets and ADRs live, is in the flow text | — |
 
 **The flow is the plugin's.** The plugin's `SessionStart` hook supplies the flow text
@@ -195,8 +195,8 @@ Only when the operator asks for one ("audit my Claude Code harness", §8).
 - **Component prohibitions** go to `.claude/rules/<topic>.md` with `paths:` scoping; a rule that
   must never be missed stays unscoped (path scoping is heuristic).
 - **`REVIEW.md`** only for a team on the managed GitHub Code Review service, which reads it at the
-  repository root; the local `/code-review` does not. The judgement calls any review checks
-  against go to `CODING_STANDARDS.md` (§2).
+  repository root; the local `/code-review` does not. The judgement calls
+  `/mattpocock-skills:code-review` checks against go to `CODING_STANDARDS.md` (§2).
 
 ## 5. mattpocock-skills
 

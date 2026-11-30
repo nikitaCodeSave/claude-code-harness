@@ -68,11 +68,11 @@ On-ramps onto those routes:
 
 Route by what you found:
 - Nothing in flight → the route above that fits what I want.
-- A change finished in this repo but not reviewed → one review. `/mattpocock-skills:code-review
-  <review base>` when the repository has a `CODING_STANDARDS.md`, the built-in `/code-review` when
-  it has none; `/harness:check` instead when the change touches security, migrations, parsers,
-  invariants or anything expensive if wrong. The review base is the merge-base with the main
-  branch (`git merge-base HEAD <main branch>`), so a spec in the tracker still has one.
+- A change finished in this repo but not reviewed → one review, the same in every project:
+  `/mattpocock-skills:code-review <review base>`; `/harness:check` instead when the change touches
+  security, migrations, parsers, invariants or anything expensive if wrong. The review base is the
+  merge-base with the main branch (`git merge-base HEAD <main branch>`), so a spec in the tracker
+  still has one.
 - Finished and reviewed, not committed → `/harness:wrap`.
 - A spec whose criteria all pass and whose review (if it needs one) is done, still open, or work
   I've explicitly dropped → `/harness:wrap`: it proposes the closures and acts once I confirm.

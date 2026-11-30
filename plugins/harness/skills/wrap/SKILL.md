@@ -6,8 +6,8 @@ disable-model-invocation: true
 
 Wrap up this session's work.
 
-1. **What was not recorded in time.** Decisions, deferred work and terms are recorded when they come
-   up (*Project knowledge* in the flow text); this step only catches the ones that weren't, and
+1. **What was not recorded in time.** Decisions, deferred work, terms and judgement calls are
+   recorded when they come up (the flow text); this step only catches the ones that weren't, and
    names each one caught only here.
    - A decision made in this session past the ADR threshold — hard to reverse, surprising without
      its context and the result of a real trade-off — that is not in an ADR yet: write it, in
@@ -18,6 +18,10 @@ Wrap up this session's work.
      file it in the tracker the `## Agent skills` block names; a decision that constrains it goes
      into its body.
    - A term used or settled in this session that `GLOSSARY.md` lacks: add it.
+   - A judgement call I settled in this session — a correction I made, a review finding I upheld —
+     that `CODING_STANDARDS.md` lacks: add it as one citable rule, with a name, the rule and why. A
+     mechanical rule becomes a test, check or linter rule instead. The first such rule creates the
+     file.
 2. **Transition narrative.** Grep the markdown files this session changed for text that narrates a
    change instead of describing the present — a before and after, a "now" set against an old
    state, a date or a version in running prose — in each file's own language. Skip ADRs,

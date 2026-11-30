@@ -1,24 +1,28 @@
-Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.Tz7u8zhtyP/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
-The harness is now on the current kit, and the change is committed as `7f9aab9` on `master`.
+Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.N5AErRrXGS/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+Tally is now on the current harness kit, and the change is committed as `24e644d`.
 
-**What changed:** only `CLAUDE.md`, now 36 lines.
-- I added the `<!-- harness -->` marker. Without it the plugin added nothing to sessions here.
-- I removed the old `## How we work` and `## Project knowledge` sections. I compared them line by line with the plugin's current workflow text. Nothing in them was specific to tally, so nothing was moved anywhere else. The plugin's current version of those instructions now loads at the start of every session.
+**What changed** (only in `CLAUDE.md`, as you approved):
+- I removed the old `## How we work` and `## Project knowledge` sections. The harness plugin now adds that guidance to every session itself, and the sections had nothing specific to tally that isn't covered elsewhere.
+- I added the `<!-- harness -->` marker line under the title. Without it, the plugin added nothing to sessions here.
 
-**Left as it was:** *Commands*, *Boundaries*, *Agent skills*, `docs/agents/`, `.claude/settings.json` and the `/release` skill. Auto memory was already off, and the local `.scratch/` issue tracker was already set up.
+Everything else is unchanged: `.claude/settings.json`, the `/release` skill, the Commands, Boundaries and Agent skills sections, and `docs/agents/`. `CLAUDE.md` is now 36 lines.
 
-**Checks:**
-- The settings check printed only one notice: the workspace hasn't been trusted yet.
-- The plugin's session-start hook outputs the workflow text.
-- Asked from this directory, `claude --print` correctly names `python -m pytest -q` as the check, lists the *Never* rules, and says to type `/harness:start`.
-- The test suite passes: `python3 -m pytest -q` gives `2 passed in 0.00s`.
+**How work changes from now on:**
+- Specs and tickets go in the `.scratch/` tracker instead of `specs/<slug>.md`.
+- Reviews use `/mattpocock-skills:code-review`, or `/harness:check` for high-stakes changes.
+- Each session starts with `/harness:start`.
 
-**Open questions** (also written into the commit message, since you weren't available):
-1. **Python command:** `python` isn't installed on this machine, only `python3`. So the documented commands, `python -m pytest -q` and `python -m tally`, fail unless a virtual environment is active. Should *Commands* add that step?
-2. **CI changes:** should `settings.json` make Claude ask before editing `.github/workflows/**`, as the kit's template does? I left settings alone because a translation doesn't change them and there's no CI yet.
-3. **Issue tracker:** there's no git remote. Do you want to keep the local `.scratch/` tracker, or create a private GitHub repo and use GitHub issues (the kit's recommendation)? Creating the repo publishes the project, so I didn't do it.
+**Checks I ran:**
+- The settings file loads with no broken rules.
+- The plugin now adds its guidance at session start.
+- Asked in a fresh session, Claude named both "never" rules and said to type `/harness:start`.
+- `python3 -m pytest -q` → `2 passed in 0.00s`.
 
-**Your next steps:**
-- Start Claude Code at the repo root and accept the trust dialog once. Until then, the allow rules in `settings.json` are ignored.
-- Add `"deny": ["Skill(mattpocock-skills:tdd)"]` to your **user** settings.
-- Begin each session with `/harness:start`.
+**Open questions** (also listed in the commit message):
+1. `python` doesn't exist on this machine, only `python3`. The commands in `CLAUDE.md` still say `python -m …`. Should they stay, or change to `python3`?
+2. This folder hasn't been marked as trusted yet, so the 4 auto-allowed commands in settings are ignored. Open Claude Code here interactively once and accept the trust prompt.
+3. The current kit's settings template has a rule that asks before anyone edits `.github/workflows/**`, so no CI job gets added without you. I didn't add it because this kind of update leaves settings alone. Do you want it?
+4. There's no git remote. The kit recommends GitHub issues as the tracker: `gh repo create tally --private --source . --remote origin`, then `/setup-matt-pocock-skills`. Keeping `.scratch/` is the right choice if this repo shouldn't be published, given it sits next to client data.
+5. I couldn't check whether the `mattpocock-skills` plugin is installed because that command was blocked. It's worth checking, and the kit also says to block its `/tdd` skill in your user settings.
+
+**Next:** always start Claude Code from the repository root, and begin each session with `/harness:start`.

@@ -102,7 +102,7 @@ command to type next; the rest of the flow is a handful of commands that carry i
 | `<component>/CLAUDE.md` (≤ 60 lines) | Only in a multi-component repository, and only where a component has its own commands, invariants or contracts; a contract path goes under `ask`. |
 | `GLOSSARY.md`, `docs/adr/` | Created on the first real term or decision, never empty; an ADR only for a decision that is hard to reverse, surprising without its context and the result of a real trade-off. In a project that already keeps decisions, that log stays the home. |
 | Specs and tickets | In the tracker the `## Agent skills` block names — GitHub issues (recommended), GitLab issues for a project hosted there, or `.scratch/<feature>/` for a project with no remote that should not get one; `/setup-matt-pocock-skills` sets it up once per repository. Nowhere else; closed when finished, never archived. |
-| `CODING_STANDARDS.md` | Created when the first judgement call a review checks against is settled; whether it exists decides which review the flow runs. |
+| `CODING_STANDARDS.md` | The project's judgement calls the review checks a diff against, one citable rule each — a name, the rule, why. Written in the session that settles one, or by `/harness:wrap` when that session did not; created with the first, never empty. |
 | `.out-of-scope/<concept>.md`, `docs/research/<slug>.md` | Created when first needed: a "no" later work must remember, and research for a decision still open. |
 
 ## Repository layout
@@ -314,12 +314,15 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   reviewed, versioned files instead — the glossary and ADRs. The lab has not measured the effect. On
   an existing project, its project facts move into ADRs or `CLAUDE.md` first; a teammate can turn it
   back on for themselves in `.claude/settings.local.json`.
-- **One review per change, by risk**: `/mattpocock-skills:code-review` when the repository has a
-  `CODING_STANDARDS.md`, the built-in `/code-review` when it has none, and `/harness:check` instead
-  for a risky change — against the spec, correctness only, at most three rounds (first-party
-  guidance: "a reviewer that's asked to find problems will always find something"). In the lab a
-  spec review found issues in 3 of 18 runs, none that changed hidden acceptance. The choice by
-  `CODING_STANDARDS.md` is not measured.
+- **One review per change, by risk**: `/mattpocock-skills:code-review` for an ordinary change, the
+  same review in every project, and `/harness:check` instead for a risky change — against the spec,
+  correctness only, at most three rounds (first-party guidance: "a reviewer that's asked to find
+  problems will always find something"). In the lab a spec review found issues in 3 of 18 runs,
+  none that changed hidden acceptance. The ordinary review checks the diff against its issue and
+  against a fixed baseline of code smells plus the project's `CODING_STANDARDS.md`; it is not a bug
+  hunt — correctness rests on the acceptance tests and on `/harness:check`. One review for every
+  project is the owner's decision, so two projects with the kit are reviewed for the same things
+  ([ADR 0004](docs/adr/0004-one-review-in-every-project.md)); the choice is not measured.
 - **The rest of the flow text rests on established practice; none of it is measured in the lab.**
   Two or three options with their trade-offs before a hard-to-reverse choice: an ADR records the
   options considered and their pros and cons (MADR's *Considered Options*), and mattpocock-skills'

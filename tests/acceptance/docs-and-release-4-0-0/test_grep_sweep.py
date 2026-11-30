@@ -12,12 +12,14 @@ basis:
 - `evals/fixtures/old-kit-block.md`, `evals/fixtures/kit3-tally/`: the 3.x block reproduced on
   purpose, for translation and the hook's gating to be checked against;
 - `evals/results/`: the verbatim output of earlier session runs;
-- `specs/<slug>.md` in `plugins/harness/skills/task/SKILL.md`: the measured prompt, which #2 keeps
-  as measured;
+- `docs/adr/`: the decision record — an ADR keeps the decision it supersedes, with its context
+  (#10, user story 25: a grep for `specs/` finds only history);
 - `trajectory` as the word for a session's path, which `/harness:skill` works from — not the
   retired command (`/harness:trajectory`, `harness:trajectory`, `skills/trajectory`, `` `trajectory` ``);
 - `/retro` or `/implement` inside the README's *How we work — and why* or its twin: the record of
   bases, where a tool is cited as a source, not routed to.
+`specs/<slug>.md` in `/harness:task` is not among them: ADR 0003 puts its spec in the tracker
+(#11, "Acceptance tests that pinned the old `specs/` exception go or change with it").
 Any other hit is one the build has to fix; a hit it judges legitimately different outside these
 classes is the owner's call, since these tests are read-only for the build."""
 import re
@@ -35,8 +37,8 @@ WHOLE_FILE = {
     "evals/fixtures/old-kit-block.md": "the 3.x block reproduced on purpose",
     "evals/fixtures/kit3-tally/": "the 3.x block reproduced on purpose",
     "evals/results/": "output of earlier session runs",
+    "docs/adr/": "the decision record",
 }
-MEASURED_PROMPT = "plugins/harness/skills/task/SKILL.md"
 
 
 def why_spans():
@@ -54,8 +56,6 @@ def legit(path, lineno, line, m, spans):
     word = m.group(0)
     if word == "trajectory":
         return not any(c.start() <= m.start() < c.end() for c in COMMAND_NAME.finditer(line))
-    if word == "specs/<slug>" and path == MEASURED_PROMPT:
-        return line[m.end():].startswith(".md")
     if word in ("/retro", "/implement") and path in spans:
         start, end = spans[path]
         return start <= lineno - 1 < end

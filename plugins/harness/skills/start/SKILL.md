@@ -18,10 +18,11 @@ Look, in this order:
    rest of this finds goes under *Then*.
 3. `git status`, the current branch and its merge-base with the main branch. Uncommitted work means
    a task is in flight.
-4. Open work: specs and tickets in the tracker the `## Agent skills` block in `CLAUDE.md` names
-   (and any spec `/harness:task` wrote under `specs/`), and open pull requests. With no such block
-   there is no tracker: propose `/setup-matt-pocock-skills` as *Next*, before any new spec. A spec
-   or ticket is open while its acceptance criteria are not all covered by code and passing tests.
+4. Open work: specs and tickets in the tracker the `## Agent skills` block in `CLAUDE.md` names,
+   nowhere else, and open pull requests. With no such block there is no tracker: propose
+   `/setup-matt-pocock-skills` as *Next*, before any new spec, with GitHub issues as the recommended
+   tracker (local `.scratch/` is for a project with no remote that should not get one). A spec or
+   ticket is open while its acceptance criteria are not all covered by code and passing tests.
    Read tracker state only; change nothing.
 5. Open issues labelled `harness` in that tracker, with how many comments each has (on GitHub,
    `gh issue list --label harness --json number,title,comments`).
@@ -30,6 +31,9 @@ Look, in this order:
 Answer in a few lines, in the language I write in:
 - **Where you are** — the task in flight, if any, and its stage.
 - **Next** — the single command to type now, with its argument filled in.
+  - Under it, one optional line, only when the next step is new work: if the ask and its fixed
+    interface cannot yet be stated in one message, start with `/grill-with-docs <the idea>`, then
+    `/harness:task` in the same session. A recommendation, not a step; otherwise leave it out.
 - **Then** — the one or two commands after it.
 - **Harness review** — only when nothing is in flight (a clean working tree, no open spec, ticket
   or pull request) and an open issue labelled `harness` has at least one comment, so the same
@@ -38,9 +42,10 @@ Answer in a few lines, in the language I write in:
 
 Two questions set the route for new work: does it resolve in conversation, and does it fit one
 session?
-- Resolves in conversation → the interview of `/harness:task` or `/grill-with-docs` settles it. A
-  question only a runnable answer settles (state, business logic, a UI to see) →
-  `/prototype <the question>` first; what it shows goes back into the interview.
+- Resolves in conversation → an interview settles it: an ask and its fixed interface stated in one
+  message → `/harness:task`; otherwise `/grill-with-docs <the idea>` first, then `/harness:task` in
+  the same session. A question only a runnable answer settles (state, business logic, a UI to see)
+  → `/prototype <the question>` first; what it shows goes back into the interview.
 - Fits one session → `/harness:task <what you want>` (interview, spec and build in this session) →
   one review → `/harness:wrap`.
 - Does not fit one session → `/to-spec`, then `/to-tickets`; then for each ticket
@@ -66,12 +71,13 @@ Route by what you found:
   <review base>` when the repository has a `CODING_STANDARDS.md`, the built-in `/code-review` when
   it has none; `/harness:check` instead when the change touches security, migrations, parsers,
   invariants or anything expensive if wrong. The review base is the merge-base with the main
-  branch (`git merge-base HEAD <main branch>`), so a spec kept as an issue still has one.
+  branch (`git merge-base HEAD <main branch>`), so a spec in the tracker still has one.
 - Finished and reviewed, not committed → `/harness:wrap`.
-- A spec whose criteria all pass and whose review (if it needs one) is done, still in place, or work
+- A spec whose criteria all pass and whose review (if it needs one) is done, still open, or work
   I've explicitly dropped → `/harness:wrap`: it proposes the closures and acts once I confirm.
-- A spec left half-built by an earlier session → `/harness:tests <spec>` now, then
-  `/harness:build <spec>` in a fresh session.
+- A spec left half-built by an earlier session: with acceptance criteria → `/harness:tests <spec>`
+  now, then `/harness:build <spec>` in a fresh session; without acceptance criteria →
+  `/to-tickets <spec>`.
 - Open tickets → the first unblocked one: without acceptance tests → `/harness:tests <ticket>`;
   with tests committed → `/harness:build <ticket>` in a fresh session.
 - A conversation that just settled work too big for one session → `/to-spec`, then `/to-tickets`,

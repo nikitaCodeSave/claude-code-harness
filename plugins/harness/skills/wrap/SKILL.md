@@ -28,8 +28,8 @@ Wrap up this session's work.
      closing it as resolved, so the tickets it blocks can start.
    - A spec whose criteria all pass, once its review (if it needs one) is done: go through it line
      by line. Every line must live somewhere else — a test, an ADR, the glossary or the commit
-     message; write what is missing. Then propose closing it: a spec in a tracker (`.scratch/`
-     included) is closed there, not deleted; a spec kept as a file in the repository is removed.
+     message; write what is missing. Then propose closing the spec in the tracker (`.scratch/`
+     included): closed there, not deleted.
    - Work I explicitly told you to drop — "later" is not "drop": write to an ADR only what later
      work must follow. Then propose closing its spec and tickets `wontfix` with the reason in one
      line, removing its acceptance tests, any code built only for it and glossary terms only it

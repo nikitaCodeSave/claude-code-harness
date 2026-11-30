@@ -207,10 +207,12 @@ The process tools (tracker, specs and tickets, wayfinding, domain modeling) come
 /plugin install mattpocock-skills --marketplace mattpocock/skills
 ```
 
-- **Once per repository** the operator runs `/setup-matt-pocock-skills`: the tracker (GitHub,
-  GitLab or local `.scratch/`), triage labels and the domain-docs layout, recorded in the
-  `## Agent skills` block of `CLAUDE.md` and in `docs/agents/`. The flow keeps specs and tickets
-  in the tracker that block names and nowhere else: until this runs, the project has no tracker.
+- **Once per repository** the operator runs `/setup-matt-pocock-skills`: the tracker, triage
+  labels and the domain-docs layout, recorded in the `## Agent skills` block of `CLAUDE.md` and in
+  `docs/agents/`. GitHub issues is the recommended tracker (GitLab issues for a project hosted
+  there); local `.scratch/` is the alternative for a project with no remote that should not get
+  one. The flow keeps specs and tickets in the tracker that block names and nowhere else: until
+  this runs, the project has no tracker.
 - **No remote yet.** A GitHub tracker needs a repository on GitHub. When `git remote -v` prints
   nothing, offer `gh repo create <name> --private --source . --remote origin` before that setup,
   and run it only with the operator's consent — it publishes the repository to an outside service.

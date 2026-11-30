@@ -295,7 +295,7 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   what survives has not been measured.
 - **Finished and dropped work leaves no files; a changed decision is marked.** A finished,
   reviewed spec is closed in the tracker once every line lives in a test, an ADR, the glossary or
-  the commit message (a spec kept as a file is removed); work you explicitly drop goes too, with
+  the commit message; work you explicitly drop goes too, with
   its tests, code and tickets; a replaced ADR gets the status `superseded by NNNN`, and sessions
   skip ADRs marked deprecated or superseded. Nothing is removed without your confirmation:
   `/harness:wrap` proposes each removal and commits the work first, so git keeps it. Grounds: once

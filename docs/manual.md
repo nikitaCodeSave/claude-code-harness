@@ -265,15 +265,15 @@ decisions, not with the first conversation. The harness keeps them in versioned 
 - **Procedures** the project has solved → project skills in `.claude/skills/`.
 - **Before changing an area**, the session searches the open issues once for its terms, and reads
   the glossary entries and the ADRs that touch it, skipping those marked deprecated or superseded.
-- **Specs and tickets** → the tracker the `## Agent skills` block names: GitHub or GitLab issues, or
-  `.scratch/<feature>/`. Without that block there is no tracker yet: `/setup-matt-pocock-skills`
-  makes one, and a local `.scratch/` needs no remote. That is all the work in flight; nothing else
-  holds it.
+- **Specs and tickets** → the tracker the `## Agent skills` block names. GitHub issues is the
+  recommended tracker (GitLab issues for a project hosted there); local `.scratch/<feature>/` is for
+  a project with no remote that should not get one. Without that block there is no tracker yet:
+  `/setup-matt-pocock-skills` makes one. That is all the work in flight; nothing else holds it.
 - **A changed decision** → a new ADR; the old one's status becomes `superseded by NNNN`. That status
   line is the only edit an accepted ADR takes.
 - **Finished or dropped work leaves no files.** A finished, reviewed spec is closed in the tracker
-  once every line lives in a test, an ADR, the glossary or the commit message; a spec kept as a file
-  goes. Work you explicitly drop goes too — spec, tickets (`wontfix`), acceptance tests and code; a
+  once every line lives in a test, an ADR, the glossary or the commit message. Work you explicitly
+  drop goes too — spec, tickets (`wontfix`), acceptance tests and code; a
   request you rejected for good goes to `.out-of-scope/`. A research note in `docs/research/` lasts
   until its decision is recorded.
   `/harness:wrap` proposes each removal and acts after you confirm, committing the work first. History
@@ -358,7 +358,7 @@ with `/harness:wrap` before `/clear`.
 - Every "done" carries a command and its output.
 - When you state a decision past the ADR threshold once, an ADR appears then, not at the end of the
   session, and a later session cites it without being told.
-- Only open specs and tickets remain, in the tracker or as files, and every ADR a newer one
+- Only open specs and tickets remain in the tracker, and every ADR a newer one
   replaced says so in its status.
 - Tasks that recur are project skills, and their runs get shorter.
 - `CLAUDE.md` gets shorter over time, not longer.

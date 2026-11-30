@@ -5,7 +5,11 @@ argument-hint: "<ticket or spec>"
 disable-model-invocation: true
 ---
 
-Read $ARGUMENTS. Turn every acceptance criterion into tests under tests/acceptance/<slug>/,
+Read $ARGUMENTS. If it has no acceptance criteria, write no tests and say so — never invent them.
+For a spec from `/to-spec`, name `/to-tickets`: it splits the spec into tickets, and each ticket
+comes back here.
+
+Otherwise turn every acceptance criterion into tests under tests/acceptance/<slug>/,
 exercising only the public interface it names. Take expected values from it, not from the code. Do
 not implement the feature: these tests should fail for now. Report the command you ran and its
 output.

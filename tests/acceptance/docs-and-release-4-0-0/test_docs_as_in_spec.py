@@ -8,8 +8,10 @@ How each is read:
 - The surfaces are #2's (Out of Scope): the terminal verified; VS Code, desktop, Remote Control and
   Windows "not verified", marked in the README — so in `README.md` and its twin.
 - The command map is repeated when a table sends the reader to three or more of the commands
-  `/harness:start` routes to (#2), in a cell after the first. A list of the commands with what each
-  does is not a map; a walkthrough in prose is not checked.
+  `/harness:start` routes to (#2), in a cell after the first, from rows that start from a situation.
+  A list of the commands with what each does is not a map, so a row whose first cell names a command
+  or a skill (#12's table of the Pocock skills, saying where each sits on the routes) is not read; a
+  walkthrough in prose is not checked.
 - Review "after a model upgrade": no calendar cadence anywhere ("every 3–6 months", "every few
   months", "раз в несколько месяцев"), and each document still names the upgrade as the moment.
 - `/retro`, `/implement` and `/implement-spec` are named nowhere in the four documents except the
@@ -21,6 +23,10 @@ import re
 from docs400 import (AUDIT_PHRASE, CADENCE, DOCS, MAP, NEXT, NO_HOOKS, NOT_VERIFIED, READMES, RETIRED_ROUTES, SLASH,
                      SURFACES, TERMINAL, UPGRADE, VERIFIED, WHY, lang, read, section_span, sentences, short, tables,
                      units)
+
+
+# a row keyed by a command or a skill: its first cell names one (`/to-spec`, `grilling`)
+KEYED = re.compile(r"`/?[a-z][\w:-]*`|(?<![\w.-])/[a-z][\w-]*")
 
 
 def test_no_doc_says_the_kit_has_no_hooks():
@@ -47,7 +53,8 @@ def test_command_map_points_to_start_and_is_not_repeated():
     for doc in DOCS:
         text, lg = read(doc), lang(doc)
         for t in tables(text):
-            routed = sorted({c for row in t for cell in row[1:] for c in SLASH.findall(cell) if c in MAP})
+            routed = sorted({c for row in t if not KEYED.search(row[0])
+                             for cell in row[1:] for c in SLASH.findall(cell) if c in MAP})
             if len(routed) >= 3:
                 problems.append(f"{doc}: a table repeats the command map ({len(routed)} routes: {routed}); "
                                 f"first row: {' | '.join(t[0])}")

@@ -19,5 +19,8 @@ broken fixture; rewrite any that doesn't. A test that already passes means its c
 true at this commit — say so instead of keeping a test that cannot fail. If `CLAUDE.md` names
 another place for acceptance tests, use it.
 
-Once the tests are written, commit them on their own and give me the commit id. The build runs in
-a fresh session: `/harness:build $ARGUMENTS`.
+Once the tests are written, and before you commit them, create the branch for $ARGUMENTS if this
+session is on the main branch: `<issue>-<slug>` (`<feature>` for a `.scratch/` tracker), unless `CLAUDE.md`
+names a branch convention, which wins. A non-main branch already checked out is used as is. Then
+commit the tests on their own and give me the commit id. The build runs in a fresh session, on that
+branch: `/harness:build $ARGUMENTS`.

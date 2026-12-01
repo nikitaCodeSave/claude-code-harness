@@ -6,8 +6,8 @@
   ticket.
 - A spec's line-by-line check comes before the pull request.
 
-#19 drops the owner's confirmation and has `/harness:wrap` merge the pull request itself; the
-assertions on a confirmation went with it. The step that commits may be one block or a
+The owner's confirmation before the commit is retired by #19, whose own suite
+(`tests/acceptance/lighter-flow/`) checks the merge. The step that commits may be one block or a
 list with what is nested under it; either is one block here. "Before the pull request" is read by
 position: the line-by-line check stands before the sentence that opens the pull request, or the
 sentence that holds it says it comes before."""
@@ -26,8 +26,6 @@ def test_wrap_commits_pushes_opens_and_merges_a_pull_request():
         "pushes the branch": lambda t: in_order(t, r"\bcommit", r"\bpush\w*\b[^.;]*?\bbranch\b|\bpush"),
         "opens a pull request": lambda t: in_order(t, r"\bpush", OPENS_PR),
         "whose body names the issues it closes": NAMES_CLOSED,
-        "merges it itself (#19)": lambda t: any(re.search(OPENS_PR, s, re.I) and re.search(r"\bmerges? it\b", s, re.I)
-                                                for s in all_sentences(t)),
     }
     near, gaps = best(with_all(bs, r"\bcommit"), checks)
     assert not gaps, f"/harness:wrap's commit lacks: {gaps}\n  {short(near or '', 700)}"
@@ -48,7 +46,6 @@ def test_wrap_with_no_remote_merges_locally_then_closes():
         "locally": r"\blocal(?:ly)?\b",
         "then closes the spec or ticket": lambda t: in_order(t, r"\bmerg", r"\bclos\w*\b[^.;]*?\b(?:spec|ticket)s?\b"),
     }
-    checks["on its own, with no proposal or confirmation (#19)"] = lambda t: not re.search(r"\bpropos|\bconfirm", t, re.I)
     near, gaps = best(blocks(body(WRAP)), checks)
     assert not gaps, f"/harness:wrap, with no remote, lacks: {gaps}\n  {short(near or '', 700)}"
 

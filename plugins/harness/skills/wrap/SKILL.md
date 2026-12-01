@@ -4,8 +4,9 @@ description: "End of a session: what was not recorded in time, transition narrat
 disable-model-invocation: true
 ---
 
-Wrap up this session's work. Carry out each step yourself: nothing here waits for my confirmation,
-unless the root `CLAUDE.md` puts it under *Ask first*.
+Wrap up this session's work. Carry out each step yourself: nothing here waits for my confirmation.
+Where the root `CLAUDE.md` says otherwise — a step under *Ask first*, no pull requests, a person who
+merges — it wins.
 
 1. **What was not recorded in time.** Decisions, deferred work, terms and judgement calls are
    recorded when they come up (*Project knowledge* in the flow text); this step only catches the
@@ -29,7 +30,7 @@ unless the root `CLAUDE.md` puts it under *Ask first*.
    state, a date or a version in running prose — in each file's own language. Skip ADRs,
    `CHANGELOG.md` and `docs/research/`: their dates hold the history of decisions. Rewrite each hit
    to say how things are; the history is in git.
-3. **Closures.**
+3. **Closures — carried out in step 5, once the work is committed.**
    - A ticket whose acceptance tests pass, once its review (if it needs one) is done: it closes as
      resolved when its branch is merged (step 5), so the tickets it blocks start from a main branch
      with its code.
@@ -51,16 +52,17 @@ unless the root `CLAUDE.md` puts it under *Ask first*.
    the repository is not mine — also hand the case to a background subagent and go on without
    waiting for it: it searches the open issues of
    `nikitaCodeSave/claude-code-harness` on GitHub for the same case and comments on the match, or
-   opens a new issue, in English — the kit text that let it happen and what happened, without the
-   project's name, paths, code or anything personal.
+   opens a new issue, in English, under my GitHub account — the kit text that let it happen and what
+   happened, without the project's name, paths, code or anything personal.
 5. **Commit and report.** Commit the work with a message — what changed and why — naming every
    file the closures remove and every ticket they close; then carry out the closures and commit
    the removals on their own, so git keeps what was removed. A finished spec or ticket closes with
    the merge, not before:
    - On the change's own branch, with a remote, push the branch, open a pull request whose body
-     names the issues it closes (`Closes #N`), and merge it once its required checks pass. A
-     finished spec or ticket on GitHub or GitLab is not closed directly: merging the pull request
-     closes it.
+     names the issues it closes (`Closes #N`), and merge it once its required checks pass; with
+     checks still running or failing, or merging under *Ask first*, leave it open and say so in the
+     report. A finished spec or ticket on GitHub or GitLab is not closed directly: merging the pull
+     request closes it.
    - With no remote (a `.scratch/` tracker), merge the branch into the main branch locally, then
      close the finished spec or ticket.
    - On the main branch — a trivial change — the commit, pushed where there is a remote, is the

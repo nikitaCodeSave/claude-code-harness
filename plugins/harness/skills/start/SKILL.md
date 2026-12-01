@@ -37,8 +37,8 @@ Answer in a few lines, in the language I write in:
 
 Two questions set the route for new work: does it resolve in conversation, and does it fit one
 session? Work that leaves behavior as it is — documentation, comments, formatting, configuration
-that changes no behavior — takes no route: it is asked for in plain words, done, and committed to
-the main branch.
+that changes no behavior — takes no route: it is asked for in plain words, done, committed to the
+main branch and pushed where there is a remote.
 - Resolves in conversation → an interview settles it: an ask and its fixed interface stated in one
   message → `/harness:task`; otherwise `/grill-with-docs <the idea>` first, then `/harness:task` in
   the same session. A question only a runnable answer settles (state, business logic, a UI to see)
@@ -72,8 +72,8 @@ Route by what you found:
   first; on the main branch, it moves to a branch of its own, named as `/harness:task` names one.
   Reproduce each finding before changing anything; fix every real one in this change, none
   deferred to later work, and reject the rest in one sentence each.
-- A trivial change, finished → `Commit it to the main branch.`, typed as is: no review and no
-  `/harness:wrap`.
+- A trivial change, finished → `Commit it to the main branch and push it.`, typed as is: no review
+  and no `/harness:wrap`.
 - Finished and reviewed → `/harness:wrap`: it opens and merges the pull request, or, with no remote,
   merges the branch locally.
 - A spec whose criteria all pass and whose review (if it needs one) is done, still open with no

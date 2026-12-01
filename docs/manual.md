@@ -52,7 +52,7 @@ auto-update, update deliberately: `claude plugin update <plugin>@<marketplace>`.
 
 It reads the repository, picks the path (new, existing, or already has a harness), asks only what
 the code cannot tell it — including whether observations about the kit may go to its repository as
-anonymized issues — writes the marker `<!-- harness -->` into the root `CLAUDE.md` and hands
+issues under your GitHub account, without the project's name, paths or code — writes the marker `<!-- harness -->` into the root `CLAUDE.md` and hands
 over in a commit that says what landed. Check that the root `CLAUDE.md` carries the marker: from
 then on the plugin's `SessionStart` hook supplies the flow text to every session started at or
 below that file.
@@ -76,7 +76,8 @@ The routes below show where that command leads.
   its own branch, committed before its review, gets one review and arrives as a pull request, which
   `/harness:wrap` opens and merges. A change that leaves behavior as it is — documentation,
   comments, formatting, configuration that changes no behavior — is trivial: ask for it in plain
-  words, and it is committed to the main branch without a review, a spec or `/harness:wrap`. The
+  words, and it is committed to the main branch without a review, a spec or `/harness:wrap`, and
+  pushed where there is a remote. The
   command that makes the change's first commit creates its branch; you never create it by hand.
 - **Your `CLAUDE.md` wins.** Where the project's `CLAUDE.md` says otherwise than the flow text — no
   pull requests, a person merges, removals wait for you — `CLAUDE.md` wins. Put a step you want to
@@ -118,15 +119,16 @@ The basic route: one session, from the ask to a pull request.
    rest in one sentence each.
 4. **Wrap up.** Type `/harness:wrap`. It records what was not recorded in time, carries out the
    closures, commits, pushes the branch, opens the pull request, which names the spec it closes,
-   and merges it once its required checks pass; merging closes the spec. With no remote, it merges
-   the branch locally and then closes the spec. You see a short report, its first line the status.
-   Check it; to merge yourself, put merging under *Ask first* in `CLAUDE.md`.
+   and merges it once its required checks pass; merging closes the spec. With checks still running
+   or failing, it leaves the pull request open and says so. With no remote, it merges the branch
+   locally and then closes the spec. You see a short report, its first line the status. Check it;
+   to merge yourself, put merging under *Ask first* in `CLAUDE.md`.
 
 On a team, a pull request gets the reviewers its risk calls for: green automated checks for a
 low-risk change, one person for a medium one, two people for a high one. Sensitive paths and CI
 workflows always need a person; the person who directed the agent counts as one reviewer, and an
 agent's approval does not count as a person's. On a team, put merging under *Ask first* in
-`CLAUDE.md`, so `/harness:wrap` leaves the pull request to them.
+`CLAUDE.md`: `/harness:wrap` then leaves the pull request open for its reviewers.
 
 ### Work bigger than one session
 
@@ -209,7 +211,7 @@ from `/to-tickets` are ready already; don't triage them.
    Check that each claim names its source.
 2. **Back into the route.** Type `/grill-with-docs` with that file. You see the grilling take its
    findings in, and the route that fits the work continues from there. Check that the decision is
-   recorded once made; `/harness:wrap` then proposes removing the note.
+   recorded once made; `/harness:wrap` then removes the note.
 
 ### A question only runnable code settles
 
@@ -360,7 +362,8 @@ What the next session needs lives in versioned files, and the session reads it f
 
 **Observations.** When you corrected the agent or it repeated itself, `/harness:wrap` names what in
 the harness let it happen in one line of its report. If you said yes at setup, a background agent
-also files it in the kit's repository, without your project's name, paths or code — as a comment on
+also files it in the kit's repository, under your GitHub account and without your project's name,
+paths or code — as a comment on
 the issue with the same case, or a new one — and the session does not wait for it. The kit changes
 when a case repeats.
 

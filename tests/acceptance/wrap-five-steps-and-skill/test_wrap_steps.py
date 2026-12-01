@@ -3,12 +3,11 @@
     → the glossary;
 (2) a transition-narrative grep over changed markdown, skipping ADRs, CHANGELOG and `docs/research/`;
 (3) closures, with no ticket files under `specs/<slug>/`;
-(4) observations, silent unless the owner corrected the agent or it repeated itself: named in the
-    report and, where the project opted in, handed to a background subagent that searches the kit
-    repository's open issues and comments on a match;
+(4) observations, silent unless the owner corrected the agent or it repeated itself: search the open
+    issues for the same case and comment on a match;
 (5) commit.
-#19 dropped the owner's confirmation from steps 3 to 5 and moved observations from the project's
-`harness` label to the kit's repository; the assertions on those went with it.
+The confirmation in steps 3 to 5, the project's `harness` label and its creation on first use are
+retired by #19; its own suite (`tests/acceptance/lighter-flow/`) checks where observations go.
 *Evidence* is gone.
 
 The steps are read in order, by position: the ticket numbers them. The ADR threshold is the flow
@@ -92,13 +91,9 @@ def test_step_4_files_observations_only_when_the_owner_corrected_or_the_agent_re
         "the owner corrected the agent": r"\bcorrect",
         "the agent repeated itself": r"\brepeat",
         "searches first": r"\bsearch|\blook (?:for|through)\b|\bfind\b|\blist\b",
-        "the kit repository's open issues (#19)":
-            lambda t: all(re.search(p, t, re.I) for p in (r"\bopen\b", r"claude-code-harness|\bkit's repository\b", r"\bissues?\b")),
+        "the open issues": lambda t: all(re.search(p, t, re.I) for p in (r"\bopen\b", r"\bissues?\b")),
         "comments on a match":
             lambda t: bool(re.search(r"\bcomment", t, re.I)) and bool(re.search(r"\bmatch|\bsame\b|\bexisting\b|\balready\b", t, re.I)),
-        "only where the project opted in (#19)": r"\bCLAUDE\.md\b",
-        "in the background (#19)": r"\bbackground\b",
-        "anonymized (#19)": r"\bwithout the project's name\b|\banonymi[sz]",
     })
     assert not gaps, f"step 4 of /harness:wrap ({label(s)}) lacks: {gaps}\n  {s}"
 

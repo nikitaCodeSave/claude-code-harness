@@ -18,7 +18,7 @@ A path from a starting situation — an idea, a bug, someone else's report, a la
 A change in behavior. It is built on its own branch, committed before its review, gets one review — `/mattpocock-skills:code-review`, or `/harness:check` for a risky one — and arrives as a pull request, which `/harness:wrap` opens and merges. The flow text's non-trivial change is the same class.
 
 **Trivial change**:
-A change that leaves behavior as it is: documentation, comments, formatting, configuration that changes no behavior. It is committed to the main branch without a review, a spec or `/harness:wrap`.
+A change that leaves behavior as it is: documentation, comments, formatting, configuration that changes no behavior. It is committed to the main branch without a review, a spec or `/harness:wrap`, and pushed where there is a remote.
 _Avoid_: small change, minor change
 
 **Old kit block**:
@@ -37,7 +37,7 @@ Text in a document that narrates a change instead of describing the present: a b
 _Avoid_: history phrasing
 
 **Observation**:
-A case from a session where the owner corrected the agent or the agent repeated itself. `/harness:wrap` names it in one line of its report and, where the project's `CLAUDE.md` says harness observations go to the kit's repository, hands it to a background subagent that files it there without the project's name, paths or code: a comment on the open issue with the same case, or a new one. The kit changes when a case repeats, not on one.
+A case from a session where the owner corrected the agent or the agent repeated itself. `/harness:wrap` names it in one line of its report and, where the project's `CLAUDE.md` says harness observations go to the kit's repository, hands it to a background subagent that files it there, under the owner's GitHub account and without the project's name, paths or code: a comment on the open issue with the same case, or a new one. The kit changes when a case repeats, not on one.
 
 **Execution gate**:
 The one-time check, run in the maintainer's lab before the release that moved the **flow text** from the **old kit block** into the hook, that the flow text supplied by the hook is followed, not only delivered: the lab's measured flow scenario ran with the hook instead of the block, and the result was compared with the block's. Later releases do not repeat it.

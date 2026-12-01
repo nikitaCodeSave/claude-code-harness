@@ -120,7 +120,8 @@ for k in 'closed and removed by the agent itself' 'which commits the work first'
   say "flow text Project knowledge: '$k'" $(printf '%s' "$pk" | grep -qF -- "$k"; echo $?)
 done
 w=$(flat plugins/harness/skills/wrap/SKILL.md)
-for k in 'nothing here waits for my confirmation' 'puts it under *Ask first*' 'a fact lives in one file' \
+for k in 'nothing here waits for my confirmation' 'a step under *Ask first*' 'a fact lives in one file' \
+         'carried out in step 5, once the work is committed' \
          'once its review (if it needs one) is done' 'line by line' "$homes" \
          'not deleted' 'explicitly told you to drop' '"later" is not "drop"' 'any code built only for it' \
          'wontfix' 'deprecated' 'superseded by NNNN' 'then carry out the closures' \

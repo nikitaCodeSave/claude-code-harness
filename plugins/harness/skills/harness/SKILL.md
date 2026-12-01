@@ -49,7 +49,8 @@ what must never happen in this system even when inconvenient · which paths are 
 (secrets, prod config, migrations, vendored code) · the one command that proves the project
 works, if none is visible · for a new project: its purpose, stack and planned components ·
 whether observations about the kit — a session where the agent was corrected or repeated itself —
-may go to the kit's repository as anonymized issues; a yes is one line under *Always* in the root
+may go to the kit's repository as issues under the owner's GitHub account, without the project's
+name, paths or code; a yes is one line under *Always* in the root
 `CLAUDE.md`: `harness observations go to the kit's repository (/harness:wrap files them)`.
 A headless run with no one to ask records the questions as open in its output and proceeds.
 

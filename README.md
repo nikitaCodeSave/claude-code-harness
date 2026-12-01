@@ -61,7 +61,8 @@ you say one of its phrases. It then:
    its shape (one component or several).
 3. **Asks only what the repository can't answer**, in one round: what must never happen, which
    paths are sensitive, which command proves the project works, and whether observations about the
-   kit may go to its repository as anonymized issues.
+   kit may go to its repository as issues under your GitHub account, without the project's name,
+   paths or code.
 4. **Takes one of three paths.**
    - **New:** a harness with honest `TBD`s instead of invented commands.
    - **Existing:** maps the components, runs each test command once, and seeds the glossary and
@@ -223,11 +224,15 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
 - **Interview before code**, then write the spec (single session). Where the owner did not correct
   the agent's final report: without the interview, full acceptance in 3 of 9 runs; with it, 7 to 9
   of 9, depending on where the build ran. An owner who corrected the report got 5 of 9 without the
-  interview, by doing that correcting themselves. The interview asks only what the owner alone can
-  decide — a choice that is cheap to reverse, the agent makes and records as decided, with why — and
-  the spec is written only when the interview asked something; otherwise the commit message carries
-  what and why. That part of the prompt is the owner's decision after a downstream project's use,
-  not re-measured ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)).
+  interview, by doing that correcting themselves. The spec is written only when the interview asked
+  something; otherwise the commit message carries what and why. `/harness:task`'s prompt differs
+  from the measured one in four places, none re-measured: its interview asks only what the owner
+  alone can decide (a choice that is cheap to reverse, the agent makes and records as decided, with
+  why), the spec's condition, its "done" line, which does not require the whole suite, and a
+  paragraph sending a trivial change to the main branch. Every miss the lab saw was an
+  interview that never raised a rule the owner did not volunteer — the owner's knowledge, which the
+  narrower interview is still meant to ask about. The owner's decision after a downstream project's use
+  ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)).
 - **Grilling first, when the ask is not yet clear.** When the ask and its fixed interface cannot yet
   be stated in one message, the basic route starts with `/grill-with-docs`, then `/harness:task` in
   the same session; mattpocock-skills' own router, `ask-matt`, starts its main route there too. A
@@ -357,12 +362,14 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   workflows always need a person; the person who directed the agent counts as one reviewer, and an
   agent's approval does not count as a person's. Basis: Anthropic's account of how its Claude Code
   team reviews. Not measured in the lab. `/harness:wrap` merges the pull request itself once its
-  required checks pass; a team that needs these reviewers puts merging under *Ask first*.
+  required checks pass; a team that needs these reviewers puts merging under *Ask first*, and
+  `/harness:wrap` leaves the pull request open for them.
 - **A substantive change on its own branch, committed before its review.** A change in behavior is
   substantive: it is built on its own branch, committed before its review, gets one review and
   arrives as a pull request. A change that leaves behavior as it is — documentation, comments,
   formatting, configuration that changes no behavior — is trivial: it is committed to the main
-  branch without a review, a spec or `/harness:wrap`. On the main branch, the command that makes
+  branch without a review, a spec or `/harness:wrap`, and pushed where there is a remote. On the
+  main branch, the command that makes
   the change's first commit creates the branch — `/harness:task` once the spec is in the tracker, or
   before the build when there is none, `/harness:tests` before it commits the tests,
   `/harness:bugfix` before the failing test — and `/harness:wrap` pushes it, opens the pull request,
@@ -387,11 +394,14 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   project; a project that works differently — no pull requests, merging left to a person — says so
   once in its `CLAUDE.md`, and translation and the audit list a line that contradicts the flow text,
   so each one is kept as the project's override or removed. Two rules in one context with no
-  precedence were what a downstream project ran into. The owner's decision; not measured.
+  precedence were what a downstream project ran into. The order is the one Claude Code gives its
+  own settings, where a project's settings override the user's: the more specific scope wins. Not
+  measured.
 - **Observations about the kit go to the kit's repository, on opt-in.** `/harness:wrap` names a case
   where the owner corrected the agent or the agent repeated itself in one line of its report; where
-  the owner said yes at setup, a background subagent files it in the kit's repository without the
-  project's name, paths or code, as a comment on a matching issue or a new one, so the session does
+  the owner said yes at setup, a background subagent files it in the kit's repository, under the
+  owner's GitHub account and without the project's name, paths or code, as a comment on a matching
+  issue or a new one, so the session does
   not stop for it. The kit changes when a case repeats, not on one: a single incident does not
   become an invariant. The owner's decision; not measured.
 - **Project skills from repetition** (`/harness:skill`). A skill comes from an operation the project
@@ -418,9 +428,12 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   Two or three options with their trade-offs before a hard-to-reverse choice: an ADR records the
   options considered and their pros and cons (MADR's *Considered Options*), and mattpocock-skills'
   ADR format asks for a real trade-off. Targeted tests while work is in progress and the full suite
-  in CI, locally only when the owner asks: Fowler's *Continuous Integration* runs a fast commit
-  build first and the slower suites in a second stage on the CI service. A check that already ran
-  is not repeated, and one left unrun is named: the owner's decision (#19). The owner's approval before a new CI job: GitHub's
+  in CI: Fowler's *Continuous Integration* runs a fast commit build first and the slower suites in
+  a second stage on the CI service. Fowler also has a developer build locally before pushing; the
+  kit runs the full suite locally only when the owner asks, does not repeat a check that already
+  ran and names one left unrun — the owner's decision
+  ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)), so in a project without CI the full
+  suite runs only on request. The owner's approval before a new CI job: GitHub's
   hardening guide for Actions puts `.github/workflows` under code owners, so a change there first
   needs a designated reviewer's approval. Context decisions only at a phase boundary, once the state
   is in a file: Claude Code's warning, cited above, that an instruction given only in conversation

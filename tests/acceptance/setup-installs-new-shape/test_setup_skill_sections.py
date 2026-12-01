@@ -9,7 +9,7 @@ paragraph, no fallback tracker; §7 one `--print` check of the hook text; §8 on
 "after a model upgrade" only; *Do not* reduced to `--dangerously-skip-permissions` and features
 that need an API key.
 
-Two of these #2 states tersely; the lab audit it cites (`kit-surface-minimal`,
+One of these #2 states tersely; the lab audit it cites (`kit-surface-minimal`,
 `kit-vs-mattpocock-skills`) reads them so, and these tests follow it:
 - §7 stays as it is, plus one `--print` check of the hook text; §8 keeps its steps, and of the
   command map it carries only one line, the one pointing to `/harness:start` (the routes live

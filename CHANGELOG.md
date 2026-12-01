@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
-## [Unreleased]
+## [4.2.0] — 2026-12-01
 
 A lighter flow (#19): a change that leaves behavior as it is goes straight to the main branch, the
 agent closes its own work without waiting for confirmations, observations about the kit go to the
@@ -29,26 +29,31 @@ owner's decisions ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)).
 ### Changed
 - **A change in behavior gets the process; one that leaves behavior as it is does not.** A trivial
   change — documentation, comments, formatting, configuration that changes no behavior — is
-  committed to the main branch without a review, a spec or `/harness:wrap`; `/harness:start` routes
-  it to no command. `GLOSSARY.md` defines both classes; "substantive" was "a change that gets a
+  committed to the main branch without a review, a spec or `/harness:wrap`, and pushed where there
+  is a remote; `/harness:start` routes it to no command. `GLOSSARY.md` defines both classes; "substantive" was "a change that gets a
   review", which named no class.
 - **`/harness:task` writes a spec only when its interview asked something**, and asks only what the
   owner alone can decide: a choice that is cheap to reverse, the agent makes and records as decided,
-  with why. Without a spec the commit message carries what and why, and the branch is
-  `<slug>`. The interview's wording changed in this part only; not re-measured.
+  with why — in the spec, or in the commit message when there is none. Without a spec the commit
+  message carries what and why, and the branch is `<slug>`. `/harness:task`'s prompt now differs
+  from the measured one in four places, none re-measured: the interview's scope, the spec's
+  condition, the "done" line and the trivial-change paragraph.
 - **"Done" is the check that ran and its output.** `/harness:task` no longer requires the test suite
   and `/harness:build` no longer requires the existing suite; the flow text runs the full suite in
   CI, and locally when the owner asks; a check that already ran is not repeated, and one left
   unrun is named. The `CLAUDE.md` template calls its commands the whole-repo check, run in CI and
   locally when the owner asks.
-- **`/harness:wrap` acts and reports.** It carries out closures and removals itself, merges the pull
-  request once its required checks pass (with no remote, merges locally), writes each fact in one
-  file that others point to, and ends with a short report whose first line is the status. A
-  finished spec or ticket on GitHub or GitLab is still closed by the merge.
+- **`/harness:wrap` acts and reports.** It commits the work, then carries out closures and removals
+  itself, merges the pull request once its required checks pass (with no remote, merges locally;
+  with checks still running or failing, or merging under *Ask first*, it leaves the pull request
+  open and says so), writes each fact in one file that others point to, and ends with a short
+  report whose first line is the status. A finished spec or ticket on GitHub or GitLab is still
+  closed by the merge. [ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md) supersedes
+  ADR 0005 and carries its branch decision.
 - **Observations go to the kit's repository, on opt-in.** `/harness:wrap` names an observation in
   one line of its report; where `CLAUDE.md` carries the opt-in line, a background subagent files it
-  in `nikitaCodeSave/claude-code-harness` without the project's name, paths or code — a comment on
-  a matching issue, or a new one. Setup asks the question once, in its one round of questions, and
+  in `nikitaCodeSave/claude-code-harness`, under the owner's GitHub account and without the
+  project's name, paths or code — a comment on a matching issue, or a new one. Setup asks the question once, in its one round of questions, and
   translation asks it where `CLAUDE.md` does not answer it.
 - **The project's `CLAUDE.md` wins where it says otherwise than the flow text.** Translation lists a
   project line that contradicts the flow text (kept as the project's override, or removed), a fact
@@ -59,12 +64,16 @@ owner's decisions ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)).
 - **Setup's verification probes run read-only** (`claude --print --permission-mode plan`). A probe is
   a full agent: in a project whose `CLAUDE.md` allowed commit and push, `claude --print "ok"`
   committed and pushed the translation it was meant to verify. `evals/mech` M11 checks every §7
-  probe; M9 guards the new order in `/harness:wrap`, the commit before the closures.
+  probe; M9 guards the new order in `/harness:wrap`, the commit before the closures. The
+  decisions' own acceptance tests are in `tests/acceptance/lighter-flow/`; the older suites lost
+  only their assertions on the confirmations and the harness review.
 
 ### Not measured
-- None of this is measured in the lab. The light-path line, the interview's narrower questions and
-  dropping the confirmations rest on the owner's decision and on trunk-based development; the
-  observation channel rests on the kit's rule that a single incident does not become an invariant.
+- None of this is measured in the lab. The light-path line, the interview's narrower questions,
+  the local full suite only on request and dropping the confirmations rest on the owner's decision
+  and on trunk-based development; `CLAUDE.md` winning follows the order Claude Code gives its own
+  settings; the observation channel rests on the kit's rule that a single incident does not become
+  an invariant.
 
 ## [4.1.0] — 2026-11-30
 

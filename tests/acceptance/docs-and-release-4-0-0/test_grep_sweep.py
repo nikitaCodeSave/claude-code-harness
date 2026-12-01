@@ -5,7 +5,7 @@
 ignored caches are not the repo). Each hit is read one match at a time; a line passes only when
 every match on it is in a class that is legitimately different, and each class is named with its
 basis:
-- `.claude/devlog/`, `.claude/audits/`: frozen provenance — `AGENTS.md`: never edit;
+- `.claude/audits/`: frozen provenance — `AGENTS.md`: never edit;
 - `CHANGELOG.md`: the record of what each release changed, retired mechanisms included (criterion
   4 needs the 4.0.0 entry to name `trajectory`'s removal);
 - `tests/`: acceptance tests that assert these are gone;
@@ -30,7 +30,6 @@ from docs400 import REPO, WHY, section_span, short
 PATTERN = r"no hooks|trajectory|3–6 months|/retro|/implement|specs/<slug>"
 COMMAND_NAME = re.compile(r"(?:/?harness:|skills/)trajectory\b|`trajectory`")
 WHOLE_FILE = {
-    ".claude/devlog/": "frozen provenance",
     ".claude/audits/": "frozen provenance",
     "CHANGELOG.md": "the release record",
     "tests/": "acceptance tests asserting removal",

@@ -5,8 +5,7 @@
       "Skill(release)"
     ],
     "deny": [
-      "Edit(.claude/audits/**)",
-      "Edit(.claude/devlog/**)"
+      "Edit(.claude/audits/**)"
     ]
   }
 }

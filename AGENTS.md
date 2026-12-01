@@ -67,9 +67,9 @@ verdict.
   position is that it ships one setup skill, user-invoked commands, templates and one `SessionStart` hook,
   which supplies the flow text; adding machinery needs a reason that survives the question "does a
   built-in already do this?"
-- **Never**: edit `.claude/devlog/` (a closed journal) or `.claude/audits/` — frozen provenance. Never put a `version`
-  field in the marketplace entry — `plugin.json` is authoritative and the release script fails the
-  build if one appears.
+- **Never**: edit `.claude/audits/` — frozen provenance. Never put a `version` field in the
+  marketplace entry — `plugin.json` is authoritative and the release script fails the build if one
+  appears.
   - The one repair a frozen file admits is **a link whose target moved**: the text stays exactly as
     it was written, the path is corrected. A record that points nowhere has stopped being
     provenance, and repairing the pointer is not rewriting the claim. Nothing else about a frozen

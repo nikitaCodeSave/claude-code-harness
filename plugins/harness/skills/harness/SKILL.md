@@ -77,7 +77,7 @@ versions of the flow never meet in one context. Never write either heading.
 **Language.** Headings English, content in the project's language: the headings are anchors the
 kit's commands look for (`## Commands`, `## Boundaries`, `## Agent skills`).
 
-**`AGENTS.md`.** Claude Code reads `AGENTS.md` only while no `CLAUDE.md` exists in the working
+**`AGENTS.md`.** By default Claude Code reads `AGENTS.md` only while no `CLAUDE.md` exists in the working
 directory or above it — so the root `CLAUDE.md` this skill writes switches off every `AGENTS.md`
 below it. Keep `AGENTS.md` as the source of truth: start the root `CLAUDE.md` with `@AGENTS.md`,
 give every nested `AGENTS.md` a sibling `CLAUDE.md` containing `@AGENTS.md`, and put only

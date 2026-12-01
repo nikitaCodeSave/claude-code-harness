@@ -8,6 +8,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
+## [4.2.1] — 2026-12-01
+
+The README states what the root `CLAUDE.md` holds and what each part of it rests on. Until now most
+of the sources behind it were named only in old entries of this changelog, two of which carry a
+superseded reading of a study. Nothing the plugin puts into a project changes.
+
+### Changed
+- **README, both languages, *How we work — and why*:** a bullet for the root `CLAUDE.md` — what a
+  new teammate would have to be told: commands with their flags, boundaries in three tiers (those a
+  permission rule can express also enforced in settings), the conventions that differ from the
+  default, `AGENTS.md` imported rather than retold, and the budget — with its sources: Claude
+  Code's best practices ("Only write down what Claude can't find by reading the repo…");
+  *Evaluating AGENTS.md*, whose current version finds that "providing context files does not
+  generally improve task success rates", that they raise inference cost — by 20–23% on average for
+  generated files and by up to 19% for developer-written ones — and that repository overviews "are
+  not helpful"; and GitHub's survey of over 2,500 `agents.md` files, named as a survey, with the
+  advice the template does not take named too. The 80-line budget is the kit's own: first-party
+  guidance warns that a line gets lost in a long file, while a factorial study of Claude Code
+  sessions found no detectable effect of a file's size on adherence. The bullet says the lab has
+  measured none of it.
+- **"By default"** where the setup skill and the README say Claude Code reads `AGENTS.md` only while
+  no `CLAUDE.md` is on the path: a setting can load both, and the import works either way.
+
+### Fixed
+- **A superseded reading of a study.** The 1.23.0 and 1.27.0 entries say LLM-authored instruction
+  files make agents worse ("−2% success at +23% cost; reduced success in 5 of 8 settings"), and
+  credit their figures to two studies. Every figure they quote is in *Evaluating AGENTS.md*, and
+  the reading follows its first version. The figures still stand in its current version, which
+  reports the drop in success as not significant (p = 0.87 and 0.37) and finds that "providing
+  context files does not generally improve task success rates". The README cites the current
+  version; the old entries stay as written.
+
+### Not touched
+- What the plugin does: the templates, flow text, hook and commands are unchanged, and the setup
+  skill gains only the qualifier above. Its "more cost and no better results" already agrees with
+  the current version of the study.
+
 ## [4.2.0] — 2026-12-01
 
 A lighter flow (#19): a change that leaves behavior as it is goes straight to the main branch, the

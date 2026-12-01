@@ -29,7 +29,7 @@ large multi-component codebases developed over months.
 | Permission rules that look right and match nothing. | Only the rule forms Claude Code matches; a check at the end of every run prints any rule that is dead, malformed or ignored. |
 | You open a session and don't know where to start, or how to make the agent work well. | `/harness:start` says where work stands and the one command to type next; the other commands carry the measured prompts, so you never type them by hand. |
 | The project's own procedures get rediscovered in every session. | An operation the project needs a second time becomes a project skill in `.claude/skills/` — `/harness:skill` writes it from that session's trajectory and the primary sources the operation depends on, or shortens the skill that already covers it. |
-| Projects that also use other agents (Codex, others) through `AGENTS.md`. | `AGENTS.md` stays the source of truth; `CLAUDE.md` imports it, because Claude Code reads `AGENTS.md` only while no `CLAUDE.md` is on the path. |
+| Projects that also use other agents (Codex, others) through `AGENTS.md`. | `AGENTS.md` stays the source of truth; `CLAUDE.md` imports it, because by default Claude Code reads `AGENTS.md` only while no `CLAUDE.md` is on the path. |
 
 ## How it works
 
@@ -419,6 +419,32 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   into grilling as an idea. Each route builds with the kit's commands, not with Pocock's
   `/implement`. These routes, code health with `/improve-codebase-architecture` among them, are not
   measured.
+- **The root `CLAUDE.md` holds what a new teammate would have to be told**: the purpose, the
+  commands with their real flags — the whole repository and a single test — the boundaries,
+  always, ask first and never, and the conventions that differ from the default. First-party
+  guidance draws the same line: "Only write down what Claude can't find by reading the repo, or
+  what it would otherwise spend time rediscovering every session"; `/init` gives a draft, and
+  "from there the work is mostly removing lines". A controlled study, *Evaluating AGENTS.md*, found
+  that repository context files do not generally raise task success, for generated and
+  developer-written files alike, and raise inference cost — by 20–23% on average for generated
+  files and by up to 19% for developer-written ones; agents follow their instructions well, but
+  repository overviews "are not helpful", and the files are useful "for specifying non-standard
+  coding practices". So no directory tree, module map, dependency list or architecture overview.
+  Commands early with their flags, and explicit boundaries, are lessons of GitHub's survey of over
+  2,500 `agents.md` files, in a post that presents `agents.md` as Copilot's custom-agent files — a
+  survey, not a measurement; the three tiers are the form its post recommends. Its advice on the
+  project structure and the stack is left to the tree and the manifests, and the template does not
+  take its advice on code examples, code-style and git-workflow sections or a persona. The
+  boundaries a permission rule can express, *Never* and *Ask first*, are also enforced in
+  `.claude/settings.json`, on the
+  first-party line under *A fix goes where it belongs*; that guidance would move them out of
+  `CLAUDE.md`, and the kit keeps them there too. A project that keeps `AGENTS.md` imports it from
+  `CLAUDE.md` instead of retelling it: by Claude Code's documentation, by default `AGENTS.md` is
+  read only while no `CLAUDE.md` is on the path. The budget — at most 80 lines, aiming at 25–50 —
+  is the kit's own, below the 200 lines first-party guidance recommends: that guidance warns that
+  a line gets lost in a long file, while a factorial study of Claude Code sessions found no
+  detectable effect of a file's size on adherence. The lab has measured none of this bullet; it
+  rests on the sources named.
 - **Large, multi-component repositories** follow Claude Code's own loading rules: a component's
   `CLAUDE.md` loads only when work touches its directory, so its commands, invariants and contracts
   cost nothing elsewhere, and the shared settings load from the directory a session starts in, so

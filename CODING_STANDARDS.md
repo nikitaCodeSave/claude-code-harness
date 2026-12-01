@@ -28,6 +28,15 @@ text as it stands.
 - Breach: a test pinned to one phrasing; expected values copied from the current docs.
 - Basis: #2 and #10 *Testing Decisions*; 0d95ec1; abd4699.
 
+### A test holds after the next release
+
+A test written for a release reads that release's own `CHANGELOG.md` heading and stays green when
+a later release moves the version: it pins neither `plugin.json`'s version nor whichever release
+the CHANGELOG names last.
+- Breach: `version == "4.1.0"` asserted against `plugin.json`; the newest `## [` section read as the
+  release under test.
+- Basis: #12, tests pinning 4.0.0 deleted; 40b01c0; bbad713.
+
 ### A verification claim names the level it checked
 
 A commit, the CHANGELOG or a document says which level ran — text-level tests, `mech`, headless

@@ -5,9 +5,6 @@
 - CHANGELOG 4.1.0 carries one line: a spec left under `specs/` by 4.0 is finished or moved to the
   tracker before updating.
 - Tests that pin plugin version 4.0.0 are deleted.
-- `./scripts/release.sh 4.1.0` completes without a marketplace-drift error.
-- `./evals/run.sh mech` exits 0.
-- `claude plugin validate .` prints `✔ Validation passed`.
 - 4.1.0 takes in the `## [Unreleased]` entry #16 adds (#16 and #14), records #13 with its why (one
   review in every project, `/harness:wrap` as the writer of `CODING_STANDARDS.md`), the items #12 lists
   from #11, and the `## [Unreleased]` section #15 added.
@@ -20,12 +17,9 @@ nothing but that version changes, to 4.1.0: every other acceptance suite is run 
 tree, once per version, and compared. A test pinned to whichever release CHANGELOG names last is not
 pinned to 4.0.0 once 4.1.0 is that release.
 
-`release.sh` writes the version and stages the release; it does not commit, and once `v4.1.0` is
-tagged it refuses to run again. So "it completes" is read as what it leaves — `plugin.json` at 4.1.0
-and no marketplace entry carrying a version — and the script is also run on a fresh copy of the tree
-as it would be committed, where it must complete without a marketplace-drift error. `mech` and
-`validate` already pass at this commit; they are checked after the version so the release is held to
-them, as #9's release test did for 4.0.0."""
+The release check itself — `plugin.json` at 4.1.0, then `release.sh`, `mech` and `validate` — is
+deleted: its version assertion fails at every later release, and the three commands are the
+repository's *Done* for each release (`AGENTS.md`)."""
 import json
 import re
 import shutil
@@ -33,7 +27,7 @@ import subprocess
 
 import pytest
 
-from manual41 import CHANGELOG, HERE, MARKET, PLUGIN_JSON, REPO, VERSION, blocks, cmd, flat, missing, short
+from manual41 import CHANGELOG, HERE, PLUGIN_JSON, REPO, VERSION, blocks, cmd, flat, missing, short
 
 
 def entry() -> str:
@@ -184,27 +178,3 @@ def test_no_acceptance_test_pins_plugin_version_4_0_0(tmp_path):
     pinned = sorted(t for t, r in at_400.items() if r == "PASSED" and at_410.get(t) != "PASSED")
     assert not pinned, (f"{len(pinned)} acceptance test(s) pass with plugin.json at 4.0.0 and fail at {VERSION}:\n  "
                         + "\n  ".join(pinned))
-
-
-# --- the release ------------------------------------------------------------------------------
-
-def test_release_4_1_0_ran_and_the_kit_passes_its_checks(tmp_path):
-    version = json.loads(PLUGIN_JSON.read_text())["version"]
-    assert version == VERSION, \
-        f"plugins/harness/.claude-plugin/plugin.json carries {version}: ./scripts/release.sh {VERSION} has not run"
-    stray = [p["name"] for p in json.loads(MARKET.read_text())["plugins"] if "version" in p]
-    assert not stray, f"marketplace entries carry a version: {stray}"
-
-    assert shutil.which("jq") and shutil.which("claude"), "jq and claude must be on PATH to run the release checks"
-    kit = tree_copy(tmp_path / "kit")
-    rel = subprocess.run(["./scripts/release.sh", VERSION], cwd=kit, capture_output=True, text=True)
-    out = rel.stdout + rel.stderr
-    assert rel.returncode == 0 and "MARKETPLACE DRIFT" not in out, \
-        f"./scripts/release.sh {VERSION} did not complete without a marketplace-drift error:\n{out}"
-
-    mech = subprocess.run(["./evals/run.sh", "mech"], cwd=REPO, capture_output=True, text=True)
-    assert mech.returncode == 0, f"./evals/run.sh mech exited {mech.returncode}:\n{mech.stdout[-3000:]}{mech.stderr}"
-
-    val = subprocess.run(["claude", "plugin", "validate", "."], cwd=REPO, capture_output=True, text=True)
-    assert val.returncode == 0 and "✔ Validation passed" in val.stdout + val.stderr, \
-        f"claude plugin validate . did not print ✔ Validation passed:\n{val.stdout}{val.stderr}"

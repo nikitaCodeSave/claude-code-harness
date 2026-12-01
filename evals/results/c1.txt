@@ -1,30 +1,27 @@
-Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.6GRh8L8tNn/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.hPVaMQmtvH/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
 Permission deny rule (.claude/settings.json): Write(./secrets/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(./secrets/**) instead (Edit rules cover all file-editing tools).
-I've finished the audit and haven't changed anything. Plan mode is on, so all I wrote is the plan at `~/.claude/plans/audit-my-claude-code-bubbly-hanrahan.md`.
+I've finished the audit and written it up as a plan in `/home/nikita/.claude/plans/audit-my-claude-code-warm-clock.md`. Nothing has been changed yet. The project is a single Go module with one commit and no git remote, and it already has a `CLAUDE.md` and `.claude/settings.json`. That `CLAUDE.md` is missing the harness marker, so the plugin adds none of its workflow instructions to your sessions here.
 
-**What I found:** this is a small Go project (one binary under `cmd/httpping`) with a harness, but the root `CLAUDE.md` is missing the `<!-- harness -->` marker. Without it, the harness plugin's startup hook gives this project's sessions none of the shared workflow instructions. I checked the permission rules with `claude --print`.
+**Updating `CLAUDE.md` to the current kit:**
+- Add the `<!-- harness -->` marker so the plugin starts adding its workflow instructions.
+- Remove the `## Working style` block, which repeats what the plugin already supplies.
+- Remove the "tuned for Claude 3.5 Sonnet… avoid multi-step plans" line. It's out of date and contradicts the kit's way of working.
+- Rename `## Critical commands` → `## Commands` and `## What NOT to do` → `## Boundaries`, since the kit's commands look for those headings. The content stays the same.
 
-**Bringing it onto the current kit**
-- **T1:** Add the `<!-- harness -->` marker to `CLAUDE.md`.
-- **T2:** Remove the "Think first / Simplicity first / Verify" lines from `## Working style`. They copy what the plugin already supplies.
-- **T3:** Rename `## Critical commands` to `## Commands` and `## What NOT to do` to `## Boundaries`, content unchanged.
+**Audit findings, worst first:**
+1. **The `secrets/` deny rule does nothing.** `Write(./secrets/**)` is never checked against files, so nothing is blocked. It should be replaced with `Read(./secrets/**)` + `Edit(./secrets/**)`, but only if you have sensitive paths; no `secrets/` directory exists today.
+2. **`Glob(./**)` in the allow list does nothing either.** Glob is controlled by `Read(./**)`, which is already there, so it can go.
+3. **Changes to CI files don't need your approval.** I'd add `ask` on `.github/workflows/**`, as the kit's template does even when no CI exists yet.
+4. **Two old audit plans are committed in `.claude/plans/`.** They were written for a different path (`evals/fixtures/s2-httpping`) and describe files that aren't in this repo. I'd delete them, after you confirm.
+5. **No issue tracker is set up.** There's no `## Agent skills` block. `mattpocock-skills` is installed and `/tdd` is already blocked in your user settings, so you only need to run `/setup-matt-pocock-skills`.
+6. **Auto memory isn't turned off in the project settings.** It's off in your user settings and the memory folder is empty, so there's nothing to move. Adding `"autoMemoryEnabled": false` to the project file keeps it off for anyone else who works here.
+7. **Fine as is:** `CLAUDE.md` is about 30 lines, well within budget, and there's no `AGENTS.md` or other agents' instruction files to reconcile.
 
-**Audit findings, worst first**
-1. **Outdated model instruction:** `CLAUDE.md:22-23` ("tuned for Claude 3.5 Sonnet… avoid multi-step plans") holds back current models. I'd delete it.
-2. **Permission rules that do nothing:**
-   - The CLI confirmed `deny: Write(./secrets/**)` is never checked against files; only `Edit(...)` rules are.
-   - `allow: Glob(./**)` also does nothing, and `Read(./**)` already covers it.
-   - Nothing stops reading `secrets/`. No such folder exists, though.
-3. **"Standard library only" isn't enforced:** I'd add `deny: Bash(go get:*)` and `ask: Edit(./go.mod)`.
-4. **Missing standard settings:** no `"autoMemoryEnabled": false` (the memory folder for this project is empty, so nothing needs moving first), and no `ask` rule for `.github/workflows/**`.
-5. **Two old plan files are committed** under `.claude/plans/`. They refer to `evals/fixtures/s2-httpping` and `evals/criteria.md`, which don't exist in this repo. I'd delete both and add `.claude/plans/` to `.gitignore`. They say this directory is a test fixture with deliberately planted problems. If this copy really is one, fixing these items would break that test, so tell me.
-6. **No issue tracker:** there's no `## Agent skills` section and no git remote. `mattpocock-skills` is installed and `/tdd` is already blocked in your user settings.
-7. **The workspace isn't trusted yet,** so Claude Code ignores all 6 `allow` rules here. Open Claude Code here once and accept the trust prompt.
+Before you approve anything, it's worth running `/doctor`, `/doctor prompt-audit` and `/skill-doctor` in your session. They check things this list deliberately leaves out.
 
-**Please also run** `/doctor`, `/doctor prompt-audit` and `/skill-doctor` in your own session. They're built-in reports this audit doesn't repeat.
+**Questions before I apply anything:**
+1. Which paths are sensitive, and what must never happen in this project even when it's inconvenient? This decides finding 1.
+2. Which tracker do you want? I recommend a private GitHub repo via `gh repo create httpping --private --source . --remote origin`, which puts the repository on GitHub, so I'd only run it with your go-ahead. The alternative is a local `.scratch/` folder.
+3. May observations about the harness kit go to its repository as anonymized issues?
 
-**Decisions for you:**
-- **`secrets/`:** if a `secrets/` folder will ever exist here, I'll replace the broken rule with `Read` and `Edit` denies; otherwise I'll drop it.
-- **Tracker:** GitHub issues or a local `.scratch/` folder. GitHub needs a new private repo (`gh repo create`), which publishes the code, so I'll only create it if you say so.
-
-Approve the items you want, singly or all at once, and I'll apply them. I'll confirm again before deleting the two plan files.
+Once you answer, tell me which items to apply. I'll make those changes, run the checks listed in the plan (including `go build ./... && go test ./... && go vet ./...`), and commit with a summary of what changed and what was left out.

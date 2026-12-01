@@ -3,7 +3,7 @@ the owner settled in the session (a correction, a review finding the owner uphel
 `CODING_STANDARDS.md` lacks. It is written as one citable rule — a name, the rule, why; a mechanical
 rule becomes a test, check or linter rule instead; the first such rule creates the file.
 
-What #13 keeps of `/harness:wrap` — its five steps, closures only after confirmation, the commit
+What #13 keeps of `/harness:wrap` — its five steps, closures (after confirmation until #19), the commit
 before the removals — is asserted first, so a rewrite that drops it fails while the test still fails
 now on the missing bullet. Step 1's other catches (ADR, issue, glossary) stay with
 `wrap-five-steps-and-skill/test_wrap_steps.py`. The flow text's "a judgement call goes to
@@ -57,14 +57,14 @@ LACKS = (r"\blacks?\b|\bnot (?:yet )?(?:in|there)\b|\bmissing\b|\babsent\b|\bisn
 
 def test_wrap_step_1_catches_a_settled_judgement_call_coding_standards_lacks():
     steps = wrap_steps()
-    # kept: five steps; closures only after confirmation; the commit before the removals
+    # kept: five steps; closures; the commit before the removals (#19 dropped the confirmation)
     assert len(steps) == 5, f"/harness:wrap has {len(steps)} steps, not five"
     closures = flat(" ".join(steps[2]))
-    assert re.search(r"\bclos", closures, re.I) and re.search(r"\bconfirm", closures, re.I), \
-        f"step 3 of /harness:wrap no longer proposes closures that wait for confirmation:\n  {short(closures)}"
+    assert re.search(r"\bclos", closures, re.I), \
+        f"step 3 of /harness:wrap no longer carries out closures:\n  {short(closures)}"
     commit = flat(" ".join(steps[4]))
-    assert in_order(commit, r"\bconfirm", r"\bcommit", r"\bremov"), \
-        f"step 5 of /harness:wrap no longer commits the work before the removals, after confirmation:\n  {commit}"
+    assert in_order(commit, r"\bcommit", r"\bremov"), \
+        f"step 5 of /harness:wrap no longer commits the work before the removals:\n  {commit}"
 
     step1 = steps[0]
     candidates = [b for b in bullets(step1) if CS in b]

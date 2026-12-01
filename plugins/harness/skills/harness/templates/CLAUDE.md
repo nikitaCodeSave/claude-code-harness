@@ -12,9 +12,9 @@
 <run, if there is one>
 ```
 
-Done = these exit 0: the whole-repo check. <Multi-component: each component's own commands are in
-its CLAUDE.md, loaded when work touches it.> <CI-only checks, or ones that need a service or
-credentials: name them here with what they need.>
+The whole-repo check: these exit 0; it runs in CI, and locally when the owner asks.
+<Multi-component: each component's own commands are in its CLAUDE.md, loaded when work touches it.>
+<CI-only checks, or ones that need a service or credentials: name them here with what they need.>
 
 ## Boundaries
 

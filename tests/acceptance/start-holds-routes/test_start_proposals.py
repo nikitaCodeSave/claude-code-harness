@@ -1,7 +1,5 @@
-"""#6, criteria 3 and 4: what `/harness:start` proposes besides the next command.
-
-Criterion 3: a periodic review is proposed only when an open `harness` issue has at least one
-comment and no work is in progress.
+"""#6, criterion 4: what `/harness:start` proposes besides the next command. Criterion 3, the
+periodic review of open `harness` issues, went with #19: observations go to the kit's repository.
 
 Criterion 4: translation is proposed first when the marker is missing or the old block is present.
 #6's comment: the old block is recognised the way the hook recognises it — a heading line
@@ -21,23 +19,6 @@ def start_blocks() -> list[str]:
 
 
 # --- criterion 3 ------------------------------------------------------------------------------
-
-def test_a_periodic_review_is_proposed_on_a_commented_open_harness_issue_with_no_work_in_progress():
-    hits = with_all(
-        start_blocks(),
-        r"\breview\b",
-        r"\bharness\b",
-        r"\bissues?\b",
-        r"\bopen\b",
-        r"at least one comment|one or more comments|(?:has|have|with|carr\w*) (?:a |any )?comments?\b|\bcommented\b",
-        r"no (?:work|task|ticket|spec|change)s? (?:is |are )?(?:in progress|in flight|open)"
-        r"|nothing (?:is )?(?:in progress|in flight|open)|no open work|not in progress",
-    )
-    assert hits, ("/harness:start does not propose a periodic review conditioned on an open `harness` "
-                  "issue with at least one comment and no work in progress")
-
-
-# --- criterion 4 ------------------------------------------------------------------------------
 
 MARKER = r"<!-- harness -->|\bmarker\b"
 MISSING = r"\bmissing\b|\babsent\b|\bno\b|\bwithout\b|\blacks?\b|\bis not\b|\bisn't\b|\bnot (?:there|set|present)\b"

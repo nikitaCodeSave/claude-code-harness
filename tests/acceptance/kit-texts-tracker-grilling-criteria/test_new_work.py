@@ -18,7 +18,7 @@ from kittexts import (CANNOT_YET, INTERFACE, ONE_MESSAGE, START, blocks, body, c
 
 GRILL = cmd("/grill-with-docs")
 TASK = cmd("/harness:task")
-ANSWER_ITEM = r"^[-*+]\s+\*\*(?:Where you are|Next|Then|Harness review)\*\*"
+ANSWER_ITEM = r"^[-*+]\s+\*\*(?:Where you are|Next|Then)\*\*"
 NEW_WORK = r"\bnew (?:work|change|task|feature)s?\b|\bsomething new\b"
 OPTIONAL = r"\boptional\w*\b|\bonly (?:when|if)\b|\bleave (?:it|this|the line) out\b|\bomit"
 # "start with `/grill-with-docs`", "`/grill-with-docs` first", "`/grill-with-docs <idea>`, then `/harness:task`"

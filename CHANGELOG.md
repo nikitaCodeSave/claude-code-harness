@@ -8,6 +8,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
+## [Unreleased]
+
+A lighter flow (#19): a change that leaves behavior as it is goes straight to the main branch, the
+agent closes its own work without waiting for confirmations, observations about the kit go to the
+kit's repository in the background where the owner opted in, and setup's probes run read-only.
+From several days of the kit in a downstream project, read from its transcripts and git; the
+owner's decisions ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)).
+
+### Before updating
+- `/harness:wrap` no longer asks before it commits, pushes, opens and merges a pull request, closes
+  issues or removes the files of finished and dropped work. A project that wants a person in the
+  loop puts the step under *Ask first* in its root `CLAUDE.md`, which wins over the flow text; a
+  team that needs reviewers on its pull requests puts merging there.
+- Open issues labelled `harness` in a project's own tracker are no longer read: `/harness:start`
+  proposes no harness review. To send observations to the kit's repository, add the line
+  `harness observations go to the kit's repository (/harness:wrap files them)` under *Always* in
+  the root `CLAUDE.md`, or answer yes when setup or translation asks.
+
+### Changed
+- **A change in behavior gets the process; one that leaves behavior as it is does not.** A trivial
+  change — documentation, comments, formatting, configuration that changes no behavior — is
+  committed to the main branch without a review, a spec or `/harness:wrap`; `/harness:start` routes
+  it to no command. `GLOSSARY.md` defines both classes; "substantive" was "a change that gets a
+  review", which named no class.
+- **`/harness:task` writes a spec only when its interview asked something**, and asks only what the
+  owner alone can decide: a choice that is cheap to reverse, the agent makes and records as decided,
+  with why. Without a spec the commit message carries what and why, and the branch is
+  `<slug>`. The interview's wording changed in this part only; not re-measured.
+- **"Done" is the check that ran and its output.** `/harness:task` no longer requires the test suite
+  and `/harness:build` no longer requires the existing suite; the flow text runs the full suite in
+  CI, and locally when the owner asks; a check that already ran is not repeated, and one left
+  unrun is named. The `CLAUDE.md` template calls its commands the whole-repo check, run in CI and
+  locally when the owner asks.
+- **`/harness:wrap` acts and reports.** It carries out closures and removals itself, merges the pull
+  request once its required checks pass (with no remote, merges locally), writes each fact in one
+  file that others point to, and ends with a short report whose first line is the status. A
+  finished spec or ticket on GitHub or GitLab is still closed by the merge.
+- **Observations go to the kit's repository, on opt-in.** `/harness:wrap` names an observation in
+  one line of its report; where `CLAUDE.md` carries the opt-in line, a background subagent files it
+  in `nikitaCodeSave/claude-code-harness` without the project's name, paths or code — a comment on
+  a matching issue, or a new one. Setup asks the question once, in its one round of questions, and
+  translation asks it where `CLAUDE.md` does not answer it.
+- **The project's `CLAUDE.md` wins where it says otherwise than the flow text.** Translation lists a
+  project line that contradicts the flow text (kept as the project's override, or removed), a fact
+  stated in two files, a `.scratch/` tracker in a project with a remote, and a root `CLAUDE.md` over
+  its budget; the harness audit reports the same.
+
+### Fixed
+- **Setup's verification probes run read-only** (`claude --print --permission-mode plan`). A probe is
+  a full agent: in a project whose `CLAUDE.md` allowed commit and push, `claude --print "ok"`
+  committed and pushed the translation it was meant to verify. `evals/mech` M11 checks every §7
+  probe; M9 guards the new order in `/harness:wrap`, the commit before the closures.
+
+### Not measured
+- None of this is measured in the lab. The light-path line, the interview's narrower questions and
+  dropping the confirmations rest on the owner's decision and on trunk-based development; the
+  observation channel rests on the kit's rule that a single incident does not become an invariant.
+
 ## [4.1.0] — 2026-11-30
 
 The manual instructs: it is laid out by routes, each as the sessions it takes, with a table of the

@@ -15,29 +15,29 @@ _Avoid_: backlog
 A path from a starting situation — an idea, a bug, someone else's report, a large effort still unclear — to closed work, laid out as the sessions it takes and the commands typed in each.
 
 **Substantive change**:
-A change that gets a review — `/mattpocock-skills:code-review`, or `/harness:check` for a risky one. It is built on its own branch, committed before its review and arrives as a pull request; a trivial change is committed to the main branch without a review. The flow text's non-trivial change is the same class.
+A change in behavior. It is built on its own branch, committed before its review, gets one review — `/mattpocock-skills:code-review`, or `/harness:check` for a risky one — and arrives as a pull request, which `/harness:wrap` opens and merges. The flow text's non-trivial change is the same class.
+
+**Trivial change**:
+A change that leaves behavior as it is: documentation, comments, formatting, configuration that changes no behavior. It is committed to the main branch without a review, a spec or `/harness:wrap`.
+_Avoid_: small change, minor change
 
 **Old kit block**:
 The *How we work* and *Project knowledge* sections in a project's `CLAUDE.md`, recognised by those two headings: a copy of what the **flow text** supplies.
 _Avoid_: copied kit block, the block
 
 **Translation**:
-Moving a project onto the kit by removing only what the kit supplies itself, the **old kit block** first, and setting the **marker**, once the owner approves the list. One of path C's two operations in the setup skill; the project's own harness stays.
+Moving a project onto the kit, once the owner approves the list: removing what the kit supplies itself, the **old kit block** first, setting the **marker**, and making the project's own files agree with the **flow text** and with each other — a fact in one file, a contradicting line kept as the project's override or removed. One of path C's two operations in the setup skill; what the project's own harness says stays its own.
 _Avoid_: migration, upgrade
 
 **Harness audit**:
 The other operation of path C, run only on request: it starts from Claude Code's built-in reports (`/doctor`, `/doctor prompt-audit`, `/skill-doctor`), adds only what they do not report, and removes only what the owner approves.
-
-**Harness review**:
-What `/harness:start` proposes when nothing is in flight and an open issue labelled `harness` has at least one comment, so the same observation came up twice. Each fix goes through `/harness:task` with that issue. It comes when observations accumulate, not on a schedule, and it is not the **harness audit**.
-_Avoid_: periodic review
 
 **Transition narrative**:
 Text in a document that narrates a change instead of describing the present: a before and after, a "now" set against an old state, a date or a version in running prose. `/harness:wrap` greps the markdown a session changed for it and skips ADRs, `CHANGELOG.md` and `docs/research/`, whose dates hold the history of decisions.
 _Avoid_: history phrasing
 
 **Observation**:
-A case from a session where the owner corrected the agent or the agent repeated itself, filed by `/harness:wrap` after the owner confirms: as a comment on the open issue labelled `harness` with the same case, or as a new one. Two cases on one issue are what lets `/harness:start` propose a **harness review**.
+A case from a session where the owner corrected the agent or the agent repeated itself. `/harness:wrap` names it in one line of its report and, where the project's `CLAUDE.md` says harness observations go to the kit's repository, hands it to a background subagent that files it there without the project's name, paths or code: a comment on the open issue with the same case, or a new one. The kit changes when a case repeats, not on one.
 
 **Execution gate**:
 The one-time check, run in the maintainer's lab before the release that moved the **flow text** from the **old kit block** into the hook, that the flow text supplied by the hook is followed, not only delivered: the lab's measured flow scenario ran with the hook instead of the block, and the result was compared with the block's. Later releases do not repeat it.

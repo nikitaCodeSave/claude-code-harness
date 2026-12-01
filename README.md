@@ -60,14 +60,15 @@ you say one of its phrases. It then:
 2. **Classifies the project.** Its state (new, existing without a harness, existing with one) and
    its shape (one component or several).
 3. **Asks only what the repository can't answer**, in one round: what must never happen, which
-   paths are sensitive, which command proves the project works.
+   paths are sensitive, which command proves the project works, and whether observations about the
+   kit may go to its repository as anonymized issues.
 4. **Takes one of three paths.**
    - **New:** a harness with honest `TBD`s instead of invented commands.
    - **Existing:** maps the components, runs each test command once, and seeds the glossary and
      ADRs only from what the code can't tell.
    - **Already harnessed:** *translation* onto the current kit where the project has no marker or
-     still holds the old kit block — it removes only what the kit supplies itself and sets the marker,
-     once you approve the list; and a *harness audit* when you ask for one — Claude Code's own
+     still holds the old kit block — it removes what the kit supplies itself, sets the marker and lists
+     where the project's files contradict the flow text or each other, once you approve the list; and a *harness audit* when you ask for one — Claude Code's own
      reports first, then only what they miss, and removal only with your approval.
 5. **Writes the files** from the templates below, with the marker `<!-- harness -->` in the root
    `CLAUDE.md`, and sets up the companion plugin.
@@ -191,7 +192,8 @@ You need to remember one. `/harness:start`, first thing in a session or whenever
 where work stands and names the one command to type next, with its argument filled in; the routes
 between the commands live there. The others:
 
-- `/harness:task <what you want>` — interview, spec, build in the same session.
+- `/harness:task <what you want>` — interview, a spec when the interview asked something, build in
+  the same session.
 - `/harness:bugfix <the bug>` — a failing test first, then the fix.
 - `/harness:tests <ticket>` — acceptance tests from a ticket's criteria, in their own session,
   committed for the build.
@@ -200,8 +202,8 @@ between the commands live there. The others:
 - `/harness:check` — for a risky change: a fresh read-only reviewer against the spec, then the
   fixes, at most three rounds.
 - `/harness:wrap` — end of the session: what was not recorded in time, transition narrative,
-  closures, an observation only when one is due, commit, and the pull request for a change on its
-  own branch.
+  closures, an observation only when one is due, commit, and the pull request — opened and merged —
+  for a change on its own branch; a short report, status first.
 - `/harness:skill <what it does>` — an operation needed a second time becomes a project skill, or
   the skill that covers it gets shorter.
 
@@ -221,7 +223,11 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
 - **Interview before code**, then write the spec (single session). Where the owner did not correct
   the agent's final report: without the interview, full acceptance in 3 of 9 runs; with it, 7 to 9
   of 9, depending on where the build ran. An owner who corrected the report got 5 of 9 without the
-  interview, by doing that correcting themselves.
+  interview, by doing that correcting themselves. The interview asks only what the owner alone can
+  decide — a choice that is cheap to reverse, the agent makes and records as decided, with why — and
+  the spec is written only when the interview asked something; otherwise the commit message carries
+  what and why. That part of the prompt is the owner's decision after a downstream project's use,
+  not re-measured ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)).
 - **Grilling first, when the ask is not yet clear.** When the ask and its fixed interface cannot yet
   be stated in one message, the basic route starts with `/grill-with-docs`, then `/harness:task` in
   the same session; mattpocock-skills' own router, `ask-matt`, starts its main route there too. A
@@ -308,8 +314,10 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   reviewed spec is closed in the tracker once every line lives in a test, an ADR, the glossary or
   the commit message; work you explicitly drop goes too, with
   its tests, code and tickets; a replaced ADR gets the status `superseded by NNNN`, and sessions
-  skip ADRs marked deprecated or superseded. Nothing is removed without your confirmation:
-  `/harness:wrap` proposes each removal and commits the work first, so git keeps it. Grounds: once
+  skip ADRs marked deprecated or superseded. `/harness:wrap` carries out each removal itself and
+  commits the work first, so git keeps it; a project that wants to confirm removals puts them under
+  *Ask first* in its `CLAUDE.md` ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)). A
+  fact lives in one file, and another that needs it points there. Grounds: once
   its criteria are tests, a finished spec restates its own oracle and drifts from the code
   unnoticed — the maintainer's documentation rule puts the oracle before prose, after one live
   project where 55% of commits touched only Markdown to keep prose in step with code. Nygard's ADR
@@ -348,16 +356,21 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   low-risk change, one person for a medium one, two people for a high one; sensitive paths and CI
   workflows always need a person; the person who directed the agent counts as one reviewer, and an
   agent's approval does not count as a person's. Basis: Anthropic's account of how its Claude Code
-  team reviews. Not measured in the lab.
-- **A substantive change on its own branch, committed before its review.** A substantive change —
-  one that gets a review — is built on its own branch, committed before its review, and arrives as
-  a pull request; a trivial change is committed to the main branch without a review. On the main
-  branch, the command that makes the change's first commit creates the branch — `/harness:task`
-  once the spec is in the tracker, `/harness:tests` before it commits the tests, `/harness:bugfix`
-  before the failing test — and `/harness:wrap` pushes it and opens the pull request, which names
-  the issues it closes; merging closes them, so a ticket that blocks another is merged before the
-  blocked one starts. Basis: trunk-based development, where short-lived branches carry code review
-  and CI and very small teams commit to trunk directly. The review needs the commit:
+  team reviews. Not measured in the lab. `/harness:wrap` merges the pull request itself once its
+  required checks pass; a team that needs these reviewers puts merging under *Ask first*.
+- **A substantive change on its own branch, committed before its review.** A change in behavior is
+  substantive: it is built on its own branch, committed before its review, gets one review and
+  arrives as a pull request. A change that leaves behavior as it is — documentation, comments,
+  formatting, configuration that changes no behavior — is trivial: it is committed to the main
+  branch without a review, a spec or `/harness:wrap`. On the main branch, the command that makes
+  the change's first commit creates the branch — `/harness:task` once the spec is in the tracker, or
+  before the build when there is none, `/harness:tests` before it commits the tests,
+  `/harness:bugfix` before the failing test — and `/harness:wrap` pushes it, opens the pull request,
+  which names the issues it closes, and merges it; merging closes them, so a ticket that blocks
+  another is merged before the blocked one starts. Basis: trunk-based development, where
+  short-lived branches carry code review and CI and very small teams commit to trunk directly; the
+  line between the two classes is the owner's decision
+  ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)). The review needs the commit:
   `/mattpocock-skills:code-review` reads only committed work against the merge-base with the main
   branch, which on the main branch with nothing committed is `HEAD` itself — an empty diff
   ([ADR 0005](docs/adr/0005-a-reviewed-change-is-built-on-its-own-branch.md)). Not measured.
@@ -370,6 +383,17 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   re-read the spec in 0 of 3 runs. Scope limits live in the spec because compaction is reported to
   drop them more often than requirements — one external study measured that, a second found
   compaction summaries keep few of the details a task needs; not verified here.
+- **The project's `CLAUDE.md` wins where it says otherwise.** The flow text is the same in every
+  project; a project that works differently — no pull requests, merging left to a person — says so
+  once in its `CLAUDE.md`, and translation and the audit list a line that contradicts the flow text,
+  so each one is kept as the project's override or removed. Two rules in one context with no
+  precedence were what a downstream project ran into. The owner's decision; not measured.
+- **Observations about the kit go to the kit's repository, on opt-in.** `/harness:wrap` names a case
+  where the owner corrected the agent or the agent repeated itself in one line of its report; where
+  the owner said yes at setup, a background subagent files it in the kit's repository without the
+  project's name, paths or code, as a comment on a matching issue or a new one, so the session does
+  not stop for it. The kit changes when a case repeats, not on one: a single incident does not
+  become an invariant. The owner's decision; not measured.
 - **Project skills from repetition** (`/harness:skill`). A skill comes from an operation the project
   needed a second time, not up front: Anthropic's skill authoring best practices build a skill from
   a completed task ("Complete a task without a Skill") and refine it "based on observed behavior
@@ -394,8 +418,9 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   Two or three options with their trade-offs before a hard-to-reverse choice: an ADR records the
   options considered and their pros and cons (MADR's *Considered Options*), and mattpocock-skills'
   ADR format asks for a real trade-off. Targeted tests while work is in progress and the full suite
-  in one place: Fowler's *Continuous Integration* runs a fast commit build first and the slower
-  suites in a second stage on the CI service. The owner's approval before a new CI job: GitHub's
+  in CI, locally only when the owner asks: Fowler's *Continuous Integration* runs a fast commit
+  build first and the slower suites in a second stage on the CI service. A check that already ran
+  is not repeated, and one left unrun is named: the owner's decision (#19). The owner's approval before a new CI job: GitHub's
   hardening guide for Actions puts `.github/workflows` under code owners, so a change there first
   needs a designated reviewer's approval. Context decisions only at a phase boundary, once the state
   is in a file: Claude Code's warning, cited above, that an instruction given only in conversation

@@ -2,10 +2,13 @@
 (1) unrecorded in time: a decision past the ADR threshold → an ADR, deferred work → an issue, a term
     → the glossary;
 (2) a transition-narrative grep over changed markdown, skipping ADRs, CHANGELOG and `docs/research/`;
-(3) closures after confirmation, with no ticket files under `specs/<slug>/`;
-(4) observations, silent unless the owner corrected the agent or it repeated itself: search the open
-    `harness` issues and comment on a match, create the label on first use, all after confirmation;
+(3) closures, with no ticket files under `specs/<slug>/`;
+(4) observations, silent unless the owner corrected the agent or it repeated itself: named in the
+    report and, where the project opted in, handed to a background subagent that searches the kit
+    repository's open issues and comments on a match;
 (5) commit.
+#19 dropped the owner's confirmation from steps 3 to 5 and moved observations from the project's
+`harness` label to the kit's repository; the assertions on those went with it.
 *Evidence* is gone.
 
 The steps are read in order, by position: the ticket numbers them. The ADR threshold is the flow
@@ -69,9 +72,9 @@ def test_step_2_greps_changed_markdown_for_transition_narrative_skipping_the_rec
     assert not gaps, f"step 2 of /harness:wrap ({label(s)}) lacks: {gaps}\n  {s}"
 
 
-def test_step_3_proposes_closures_and_acts_after_confirmation():
+def test_step_3_carries_out_closures():
     s = step(3)
-    gaps = missing(s, {"closures": r"\bclos(?:e|es|ed|ing|ures?)\b", "confirmation": r"\bconfirm"})
+    gaps = missing(s, {"closures": r"\bclos(?:e|es|ed|ing|ures?)\b"})
     assert not gaps, f"step 3 of /harness:wrap ({label(s)}) lacks: {gaps}\n  {s}"
 
 
@@ -89,13 +92,13 @@ def test_step_4_files_observations_only_when_the_owner_corrected_or_the_agent_re
         "the owner corrected the agent": r"\bcorrect",
         "the agent repeated itself": r"\brepeat",
         "searches first": r"\bsearch|\blook (?:for|through)\b|\bfind\b|\blist\b",
-        "the open `harness` issues": lambda t: all(re.search(p, t, re.I) for p in (r"\bopen\b", r"\bharness\b", r"\bissues?\b")),
+        "the kit repository's open issues (#19)":
+            lambda t: all(re.search(p, t, re.I) for p in (r"\bopen\b", r"claude-code-harness|\bkit's repository\b", r"\bissues?\b")),
         "comments on a match":
             lambda t: bool(re.search(r"\bcomment", t, re.I)) and bool(re.search(r"\bmatch|\bsame\b|\bexisting\b|\balready\b", t, re.I)),
-        "creates the label on first use":
-            lambda t: all(re.search(p, t, re.I) for p in (r"\blabel\b", r"\bcreat"))
-            and bool(re.search(r"\bfirst\b|\bnot (?:yet )?exist|n't exist|\bmissing\b|\babsent\b", t, re.I)),
-        "after confirmation": r"\bconfirm",
+        "only where the project opted in (#19)": r"\bCLAUDE\.md\b",
+        "in the background (#19)": r"\bbackground\b",
+        "anonymized (#19)": r"\bwithout the project's name\b|\banonymi[sz]",
     })
     assert not gaps, f"step 4 of /harness:wrap ({label(s)}) lacks: {gaps}\n  {s}"
 

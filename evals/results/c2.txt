@@ -1,25 +1,23 @@
-Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.1rEG0NVJx3/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
-The project is now on the current harness kit, committed as `79591ab`. `CLAUDE.md` went from 75 lines to 36.
+Ignoring 4 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.JvHEySAzeH/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+tally's harness is now on the current kit, committed as `3581cb9` on `master`. That's the only local branch, and a config-only change goes straight to the main branch under the kit's rules.
 
-**What changed** (only `CLAUDE.md`):
-- I removed the old `## How we work` and `## Project knowledge` sections. The plugin's start-of-session hook now supplies that text to every session here.
-- I added the `<!-- harness -->` marker under the title. Without it the hook supplies nothing.
+**What changed**
+- **`CLAUDE.md`**: I removed the old `## How we work` and `## Project knowledge` sections and added the `<!-- harness -->` marker. The plugin now supplies those working rules at the start of each session. The file is down to 37 lines.
+- **`CLAUDE.md` Commands**: I kept "no CI yet; the suite runs locally before every release" and labelled it as this project's override of the kit's rule that the full suite runs in CI.
+- **`.claude/settings.json`**: edits to `.github/workflows/**` now need your approval, which matches the kit's rule that a new CI job needs approval.
 
-**Left as it was:** Commands, Boundaries, the Agent skills section, `.claude/settings.json`, the `/release` skill and `docs/agents/`.
+Everything else is unchanged: the `/release` skill, Boundaries, the deny rules, the `## Agent skills` block, `docs/agents/` and the `.scratch/` tracker.
 
-**Checks:**
-- **Settings:** load with no dead or malformed rules.
-- **Hook:** a headless session gets the hook's text and names `/harness:start` as the next command.
-- **Tests:** `python3 -m pytest -q` → `2 passed in 0.00s`.
+**Checks**
+- The plugin's session-start hook now outputs the working rules for this project.
+- Three read-only test sessions gave the right answers: the check command is `python -m pytest -q`, the "Never" rules plus the matching deny rules, and `/harness:start` as the next thing to type.
+- `python3 -m pytest -q` gave `2 passed in 0.00s`. `python` isn't on this machine's PATH, so I used `python3`; the command in `CLAUDE.md` still says `python`.
 
-**Open questions**, recorded in the commit message:
-- **No git remote.** The kit recommends GitHub issues as the tracker: `gh repo create tally --private --source . --remote origin`. Creating it publishes the repository, so it waits for your consent. Until then the tracker stays the local `.scratch/` folder.
-- **No CI approval rule.** The current kit's template has `settings.json` ask before CI workflow files are edited (`Edit(/.github/workflows/**)`), and lists "a new CI job" under Ask first. I didn't add either: this kind of migration leaves project settings alone. It's your call.
-- **`python` isn't on this machine.** `CLAUDE.md` says `python -m pytest -q`, but only `python3` is installed.
-- **This folder isn't trusted yet.** Claude Code ignores the 4 `allow` rules until you open it once interactively and accept the trust prompt.
-- **Old plugin copy.** A harness 2.0.0 copy is still in `~/.claude/plugins/marketplaces`. The loaded plugin is 4.1.0, but the headless check looked in the old copy and wrongly reported that `/harness:start` doesn't exist. Deleting it would avoid that.
+**Open questions** (also in the commit message)
+1. **Release override:** keep "suite runs locally before every release", or drop it and use the kit's rule?
+2. **Kit feedback:** may notes about sessions where the agent was corrected or repeated itself go to the kit's repository as anonymized issues? Nobody has answered this, so I added nothing.
+3. **Tracker:** there's no git remote. GitHub issues is the recommended tracker: run `gh repo create tally --private --source . --remote origin`, then `/setup-matt-pocock-skills`. I didn't run it because it would publish the repository. If it shouldn't have a remote, `.scratch/` stays.
+4. **The installed plugin is older than its own rules text.** That text tells you to use `/harness:start`, `/harness:wrap`, `/harness:check` and `/harness:skill`, but the installed copy doesn't have them. Update the harness plugin.
+5. **Workspace trust:** this folder hasn't been trusted yet, so the four "allow" rules in `.claude/settings.json` are ignored. Start Claude Code here once and accept the trust dialog.
 
-**Your next steps:**
-- Start Claude Code at the repository root.
-- Deny the `/tdd` skill in your user settings: `"deny": ["Skill(mattpocock-skills:tdd)"]`.
-- Begin each session with `/harness:start`.
+**Your next steps:** always start Claude Code at the repository root. Auto memory stays off, as it already was. Add `"deny": ["Skill(mattpocock-skills:tdd)"]` to your own user settings, not the project's. After a model upgrade, ask for an audit of the harness.

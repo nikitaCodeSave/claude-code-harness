@@ -22,7 +22,7 @@
   каждого плагина — `plugins/<name>/.claude-plugin/plugin.json`. Это то, что публикуется.
 - Плагин **один**: `plugins/harness/` (kit). Раскладка — как в официальном
   multi-plugin walkthrough; `source` в marketplace.json — явный `./plugins/harness`.
-- `.claude/` — dev-harness **этого репо** (этот файл, скилл `release`, замороженные `devlog/` и
+- `.claude/` — dev-harness **этого репо** (этот файл, скилл `release`, замороженный
   `audits/`). НЕ входит в плагин.
 
 ## Release

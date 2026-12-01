@@ -4,9 +4,7 @@
   wants "a grep for `specs/` [to find] only history", and drops backward compatibility for `specs/`
   files (Out of Scope), so shipped text names `specs/` nowhere.
 - No shipped text names `/implement`, `/implement-spec`, `/retro` or `/ask-matt`; Pocock skills go
-  by their short names, and `/mattpocock-skills:code-review` keeps its full name. The permission
-  rule `Skill(mattpocock-skills:tdd)` is a rule, not a name a session types: the setup skill gives
-  it in that form (#4) and the deny needs it.
+  by their short names, and `/mattpocock-skills:code-review` keeps its full name.
 - `/harness:task` writes the spec to the tracker the `## Agent skills` block names, and with no block
   proposes `/setup-matt-pocock-skills` before writing it; the rest of its prompt is kept.
 - The flow text recommends GitHub issues, keeps `.scratch/` for a project with no remote that should
@@ -32,8 +30,8 @@ from kittexts import (ACCEPTANCE_CRITERIA, AGENT_SKILLS, FLOW, GITHUB_ISSUES, NE
                       blocks, body, cmd, flat, rel, section, sentences, short, shipped, with_all)
 
 RETIRED = r"(?<![\w.-])/(?:mattpocock-skills:)?(?:implement(?:-spec)?|retro|ask-matt)(?![\w-])"
-# a Pocock skill by its full name, other than code-review; `Skill(mattpocock-skills:tdd)` is a permission rule
-FULL_NAME = r"(?<![\w(-])/?mattpocock-skills:(?!code-review(?![\w-]))[\w-]+"
+# a Pocock skill by its full name, other than code-review
+FULL_NAME = r"(?<![\w-])/?mattpocock-skills:(?!code-review(?![\w-]))[\w-]+"
 POCOCK_REVIEW = cmd("/mattpocock-skills:code-review")
 
 

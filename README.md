@@ -141,7 +141,6 @@ the file you have:
 
 ```json
 {
-  "permissions": { "deny": ["Skill(mattpocock-skills:tdd)"] },
   "extraKnownMarketplaces": {
     "claude-code-harness": {
       "source": { "source": "github", "repo": "nikitaCodeSave/claude-code-harness" },
@@ -155,9 +154,6 @@ the file you have:
 }
 ```
 
-- **The deny** keeps `/tdd` out. It is model-invoked and calls writing all tests first an
-  anti-pattern — which is what `/harness:tests` does for a ticket — so the two would pull one build
-  in opposite directions. Why the flow has no test-first ritual is below.
 - **`autoUpdate`** turns on updates, which are off by default for third-party marketplaces. If
   your settings set `DISABLE_AUTOUPDATER`, `DISABLE_UPDATES` or
   `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, plugin updates also need

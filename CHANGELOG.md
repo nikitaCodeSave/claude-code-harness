@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
+## [4.2.2] — 2026-12-01
+
+The kit stops asking for a deny on one skill of another plugin (#21).
+
+### Before updating
+- A `"deny": ["Skill(mattpocock-skills:tdd)"]` you added to your user settings at install is yours:
+  the kit no longer asks for it. Remove it to let `/tdd` run, or keep it.
+
+### Removed
+- **The `/tdd` deny** — from the setup skill's §5 and its hand-over (§8), and from the install
+  settings in the README and the manual, both languages. The kit does not deny Pocock's skills one
+  by one; the owner judged a deny for one of them not worth an install step. With no deny, the
+  model may invoke `/tdd`, whose test-first practice differs from the tests `/harness:tests` writes
+  for a ticket beforehand. The README's bases on test-first, the measured `/tdd` pipeline, stay.
+
+### Not changed
+- The flow text, the commands, and the routes to Pocock's skills.
+
 ## [4.2.1] — 2026-12-01
 
 The README states what the root `CLAUDE.md` holds and what each part of it rests on. Until now most

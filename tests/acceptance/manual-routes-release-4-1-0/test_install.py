@@ -1,6 +1,6 @@
-"""#12, *Install*: the install section names both plugins; the user settings with the `/tdd` deny; the
-phrase "set up Claude Code harness in this project"; `/setup-matt-pocock-skills`, with GitHub issues
-recommended and `.scratch/` as the alternative.
+"""#12, *Install*: the install section names both plugins; the user settings; the phrase "set up
+Claude Code harness in this project"; `/setup-matt-pocock-skills`, with GitHub issues recommended
+and `.scratch/` as the alternative.
 
 The install section is the manual's first section (`manual41.KINDS`). The phrase is typed as is, so
 the Russian manual carries it in English too.
@@ -18,7 +18,6 @@ CHECKS = {
         "the harness plugin": r"harness@claude-code-harness",
         "the mattpocock-skills plugin": r"/plugin install mattpocock-skills\b|mattpocock-skills@",
         "the user settings": r"~/\.claude/settings\.json|\buser settings\b",
-        "the `/tdd` deny": r"\"deny\"[^\]]*Skill\(mattpocock-skills:tdd\)",
         "the setup phrase": r"set up Claude Code harness in this project",
         "`/setup-matt-pocock-skills`": r"/setup-matt-pocock-skills",
         "GitHub issues recommended": r"GitHub issues[^.;]{0,20}\brecommended\b|\brecommended\b[^.;]{0,30}GitHub issues",
@@ -28,7 +27,6 @@ CHECKS = {
         "the harness plugin": r"harness@claude-code-harness",
         "the mattpocock-skills plugin": r"/plugin install mattpocock-skills\b|mattpocock-skills@",
         "the user settings": r"~/\.claude/settings\.json|пользовательск\w+\s+настройк",
-        "the `/tdd` deny": r"\"deny\"[^\]]*Skill\(mattpocock-skills:tdd\)",
         "the setup phrase": r"set up Claude Code harness in this project",
         "`/setup-matt-pocock-skills`": r"/setup-matt-pocock-skills",
         "GitHub issues recommended": r"(?:GitHub issues|issues в GitHub)[^.;]{0,30}рекоменд|рекоменд\w*[^.;]{0,30}(?:GitHub issues|issues в GitHub)",

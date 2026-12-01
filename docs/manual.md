@@ -26,7 +26,6 @@ file:
 
 ```json
 {
-  "permissions": { "deny": ["Skill(mattpocock-skills:tdd)"] },
   "extraKnownMarketplaces": {
     "claude-code-harness": {
       "source": { "source": "github", "repo": "nikitaCodeSave/claude-code-harness" },
@@ -40,11 +39,11 @@ file:
 }
 ```
 
-The deny blocks `/tdd`, under its short name too. `autoUpdate` turns on updates for both
-third-party marketplaces, where they are off by default. If your settings set
-`DISABLE_AUTOUPDATER`, `DISABLE_UPDATES` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, plugin
-auto-update stays off until you also set `"FORCE_AUTOUPDATE_PLUGINS": "1"` under `env`. Without
-auto-update, update deliberately: `claude plugin update <plugin>@<marketplace>`.
+`autoUpdate` turns on updates for both third-party marketplaces, where they are off by default. If
+your settings set `DISABLE_AUTOUPDATER`, `DISABLE_UPDATES` or
+`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, plugin auto-update stays off until you also set
+`"FORCE_AUTOUPDATE_PLUGINS": "1"` under `env`. Without auto-update, update deliberately:
+`claude plugin update <plugin>@<marketplace>`.
 
 **Once per project — the setup session.** Open Claude Code **at the repository root** and say:
 

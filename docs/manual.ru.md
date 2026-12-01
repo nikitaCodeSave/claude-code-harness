@@ -26,7 +26,6 @@ claude.ai, который синхронизирует его в термина�
 
 ```json
 {
-  "permissions": { "deny": ["Skill(mattpocock-skills:tdd)"] },
   "extraKnownMarketplaces": {
     "claude-code-harness": {
       "source": { "source": "github", "repo": "nikitaCodeSave/claude-code-harness" },
@@ -40,11 +39,11 @@ claude.ai, который синхронизирует его в термина�
 }
 ```
 
-Запрет блокирует `/tdd`, и по короткому имени тоже. `autoUpdate` включает обновления для обоих
-сторонних маркетплейсов — по умолчанию они выключены. Если в ваших настройках задан
-`DISABLE_AUTOUPDATER`, `DISABLE_UPDATES` или `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`,
-автообновление плагинов остаётся выключенным, пока вы не добавите `"FORCE_AUTOUPDATE_PLUGINS": "1"`
-в `env`. Без автообновления обновляйте вручную: `claude plugin update <plugin>@<marketplace>`.
+`autoUpdate` включает обновления для обоих сторонних маркетплейсов — по умолчанию они выключены.
+Если в ваших настройках задан `DISABLE_AUTOUPDATER`, `DISABLE_UPDATES` или
+`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, автообновление плагинов остаётся выключенным, пока вы не
+добавите `"FORCE_AUTOUPDATE_PLUGINS": "1"` в `env`. Без автообновления обновляйте вручную:
+`claude plugin update <plugin>@<marketplace>`.
 
 **Один раз на проект — сессия настройки.** Откройте Claude Code **в корне репозитория** и скажите:
 

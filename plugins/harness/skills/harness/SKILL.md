@@ -233,11 +233,6 @@ The process tools (tracker, specs and tickets, wayfinding, domain modeling) come
   for a project that should not get a remote; run it only with the operator's consent — it
   publishes the repository to an outside service. A headless run with no one to ask records the
   offer, recommendation included, as an open question.
-- **`/tdd` is denied.** It is model-invoked, and it calls writing all tests first an anti-pattern —
-  which is what `/harness:tests` does for a ticket, so the two would pull one build in opposite
-  directions. The operator adds `"deny": ["Skill(mattpocock-skills:tdd)"]` to **user** settings;
-  it blocks the skill under its short name too. `skillOverrides` does not reach plugin skills, and
-  a project file must not impose the deny on teammates.
 
 ## 6. Permissions that actually enforce
 
@@ -290,7 +285,7 @@ keep. End with the operator's next steps:
 - Start Claude Code at the repository root (§6).
 - Auto memory is off in this project (§2): teammates' memory notes for it stop loading, and
   `.claude/settings.local.json` turns it back on for one person.
-- Install `mattpocock-skills` if missing, deny `/tdd` in user settings (§5), then run
+- Install `mattpocock-skills` if missing (§5), then run
   `/setup-matt-pocock-skills` with GitHub issues as the tracker (recommended; local `.scratch/`
   for a project with no remote that should not get one).
 - Every session starts with `/harness:start`: it says where work stands and the one command to type next.

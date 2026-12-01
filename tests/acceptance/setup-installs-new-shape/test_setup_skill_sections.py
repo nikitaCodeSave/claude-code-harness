@@ -1,11 +1,10 @@
 """#4, criterion 5: §1–§8 and *Do not* of the setup skill as #2 specifies, including no `/implement`
-/ `/implement-spec` as the ticket road and the current reason for denying `/tdd`.
+/ `/implement-spec` as the ticket road. The `/tdd` deny #2 asked for is gone (#21).
 
 #2: §1 without *Horizon* and without the bash recipe; §2 table with the new composition, a
 `CODING_STANDARDS.md` row and the marker; §4 root without the flow, no contract ADR, `REVIEW.md`
 as one caveat for teams on the managed review service; §5 install, `/setup-matt-pocock-skills`,
-offer `gh repo create --private` with consent when there is no remote, deny `/tdd` with its
-current reason, no `/implement`/`/implement-spec` as the ticket road, no *Updates*, no *ADRs*
+offer `gh repo create --private` with consent when there is no remote, no `/implement`/`/implement-spec` as the ticket road, no *Updates*, no *ADRs*
 paragraph, no fallback tracker; §7 one `--print` check of the hook text; §8 one line, review
 "after a model upgrade" only; *Do not* reduced to `--dangerously-skip-permissions` and features
 that need an API key.
@@ -15,9 +14,6 @@ Two of these #2 states tersely; the lab audit it cites (`kit-surface-minimal`,
 - §7 stays as it is, plus one `--print` check of the hook text; §8 keeps its steps, and of the
   command map it carries only one line, the one pointing to `/harness:start` (the routes live
   only in `/harness:start`, #2 *Solution*).
-- The current reason for denying `/tdd` (finding F3): `/implement` is no longer in the flow; what
-  remains is that `tdd` is model-invoked and calls writing all tests first an anti-pattern, which
-  is exactly what `/harness:tests` does.
 
 §3 (the paths) is #5's ticket and §6 is unchanged by #2, so neither is checked here; the checks
 that read the whole skill leave §3 out."""
@@ -99,17 +95,6 @@ def test_s5_offers_a_private_remote_with_consent_when_there_is_none():
     assert re.search(r"gh repo create\b[^`]*--private", s5), "§5 does not offer `gh repo create --private`"
     assert re.search(r"\bremote\b", s5, re.I), "§5 does not tie the offer to a missing remote"
     assert re.search(r"consent|approv|confirm|agree|\boffer", s5, re.I), "§5 does not make it an offer"
-
-
-def test_s5_denies_tdd_for_its_current_reason():
-    tdd = [i for i in items(skill_section("5")) if re.search(r"\btdd\b", i)]
-    assert tdd, "§5 says nothing about /tdd"
-    reason = " ".join(tdd)
-    assert "/implement" not in reason, f"the /tdd deny is still explained through /implement: {reason!r}"
-    assert re.search(r"/harness:tests|all tests first", reason), \
-        f"the /tdd deny does not name what it contradicts (writing the tests first, /harness:tests): {reason!r}"
-    # already true at the commit these tests were written on; kept so the rewrite keeps it
-    assert "Skill(mattpocock-skills:tdd)" in reason, f"§5 no longer gives the deny rule: {reason!r}"
 
 
 def test_no_implement_or_implement_spec_as_the_ticket_road():

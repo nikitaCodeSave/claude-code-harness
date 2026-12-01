@@ -10,8 +10,7 @@ sample size ("N=3") or a score difference ("within 0.05"). A justification or a 
 a sentence that gives a reason ("because", "why", "for the same reason") or talks about measuring or
 the lab; "what changed and why" (the commit message) is not a reason, and the manual's last section —
 the one link to the README's bases — is not read. The README's record of bases is *How we work — and
-why* and its twin. `Skill(mattpocock-skills:tdd)` in the user settings is a permission rule, not a
-name a user types (#11 reads it the same way)."""
+why* and its twin."""
 import re
 
 import pytest
@@ -71,7 +70,7 @@ def test_no_document_a_user_reads_names_the_retired_commands():
     assert not hits, "a document a user reads names a retired command:\n  " + "\n  ".join(hits)
 
 
-FULL = re.compile(r"(?<![\w(-])/?mattpocock-skills:(?!code-review(?![\w-]))[\w-]+")
+FULL = re.compile(r"(?<![\w-])/?mattpocock-skills:(?!code-review(?![\w-]))[\w-]+")
 
 
 def test_pocock_skills_go_by_short_names_and_code_review_keeps_its_full_name():

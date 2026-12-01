@@ -141,7 +141,6 @@ CHANGELOG.md                      все изменения и что делат
 
 ```json
 {
-  "permissions": { "deny": ["Skill(mattpocock-skills:tdd)"] },
   "extraKnownMarketplaces": {
     "claude-code-harness": {
       "source": { "source": "github", "repo": "nikitaCodeSave/claude-code-harness" },
@@ -155,9 +154,6 @@ CHANGELOG.md                      все изменения и что делат
 }
 ```
 
-- **Запрет** не пускает `/tdd`. Его вызывает модель, и он называет написание всех тестов заранее
-  антипаттерном — а именно это делает `/harness:tests` для тикета, — так что они тянули бы одну
-  сборку в разные стороны. Почему в потоке нет ритуала test-first — ниже.
 - **`autoUpdate`** включает обновления: у сторонних маркетплейсов они по умолчанию выключены. Если
   в ваших настройках задан `DISABLE_AUTOUPDATER`, `DISABLE_UPDATES` или
   `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, обновлениям плагинов нужен ещё

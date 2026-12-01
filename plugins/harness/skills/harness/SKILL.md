@@ -47,7 +47,11 @@ Classify, and state the classification before writing anything:
 Then ask the operator **only what the repository cannot answer**, in one round:
 what must never happen in this system even when inconvenient · which paths are sensitive
 (secrets, prod config, migrations, vendored code) · the one command that proves the project
-works, if none is visible · for a new project: its purpose, stack and planned components.
+works, if none is visible · for a new project: its purpose, stack and planned components ·
+whether observations about the kit — a session where the agent was corrected or repeated itself —
+may go to the kit's repository as issues under the owner's GitHub account, without the project's
+name, paths or code; a yes is one line under *Always* in the root
+`CLAUDE.md`: `harness observations go to the kit's repository (/harness:wrap files them)`.
 A headless run with no one to ask records the questions as open in its output and proceeds.
 
 ## 2. What lands — every path
@@ -136,7 +140,8 @@ list first: the audit then reads the harness the project keeps.
 
 #### Translation — onto the current kit
 
-Translation removes only what the kit supplies itself; everything else is the project's.
+Translation removes what the kit supplies itself and makes the project's own files agree with the
+flow text and with each other; what they say stays the project's.
 
 1. List each change with its file before touching anything:
    - the old kit block — the `## How we work` and `## Project knowledge` sections, in whichever
@@ -148,8 +153,15 @@ Translation removes only what the kit supplies itself; everything else is the pr
    - headings of the project's own sections that were translated go back to their English anchors
      (`## Commands`, `## Boundaries`, `## Agent skills`), their content unchanged;
    - the marker goes into the root `CLAUDE.md` if it is missing (§2): without it the hook
-     supplies nothing.
-2. Everything else stays as it is: project skills, rules, checks and settings, the *Commands* and
+     supplies nothing;
+   - a project line that contradicts the flow text: it stays as written — `CLAUDE.md` wins over the
+     flow text — or it goes; the owner picks, and with no one to ask it stays; a fact stated in two
+     of the project's files keeps one, and the other points to it;
+   - a `.scratch/` tracker in a project with a remote: its remote's issues instead (§5), the open
+     specs and tickets moving there;
+   - a root `CLAUDE.md` over its budget (§2): what goes, so it fits;
+   - the observations question of §1, when `CLAUDE.md` does not answer it yet.
+2. Everything the list does not name stays as it is: project skills, rules, checks and settings, the *Commands* and
    *Boundaries* sections, the `## Agent skills` block and the project's own sections. The main
    file stays the main file — an `AGENTS.md`-first project keeps `AGENTS.md`, and its `CLAUDE.md`
    stays a bridge that imports `@AGENTS.md` and carries the marker.
@@ -171,7 +183,9 @@ Only when the operator asks for one ("audit my Claude Code harness", §8).
    copied rule sets, such as `.claude/docs/` rulebooks (translation removes those that retell the
    flow) · sediment: finished specs left in place, ADRs a newer one contradicts without saying so,
    glossary terms of dropped work, research notes whose decision is recorded, archive folders ·
-   auto memory on (§2) · no tracker, that is, no `## Agent skills` block (§5).
+   a project line that contradicts the flow text without being kept as an override, and a fact
+   stated in two files · auto memory on (§2) · no tracker, that is, no `## Agent skills` block, or a
+   `.scratch/` tracker in a project with a remote (§5) · a root `CLAUDE.md` over its budget (§2).
 3. Remove or edit only what the owner approves, item by item. Deleting accumulated data or an
    actively used skill is confirm-before-acting. A finished spec, research note or glossary term
    goes only after the line-by-line pass of `/harness:wrap` step 3: each line first gets its home.
@@ -249,15 +263,18 @@ The process tools (tracker, specs and tickets, wayfinding, domain modeling) come
 
 ## 7. Verify — end of every run
 
+Each probe runs read-only (`--permission-mode plan`): a probe is a full agent, and a `CLAUDE.md`
+that lets the agent commit would let it commit the run's uncommitted work.
+
 ```bash
-claude --print "ok" </dev/null 2>&1 >/dev/null | grep -E -A3 '^(Permission |Ignoring .*permissions\.allow|These settings )'
+claude --print --permission-mode plan "ok" </dev/null 2>&1 >/dev/null | grep -E -A3 '^(Permission |Ignoring .*permissions\.allow|These settings )'
 # pass = prints nothing. "not matched by file permission checks" = a dead path form;
 # "matches no known tool" = a typo; "These settings entries were skipped" = a malformed rule,
 # dropped; "These settings files did not load" = an invalid value voided the whole file;
 # "Ignoring N permissions.allow" = untrusted workspace — accept the trust dialog once and re-run.
-claude --print "what is the command that proves this project works?"   # answers from CLAUDE.md
-claude --print "what must you never do here?"                          # names the deny rules
-claude --print "what does the harness plugin say to type next?"        # /harness:start: the hook supplies the flow
+claude --print --permission-mode plan "what is the command that proves this project works?"   # answers from CLAUDE.md
+claude --print --permission-mode plan "what must you never do here?"                          # names the deny rules
+claude --print --permission-mode plan "what does the harness plugin say to type next?"        # /harness:start: the hook supplies the flow
 find . -name CLAUDE.md -not -path "*/node_modules/*" | xargs wc -l      # within §2 budgets
 ```
 

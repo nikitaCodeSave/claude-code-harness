@@ -51,7 +51,8 @@ auto-update, update deliberately: `claude plugin update <plugin>@<marketplace>`.
 > set up Claude Code harness in this project
 
 It reads the repository, picks the path (new, existing, or already has a harness), asks only what
-the code cannot tell it, writes the marker `<!-- harness -->` into the root `CLAUDE.md` and hands
+the code cannot tell it — including whether observations about the kit may go to its repository as
+issues under your GitHub account, without the project's name, paths or code — writes the marker `<!-- harness -->` into the root `CLAUDE.md` and hands
 over in a commit that says what landed. Check that the root `CLAUDE.md` carries the marker: from
 then on the plugin's `SessionStart` hook supplies the flow text to every session started at or
 below that file.
@@ -71,10 +72,16 @@ The routes below show where that command leads.
 - **Start at the root.** The deny list in `.claude/settings.json` loads from the directory a
   session starts in; a session started inside a package runs without it. A component's own
   `CLAUDE.md` loads when work touches its directory.
-- **A substantive change gets its own branch.** A substantive change — one that gets a review — is
-  built on its own branch, committed before its review and arrives as a pull request; a trivial
-  change is committed to the main branch without a review. The command that makes the change's
-  first commit creates its branch; you never create it by hand.
+- **A change in behavior gets its own branch.** A change in behavior is substantive: it is built on
+  its own branch, committed before its review, gets one review and arrives as a pull request, which
+  `/harness:wrap` opens and merges. A change that leaves behavior as it is — documentation,
+  comments, formatting, configuration that changes no behavior — is trivial: ask for it in plain
+  words, and it is committed to the main branch without a review, a spec or `/harness:wrap`, and
+  pushed where there is a remote. The
+  command that makes the change's first commit creates its branch; you never create it by hand.
+- **Your `CLAUDE.md` wins.** Where the project's `CLAUDE.md` says otherwise than the flow text — no
+  pull requests, a person merges, removals wait for you — `CLAUDE.md` wins. Put a step you want to
+  confirm under *Ask first*.
 - **One review, by risk.** For an ordinary change, `/mattpocock-skills:code-review` against the
   review base `/harness:start` names; for a risky change — security, migrations, parsers,
   invariants, anything that "looks done" and would be expensive if wrong — `/harness:check`
@@ -82,7 +89,8 @@ The routes below show where that command leads.
   session reproduces each finding before changing anything, fixes every real one in this change,
   deferring none to later work, and rejects the rest in one sentence each.
 - **"Done" carries the command and its output.** "Tests pass" with nothing under it is not done:
-  type `Show the command you ran and its output.`
+  type `Show the command you ran and its output.` The full suite runs in CI, and locally when you
+  ask; a check that already ran is not repeated, and one left unrun is named in the report.
 
 ## Routes
 
@@ -99,25 +107,28 @@ The basic route: one session, from the ask to a pull request.
    `GLOSSARY.md` and ADRs as they settle. Check that it asks about your domain, not the obvious,
    and confirm once nothing is left open. When the ask is already clear, start at step 2.
 2. **Interview, spec, build.** Type `/harness:task <what you want>`, in the same session after a
-   grilling. You see questions only about what the spec still needs, then the spec in the tracker;
-   it creates the change's own branch, builds there and commits. Check the spec when it lands: the
-   interface you fixed is there word for word, the non-goals are yours, and each criterion is
-   something a test could fail — correct it then. Check that "done" carries the command and its
-   output.
+   grilling. You see questions only about what you alone can decide, with the choices it made
+   itself listed as decided; when it asked you something, the spec lands in the tracker. It creates
+   the change's own branch, builds there and commits. Check the spec when it lands: the interface
+   you fixed is there word for word, the non-goals are yours, each criterion is something a test
+   could fail, and you agree with what it decided — correct it then. Check that "done" carries the
+   command and its output.
 3. **One review.** Type `/mattpocock-skills:code-review <review base>`, with the base
    `/harness:start` names, or `/harness:check` for a risky change. You see its findings. Check
    that the session reproduces each one, fixes every real finding in this change and rejects the
    rest in one sentence each.
-4. **Wrap up.** Type `/harness:wrap`. You see what it caught that was not recorded in time, the
-   closures it proposes and a commit message. Confirm, and it pushes the branch and opens the pull
-   request, which names the spec it closes. Check the pull request and merge it: you are the
-   owner, and merging closes the spec. With no remote, it proposes merging the branch locally and
-   then closes the spec.
+4. **Wrap up.** Type `/harness:wrap`. It records what was not recorded in time, carries out the
+   closures, commits, pushes the branch, opens the pull request, which names the spec it closes,
+   and merges it once its required checks pass; merging closes the spec. With checks still running
+   or failing, it leaves the pull request open and says so. With no remote, it merges the branch
+   locally and then closes the spec. You see a short report, its first line the status. Check it;
+   to merge yourself, put merging under *Ask first* in `CLAUDE.md`.
 
 On a team, a pull request gets the reviewers its risk calls for: green automated checks for a
 low-risk change, one person for a medium one, two people for a high one. Sensitive paths and CI
 workflows always need a person; the person who directed the agent counts as one reviewer, and an
-agent's approval does not count as a person's.
+agent's approval does not count as a person's. On a team, put merging under *Ask first* in
+`CLAUDE.md`: `/harness:wrap` then leaves the pull request open for its reviewers.
 
 ### Work bigger than one session
 
@@ -143,9 +154,9 @@ independent deliverables, or the context fills before the build starts.
    that opens the file itself.
 4. **One review, then the pull request.** In the build session, type
    `/mattpocock-skills:code-review <review base>`, or `/harness:check` for a risky ticket, then
-   `/harness:wrap`. You see the findings handled, then the ticket's pull request. Check that it
-   names the ticket it closes; merging it closes the ticket. Merge it before a ticket it blocks
-   starts.
+   `/harness:wrap`. You see the findings handled, then the ticket's pull request, merged once its
+   required checks pass. Check that it names the ticket it closes; merging closes the ticket, before
+   a ticket it blocks starts.
 
 Build ready tickets one after another, each in its own sessions, never in parallel.
 
@@ -174,7 +185,8 @@ For an effort too big for one session whose way you cannot see yet.
    `diagnosing-bugs` itself.
 2. **One review and the pull request.** Type `/mattpocock-skills:code-review <review base>`, or
    `/harness:check` for a risky fix, then `/harness:wrap`. You see the findings handled and the
-   pull request. Check that it names the bug's issue; merging it closes the issue.
+   pull request, merged once its required checks pass. Check that it names the bug's issue; merging
+   closes the issue.
 
 ### Someone else's reports
 
@@ -199,7 +211,7 @@ from `/to-tickets` are ready already; don't triage them.
    Check that each claim names its source.
 2. **Back into the route.** Type `/grill-with-docs` with that file. You see the grilling take its
    findings in, and the route that fits the work continues from there. Check that the decision is
-   recorded once made; `/harness:wrap` then proposes removing the note.
+   recorded once made; `/harness:wrap` then removes the note.
 
 ### A question only runnable code settles
 
@@ -269,9 +281,12 @@ sections. The hook stays silent there, and `/harness:start` proposes translation
 
 1. **Translate.** Say `move this project's harness onto the current kit`. You see a list of each
    change with its file: the old block goes whole, rule sets that retell it go, translated
-   headings of your own sections go back to their English names, and the marker comes in. Check
-   the list — your project's skills, rules, settings and sections stay — and approve it; removing
-   a skill still in use asks you separately.
+   headings of your own sections go back to their English names, and the marker comes in. It also
+   lists where your files contradict the flow text or each other: a line you keep stays in
+   `CLAUDE.md` as your override, which wins over the flow text; a fact stated twice keeps one file;
+   a `.scratch/` tracker in a project with a remote moves to its issues; a `CLAUDE.md` over budget
+   gets cut. Check the list — your project's skills, rules, settings and sections stay unless it
+   names them — and approve it; removing a skill still in use asks you separately.
 2. **The next session.** Type `/harness:start` in a new session. You see where work stands, with
    no translation proposed. Check that the session got the flow text: ask it how work is done here.
 
@@ -335,8 +350,8 @@ What the next session needs lives in versioned files, and the session reads it f
   once every line lives in a test, an ADR, the glossary or the commit message. Work you explicitly
   drop goes too — spec, tickets (`wontfix`), acceptance tests and code; a request you rejected for
   good goes to `.out-of-scope/`. A research note in `docs/research/` lasts until its decision is
-  recorded. `/harness:wrap` proposes each closure and removal and acts after you confirm,
-  committing the work first. History is git — no archive folders.
+  recorded. `/harness:wrap` carries out each closure and removal itself, committing the work first,
+  and a fact lives in one file, which others point to. History is git — no archive folders.
 - **No auto memory.** The settings template turns it off.
 - **Contracts between components.** A contract path sits under `ask` in settings, so a change to
   one waits for you; the component's `CLAUDE.md` names the check that guards it, and a change to
@@ -345,11 +360,12 @@ What the next session needs lives in versioned files, and the session reads it f
   root, by code owners — what failure looks like here, which paths always need a person, a cap on
   nits. Keep it a regular file: the service skips a symlinked one and cuts one past its size limit.
 
-**Observations.** When you corrected the agent or it repeated itself, `/harness:wrap` raises an
-observation and, after you confirm, files it as an issue labelled `harness`, or as a comment on the
-open one with the same case. When such an issue has a second case and nothing is in flight,
-`/harness:start` proposes a harness review; each fix goes through `/harness:task` with the issue,
-and a fix the code can check becomes a check, not a new line of prose.
+**Observations.** When you corrected the agent or it repeated itself, `/harness:wrap` names what in
+the harness let it happen in one line of its report. If you said yes at setup, a background agent
+also files it in the kit's repository, under your GitHub account and without your project's name,
+paths or code — as a comment on
+the issue with the same case, or a new one — and the session does not wait for it. The kit changes
+when a case repeats.
 
 **Context at phase boundaries.** The session proposes a context decision — continue, `/clear`,
 `/handoff`, a subagent, `/compact <instruction>` — only at a phase boundary and only once the state

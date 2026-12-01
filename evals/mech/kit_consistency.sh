@@ -112,7 +112,7 @@ say "settings template sets autoMemoryEnabled: false" $([ "$(jq '.autoMemoryEnab
 flat() { tr '\n' ' ' < "$1" | tr -s ' '; }   # rules wrap across lines; match them as prose
 homes='a test, an ADR, the glossary or the commit message'
 pk=$(sed -n '/^## Project knowledge/,$p' plugins/harness/hooks/flow.md | tr '\n' ' ' | tr -s ' ')
-for k in "without the owner's confirmation" 'removed or closed' 'acts only after the owner confirms' 'commits the work first' \
+for k in 'closed and removed by the agent itself' 'which commits the work first' 'A fact lives in one file' \
          'superseded by NNNN' 'A changed decision is a new ADR' 'ADRs marked deprecated or superseded are skipped' 'Finished and reviewed' \
          "once every line of it lives in $homes" 'closed in the tracker' 'Work the owner explicitly drops' '"later" is not "drop"' \
          'code built only for it' 'until the owner reverses it' 'docs/research/' 'no archive folders' \
@@ -120,23 +120,30 @@ for k in "without the owner's confirmation" 'removed or closed' 'acts only after
   say "flow text Project knowledge: '$k'" $(printf '%s' "$pk" | grep -qF -- "$k"; echo $?)
 done
 w=$(flat plugins/harness/skills/wrap/SKILL.md)
-for k in "propose them, don't act yet" 'once its review (if it needs one) is done' 'line by line' "$homes" \
+for k in 'nothing here waits for my confirmation' 'a step under *Ask first*' 'a fact lives in one file' \
+         'carried out in step 5, once the work is committed' \
+         'once its review (if it needs one) is done' 'line by line' "$homes" \
          'not deleted' 'explicitly told you to drop' '"later" is not "drop"' 'any code built only for it' \
-         'wontfix' 'deprecated' 'superseded by NNNN' 'After I confirm' 'commit the work, then carry out the closures' \
+         'wontfix' 'deprecated' 'superseded by NNNN' 'then carry out the closures' \
          'commit the removals on their own' 'this step only catches the ones that weren'"'"'t'; do
   say "/harness:wrap: '$k'" $(printf '%s' "$w" | grep -qF -- "$k"; echo $?)
 done
 order=$(python3 - <<'PY'
 t=open('plugins/harness/skills/wrap/SKILL.md').read().lower()
-s4=t.find("propose them, don't act yet"); conf=t.find('after i confirm'); act=t.find('carry out the closures')
-print(0 if -1 not in (s4,conf,act) and s4 < conf < act and t.count('carry out') == 1 else 1)
+com=t.find('commit the work with a message'); act=t.find('carry out the closures')
+print(0 if -1 not in (com,act) and com < act and t.count('carry out the closures') == 1 else 1)
 PY
 )
-say "/harness:wrap acts on closures only after the confirmation" "$order"
+say "/harness:wrap commits the work before it carries out the closures" "$order"
 s=$(flat plugins/harness/skills/start/SKILL.md)
 say "/harness:start routes only reviewed or explicitly dropped work to /harness:wrap" \
   $(printf '%s' "$s" | grep -qF "explicitly dropped" && printf '%s' "$s" | grep -qF "review (if it needs one) is done"; echo $?)
 
+echo "M11 — setup's verification probes run read-only"
+probes=$(sed -n '/^## 7\. Verify/,/^## 8\./p' plugins/harness/skills/harness/SKILL.md | grep -E '^claude --print')
+rw=$(printf '%s\n' "$probes" | grep -v -- '--permission-mode plan')
+[ -n "$rw" ] && echo "$rw" | sed 's/^/    /'
+say "§7 has its probes, and each runs with --permission-mode plan" $([ -n "$probes" ] && [ -z "$rw" ]; echo $?)
 echo "M10 — every /name in shipped text is a /harness:* command, a skill of the installed mattpocock-skills or a listed built-in"
 unres=$(python3 - <<'PY'
 import json,os,pathlib,re

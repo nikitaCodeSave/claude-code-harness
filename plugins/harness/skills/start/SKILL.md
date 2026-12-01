@@ -25,9 +25,7 @@ Look, in this order:
    remote that should not get one). A spec or
    ticket is open while its acceptance criteria are not all covered by code and passing tests.
    Read tracker state only; change nothing.
-5. Open issues labelled `harness` in that tracker, with how many comments each has (on GitHub,
-   `gh issue list --label harness --json number,title,comments`).
-6. The last few commits.
+5. The last few commits.
 
 Answer in a few lines, in the language I write in:
 - **Where you are** — the task in flight, if any, and its stage.
@@ -36,19 +34,17 @@ Answer in a few lines, in the language I write in:
     interface cannot yet be stated in one message, start with `/grill-with-docs <the idea>`, then
     `/harness:task` in the same session. A recommendation, not a step; otherwise leave it out.
 - **Then** — the one or two commands after it.
-- **Harness review** — only when nothing is in flight (a clean working tree, no open spec, ticket
-  or pull request) and an open issue labelled `harness` has at least one comment, so the same
-  observation came up twice: propose a review of those issues, naming them; each fix goes through
-  `/harness:task <the issue>`. Otherwise leave this line out — upkeep never interrupts work.
 
 Two questions set the route for new work: does it resolve in conversation, and does it fit one
-session?
+session? Work that leaves behavior as it is — documentation, comments, formatting, configuration
+that changes no behavior — takes no route: it is asked for in plain words, done, committed to the
+main branch and pushed where there is a remote.
 - Resolves in conversation → an interview settles it: an ask and its fixed interface stated in one
   message → `/harness:task`; otherwise `/grill-with-docs <the idea>` first, then `/harness:task` in
   the same session. A question only a runnable answer settles (state, business logic, a UI to see)
   → `/prototype <the question>` first; what it shows goes back into the interview.
-- Fits one session → `/harness:task <what you want>` (interview, spec and build in this session) →
-  one review → `/harness:wrap`.
+- Fits one session → `/harness:task <what you want>` (interview, a spec when the interview asked
+  something, and the build in this session) → one review → `/harness:wrap`.
 - Does not fit one session → `/to-spec`, then `/to-tickets`; then for each ticket
   `/harness:tests <ticket>` in its own session, then `/harness:build <ticket>` in a fresh one.
 - Large and still foggy → `/wayfinder` first; once its map clears, it merges into the route above
@@ -76,14 +72,15 @@ Route by what you found:
   first; on the main branch, it moves to a branch of its own, named as `/harness:task` names one.
   Reproduce each finding before changing anything; fix every real one in this change, none
   deferred to later work, and reject the rest in one sentence each.
-- A trivial change, finished → `/harness:wrap`: it commits it to the main branch, without a review.
-- Finished and reviewed → `/harness:wrap`: once I confirm, it opens the pull request, or, with no
-  remote, proposes merging the branch locally.
+- A trivial change, finished → `Commit it to the main branch and push it.`, typed as is: no review
+  and no `/harness:wrap`.
+- Finished and reviewed → `/harness:wrap`: it opens and merges the pull request, or, with no remote,
+  merges the branch locally.
 - A spec whose criteria all pass and whose review (if it needs one) is done, still open with no
-  pull request, or work I've explicitly dropped → `/harness:wrap`: it proposes the closures and acts
-  once I confirm.
-- An open pull request for finished work → mine to merge; the merge closes the spec or ticket it
-  names, and the tickets it blocks start from a main branch with its code.
+  pull request, or work I've explicitly dropped → `/harness:wrap`: it carries out the closures.
+- An open pull request for finished work → `/harness:wrap`: it merges it once its required checks
+  pass; the merge closes the spec or ticket it names, and the tickets it blocks start from a main
+  branch with its code.
 - A spec left half-built by an earlier session: with acceptance criteria → `/harness:tests <spec>`
   now, then `/harness:build <spec>` in a fresh session; without acceptance criteria →
   `/to-tickets <spec>`.

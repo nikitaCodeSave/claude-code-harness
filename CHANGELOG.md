@@ -8,6 +8,80 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
+## [4.3.0] — 2026-12-02
+
+The ticket route runs through the ticket, `/harness:wrap` merges with a merge commit by default,
+and one observation is a reason to look for a basis (#29). From #23–#28, filed by `/harness:wrap`
+from one downstream project and triaged by the maintainer: most of them pointed at kit text that
+could not be followed as written, or at a route with no end.
+
+### Before updating
+- **Merge commits by default.** `/harness:wrap` merges a pull request with a merge commit, and with
+  no remote the local merge is a merge commit too (`--no-ff`). A project that squashes or rebases
+  names its method in the root `CLAUDE.md`, which wins.
+- **The ticket carries the route's state.** `/harness:tests` posts a comment on the ticket that maps
+  each criterion to its tests, "already true" or "not automatable", with the tests commit id (for a
+  `.scratch/` tracker, in the ticket's file); `/harness:build` stops on a wrong test with a comment
+  on the ticket, and `/harness:tests` and `/harness:build` read the ticket with its comments. A
+  ticket whose tests were committed before this release has no table; the build works without it.
+- A project whose `CLAUDE.md` requires every commit to be green is told by `/harness:tests`, before
+  its commit, that the commit fails by design and that squash-merging keeps the main branch green.
+  The session does not edit `CLAUDE.md`.
+
+### Changed
+- **`/harness:wrap`, step 5:** the merge method, named in words rather than as a `gh` flag, since
+  GitLab is supported too. Every commit and its message stay on the main branch; the commit
+  message carries what and why, and removals are committed on their own.
+- **`/harness:tests`:** every criterion becomes tests except one no test can check; a criterion
+  that only asks for a document gets no test, and its row is "not automatable: checked at review
+  against the ticket"; a test of an interface that does not exist yet may fail on its absence; the
+  commit fails by design until the build; the criterion table goes on the ticket. On a ticket whose
+  build stop comment is newer than the last commit to its tests, the session fixes only the tests
+  that comment names, in their own commit, and stops where the criterion itself is wrong and the
+  ticket still states it.
+- **`/harness:build`:** the code works for every valid input, not only for the tests; once the
+  tests pass it breaks each behavior the criteria name once, sees its test fail and restores the
+  code; a test that looks wrong or stays green stops the build with a comment on the ticket; the
+  untouched-tests check runs from the last commit `/harness:tests` made.
+- **`/harness:start`:** a build stop comment newer than the last commit to the ticket's tests routes
+  to `/harness:tests <ticket>`.
+- **`/harness:wrap`, step 4:** observations also trigger on a kit instruction that could not be
+  followed as written or conflicted with the project's rules; the issue has four sections — *Kit
+  text* (quoted, with its path), *What happened*, *How the owner resolved it* (with the rejected
+  alternatives) and *Proposed kit change* — and marks what the owner did not decide; the
+  subagent's brief is written from the session's records, not from memory.
+- **The flow text**, one item: a check is added only for a rule that has to hold every time,
+  because each check is upkeep. No other flow line changes. `/harness:wrap`'s step 1, which sends a
+  mechanical rule to a check, carries the same condition.
+- **One case and a basis.** `GLOSSARY.md` (*Observation*), `AGENTS.md`, `CODING_STANDARDS.md`, the
+  README and the manual: one observation, the maintainer's own included, is a reason to look for a
+  basis — research, a first-party source, established practice or a measurement — not a basis by
+  itself, and not a reason to wait for a second project. ADR 0006's "One case does not change the
+  kit" still holds.
+- **README, both languages:** *How we work — and why* names the bases of these steps — the README's
+  *A test shows it can fail*; Extreme Programming, Adzic's *Specification by Example* and Cucumber
+  for sending a wrong test back to its authors; ISTQB CTFL v4.0.1 §1.4.4 and §4.5.3 for tracing
+  criteria to tests and checking one by hand, and its risk "using a test tool when manual testing
+  is more appropriate"; Anthropic's prompting guide, *Avoid focusing on passing tests and
+  hardcoding*; and the other half of the Claude Code best-practices passage the README already
+  cited: "Whatever the scope, keep the enforced set small. Every hook and deny rule will
+  occasionally fire when it shouldn't, and someone has to maintain each one." The lab has measured
+  none of them. The manual, both languages, describes the ticket comments, the wrong-test path and
+  the merge method.
+
+### Verified
+- Text level: the acceptance tests of #29 (`tests/acceptance/ticket-route-through-the-ticket/`) and
+  every earlier suite; `./evals/run.sh mech`; `./evals/run.sh sessions`.
+- One headless smoke run of a toy `.scratch/` ticket through `/harness:tests` and `/harness:build`
+  with these texts: the criterion table in the ticket's file with all three row kinds and the commit
+  id; the build breaking each behavior once, its test failing on its own assertion, the code
+  restored; and, on a planted test that contradicts a criterion, a stop with a comment in the
+  ticket's file and no code written. A smoke check, not a measurement. The changed parts of
+  `/harness:tests` and `/harness:build`, which adapt measured prompts, are not re-measured.
+
+### Not changed
+- The setup skill and its templates; no command, hook, agent, label or setting is added.
+
 ## [4.2.2] — 2026-12-01
 
 The kit stops asking for a deny on one skill of another plugin (#21).

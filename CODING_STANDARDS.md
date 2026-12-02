@@ -94,6 +94,15 @@ updates the glossary in the same change.
 - Breach: "flow" for a route; "migration" for a translation.
 - Basis: 5589167; 15dddb6; 4413b03; 5108fbb; #10 user story 26.
 
+### A line goes in the flow text only if no command carries it
+
+A line goes in the flow text only if it must hold in a session where no command was typed; a step
+of one route goes in that route's command.
+- Breach: a step of the ticket route — the break step, the criterion table — written into the flow
+  text, where it is paid for on every turn of every session.
+- Basis: #29, decision 11; `AGENTS.md`, *Conventions that are not obvious*: every line of the flow
+  text is paid for on every turn of every session.
+
 ## Duplication that is deliberate
 
 Not a smell here; check instead that the copies agree (`AGENTS.md`, *Reviewing work here*: grep the

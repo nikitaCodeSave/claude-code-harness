@@ -291,13 +291,13 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
     through an interface is nearly the whole implementation, and over mutation tooling, a
     dependency with slow runs.
   - *A wrong test goes back to its authors.* `/harness:build` stops on a test it finds wrong and
-    writes why on the ticket; a new `/harness:tests` session fixes only the tests that comment
-    names, and a wrong criterion is the owner's to correct first. Practice sends a disagreement
-    about a test back to its authors and a wrong criterion to the owner (Extreme Programming,
-    Adzic's *Specification by Example*, Cucumber); tests written in a separate session and
-    read-only for the build are the 9 of 9 above; and the ticket is the one thing the next fresh
-    session reads. Chosen over keeping the reason only in the build's report, which is lost with
-    the session.
+    writes why on the ticket; a new `/harness:tests` session fixes only the tests that comment names
+    and names its fix commit there, and a wrong criterion is the owner's to correct first. Practice
+    sends a disagreement about a test back to its authors and a wrong criterion to the owner
+    (Extreme Programming, Adzic's *Specification by Example*, Cucumber); tests written in a separate
+    session and read-only for the build are the 9 of 9 above; and the ticket is the one thing the
+    next fresh session reads. Chosen over keeping the reason only in the build's report, which is
+    lost with the session.
   - *Each criterion has a row on the ticket*: its tests, "already true" with what holds it, or "not
     automatable" with how it is checked. Tracing the test basis to its tests, and checking a
     criterion by hand where automation does not fit, are established practice in ISTQB's
@@ -314,7 +314,8 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
     test cases. Do not hard-code values or create solutions that only work for specific test
     inputs." Anthropic's system cards document models special-casing tests.
   - *The red commit*: the tests commit fails by design until the build. A project whose
-    `CLAUDE.md` requires every commit to be green is told before the commit that squash-merging
+    `CLAUDE.md` requires every commit to be green and names no squash-merging is told before the
+    commit that squash-merging
     keeps the main branch green; the method stays the project's to name.
 - **A fix goes where it belongs**: a new rule the code can check becomes a check, not a new line
   of prose; the prohibitions under *Boundaries* stay where they are. First-party guidance: "If

@@ -11,12 +11,15 @@ into tickets, and each ticket comes back here. For a ticket, say its criteria ar
 into it first.
 
 If its acceptance tests are already committed and a comment in which `/harness:build` stopped on a
-wrong test is newer than the last commit to those tests, this session is the fix: on their branch,
-fix only the tests that comment names. Take expected values from the criteria as $ARGUMENTS states
-them now; where the comment shows a criterion itself is wrong and $ARGUMENTS still states it, stop
-instead: correcting the criterion is mine. Run the fixed tests, report the command and its output,
-commit only the fixed tests in their own commit and give me its id. The build runs again in a fresh
-session: `/harness:build $ARGUMENTS`. Nothing below applies to a fix.
+wrong test is newer than the last commit to those tests — on a `.scratch/` ticket, whose comments
+carry no time, one that comes after the last comment `/harness:tests` left there — this session is
+the fix: on their branch, fix only the tests that comment names. Take expected values from the
+criteria as $ARGUMENTS states them now; where the comment shows a criterion itself is wrong and
+$ARGUMENTS still states it, stop instead: correcting the criterion is mine. Run the fixed tests,
+report the command and its output, commit only the fixed tests in their own commit and give me its
+id. Then post a comment on $ARGUMENTS (in the ticket's file, for a `.scratch/` tracker) that names
+the fix commit and the tests it fixed. The build runs again in a fresh session:
+`/harness:build $ARGUMENTS`. Nothing below applies to a fix.
 
 Otherwise turn every acceptance criterion into tests under tests/acceptance/<slug>/, except one no
 test can check, exercising only the public interface it names. Take expected values from it, not

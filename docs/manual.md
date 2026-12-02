@@ -151,9 +151,9 @@ independent deliverables, or the context fills before the build starts.
    You see the tests fail, the commit id and the table. Check that each test fails on its own
    assertion, not on an import error — a test of an interface that does not exist yet may fail on
    its absence — and that every criterion has its row. A ticket without acceptance criteria gets no
-   tests: write its criteria into it first. If your `CLAUDE.md` requires every commit to be green,
-   the session says so before committing: squash-merging keeps the main branch green, and the
-   method is yours to name in `CLAUDE.md`.
+   tests: write its criteria into it first. If your `CLAUDE.md` requires every commit to be green
+   and names no squash-merging, the session says so before committing: squash-merging keeps the
+   main branch green, and the method is yours to name in `CLAUDE.md`.
 3. **The build — a fresh session on that branch.** Type `/harness:build <ticket>` in a fresh
    session. It reads the ticket with its comments and works on the ticket's branch against those
    tests without editing them. Once they pass, it breaks each behavior the criteria name once, sees
@@ -166,7 +166,8 @@ independent deliverables, or the context fills before the build starts.
    - **A wrong test.** If a test looks wrong, or stays green while its behavior is broken, the
      build stops and says what is wrong in a comment on the ticket. If the criterion itself is wrong,
      correct it in the ticket. Then type `/harness:tests <ticket>` in a new session: it fixes only
-     the tests that comment names, in their own commit. Then `/harness:build <ticket>` in a fresh
+     the tests that comment names, in their own commit, and names that commit in a comment on the
+     ticket. Then `/harness:build <ticket>` in a fresh
      session again. `/harness:start` names the same step while the stop comment is newer than the
      last commit to the ticket's tests.
 4. **One review, then the pull request.** In the build session, type
@@ -384,8 +385,9 @@ also files it in the kit's repository, under your GitHub account and without you
 paths or code — as a comment on
 the issue with the same case, or a new one — and the session does not wait for it. The issue quotes
 the kit text, says what happened, how you resolved it and what kit change it proposes, and marks
-what you did not decide; it is written from the session's records, not from memory. A case worth
-it starts the kit's search for a basis, without waiting for the case to repeat.
+what you did not decide; it is written from the session's records, not from memory. One case does
+not change the kit by itself; a case worth it starts the kit's search for a basis, without waiting
+for the case to repeat.
 
 **Context at phase boundaries.** The session proposes a context decision — continue, `/clear`,
 `/handoff`, a subagent, `/compact <instruction>` — only at a phase boundary and only once the state

@@ -7,10 +7,10 @@ enforces is not listed — the check is the rule. Read this with `AGENTS.md`: it
 here.
 
 A rule enters when the owner settles it on a basis — more than one source, research, a first-party
-source or established practice — as a named rule, the breach it catches and its basis; one incident
-is a reason to look for a basis, not a basis by itself (`AGENTS.md`, *Single-incident does not
-become an invariant*). A mechanical rule becomes a check instead. A rule nothing needs any more
-goes.
+source, established practice or a measurement — as a named rule, the breach it catches and its
+basis; one incident is a reason to look for a basis, not a basis by itself (`AGENTS.md`,
+*Single-incident does not become an invariant*). A mechanical rule becomes a check instead. A rule
+nothing needs any more goes.
 
 ## Checks and tests
 

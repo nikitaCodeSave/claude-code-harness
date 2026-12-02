@@ -88,8 +88,8 @@ Route by what you found:
   when it has acceptance criteria, and without criteria tell me they are mine to write into it
   first; with tests committed → `/harness:build <ticket>` in a fresh session, unless a comment in
   which `/harness:build` stopped on a wrong test is newer than the last commit to the ticket's
-  tests: then `/harness:tests <ticket>` in a new session, which fixes only the tests that comment
-  names.
+  tests (on a `.scratch/` ticket: comes after the last comment `/harness:tests` left there): then
+  `/harness:tests <ticket>` in a new session, which fixes only the tests that comment names.
 - A conversation that just settled work too big for one session → `/to-spec`, then `/to-tickets`,
   then `/harness:wrap` before leaving.
 - An operation this session needed a second time → `/harness:skill <what it does>`.

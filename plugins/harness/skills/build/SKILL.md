@@ -24,8 +24,9 @@ checks and what is wrong. Do not work around it. Tell me the next step: `/harnes
 in a new session fixes only the tests your comment names, and a criterion that is itself wrong is
 mine to correct in $ARGUMENTS first.
 
-At the end, show the tests were left untouched: run `git diff --stat <the last commit
-/harness:tests made> -- <their directory>` and show that it prints nothing. Commit the build on that
-branch. If $ARGUMENTS is a ticket, say that it closes when its branch is merged, through the pull
-request `/harness:wrap` opens and merges or, with no remote, the local merge it makes — an open
-ticket keeps the tickets it blocks waiting.
+At the end, show the tests were left untouched: run `git diff --stat <the last commit /harness:tests
+made> -- <their directory>` and show that it prints nothing. That commit is the newest tests commit
+the comments on $ARGUMENTS name: the table's, or a later fix's. Commit the build on that branch. If
+$ARGUMENTS is a ticket, say that it closes when its branch is merged, through the pull request
+`/harness:wrap` opens and merges or, with no remote, the local merge it makes — an open ticket keeps
+the tickets it blocks waiting.

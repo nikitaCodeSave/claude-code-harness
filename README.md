@@ -193,14 +193,14 @@ between the commands live there. The others:
   the same session.
 - `/harness:bugfix <the bug>` — a failing test first, then the fix.
 - `/harness:tests <ticket>` — acceptance tests from a ticket's criteria, in their own session,
-  committed for the build.
+  committed for the build, with a comment on the ticket that maps each criterion to its tests.
 - `/harness:build <ticket>` — the build against those tests, in a fresh session; the tests stay
-  untouched.
+  untouched, and a wrong one stops the build with a comment on the ticket.
 - `/harness:check` — for a risky change: a fresh read-only reviewer against the spec, then the
   fixes, at most three rounds.
 - `/harness:wrap` — end of the session: what was not recorded in time, transition narrative,
-  closures, an observation only when one is due, commit, and the pull request — opened and merged —
-  for a change on its own branch; a short report, status first.
+  closures, an observation only when one is due, commit, and the pull request — opened and merged
+  with a merge commit — for a change on its own branch; a short report, status first.
 - `/harness:skill <what it does>` — an operation needed a second time becomes a project skill, or
   the skill that covers it gets shorter.
 
@@ -280,10 +280,51 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   commit, Compound Engineering keeping a check only if it fails on the defect in a throwaway copy,
   and mattpocock-skills' `diagnosing-bugs` diffing a forced mutation against a pristine copy before
   trusting a red test. The lab has not measured its effect on acceptance.
+- **The ticket route runs through the ticket.** On the route bigger than one session the tests come
+  before the code, and the steps that would otherwise rest on memory are written on the ticket. The
+  lab has measured none of them; each rests on the sources named.
+  - *A test shows it can fail*, on the ticket route: when `/harness:tests` writes a test there is
+    no code to break, so a test of an interface that does not exist yet may fail on its absence,
+    and `/harness:build`, once the tests pass, breaks each behavior the criteria name once, sees its
+    test fail on its own assertion and restores the code. The basis is the bullet above; a test
+    that stays green is a wrong test. Chosen over a prototype before every build, which for tests
+    through an interface is nearly the whole implementation, and over mutation tooling, a
+    dependency with slow runs.
+  - *A wrong test goes back to its authors.* `/harness:build` stops on a test it finds wrong and
+    writes why on the ticket; a new `/harness:tests` session fixes only the tests that comment names
+    and names its fix commit there, and a wrong criterion is the owner's to correct first. Practice
+    sends a disagreement about a test back to its authors and a wrong criterion to the owner
+    (Extreme Programming, Adzic's *Specification by Example*, Cucumber); tests written in a separate
+    session and read-only for the build are the 9 of 9 above; and the ticket is the one thing the
+    next fresh session reads. Chosen over keeping the reason only in the build's report, which is
+    lost with the session.
+  - *Each criterion has a row on the ticket*: its tests, "already true" with what holds it, or "not
+    automatable" with how it is checked. Tracing the test basis to its tests, and checking a
+    criterion by hand where automation does not fit, are established practice in ISTQB's
+    Foundation Level syllabus (*Traceability between the test basis and testware*; *Acceptance
+    test-driven development*), and the link between a criterion
+    and its tests is recorded nowhere else for the build and the review's Spec axis.
+  - *A criterion that only asks for a document gets no test*; its row says it is checked at review
+    against the ticket. Such a test checks a word, not the decision, and breaks once the ticket is
+    done — the kit's own suite carried one that failed at every later release. ISTQB lists "using a
+    test tool when manual testing is more appropriate" among the risks of test automation.
+  - *The code does not know the tests*: it works for every valid input, with no test data and no
+    branch that exists only for them. Anthropic's prompting guide, *Avoid focusing on passing tests
+    and hardcoding*: "Implement a solution that works correctly for all valid inputs, not just the
+    test cases. Do not hard-code values or create solutions that only work for specific test
+    inputs." Anthropic's system cards document models special-casing tests.
+  - *The red commit*: the tests commit fails by design until the build. A project whose
+    `CLAUDE.md` requires every commit to be green and names no squash-merging is told before the
+    commit that squash-merging
+    keeps the main branch green; the method stays the project's to name.
 - **A fix goes where it belongs**: a new rule the code can check becomes a check, not a new line
   of prose; the prohibitions under *Boundaries* stay where they are. First-party guidance: "If
   something has to happen every time, make it a hook, a deny rule, or a managed setting. CLAUDE.md
-  is for guidelines, and Claude is allowed to decide a guideline doesn't apply." Thoughtworks keeps
+  is for guidelines, and Claude is allowed to decide a guideline doesn't apply." The same section
+  of Claude Code's best practices adds the other half: "Whatever the scope, keep the enforced set
+  small. Every hook and deny rule will occasionally fire when it shouldn't, and someone has to
+  maintain each one." So a check is added only for a rule that has to hold every time, because
+  each check is upkeep. Thoughtworks keeps
   agent instruction bloat on Caution: "First, convert any instructions you can into deterministic
   hooks or checks." Compound Engineering holds a lesson "in its cheapest durable form" — a test or
   lint rule before a standard or a document; mattpocock-skills' `/retro` sends a mechanical
@@ -370,7 +411,11 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   before the build when there is none, `/harness:tests` before it commits the tests,
   `/harness:bugfix` before the failing test — and `/harness:wrap` pushes it, opens the pull request,
   which names the issues it closes, and merges it; merging closes them, so a ticket that blocks
-  another is merged before the blocked one starts. Basis: trunk-based development, where
+  another is merged before the blocked one starts. It merges with a merge commit, locally too, so
+  every commit and its message — what changed and why, a removal committed on its own — stays on
+  the main branch; a project whose `CLAUDE.md` names another method gets that method. The method
+  is the owner's decision, chosen over squash, which leaves one commit per change and keeps of the
+  others' messages what the repository's squash setting keeps. Basis: trunk-based development, where
   short-lived branches carry code review and CI and very small teams commit to trunk directly; the
   line between the two classes is the owner's decision
   ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)). The review needs the commit:
@@ -394,12 +439,20 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   own settings, where a project's settings override the user's: the more specific scope wins. Not
   measured.
 - **Observations about the kit go to the kit's repository, on opt-in.** `/harness:wrap` names a case
-  where the owner corrected the agent or the agent repeated itself in one line of its report; where
+  where the owner corrected the agent, the agent repeated itself, or a kit instruction could not be
+  followed as written or conflicted with the project's rules, in one line of its report; where
   the owner said yes at setup, a background subagent files it in the kit's repository, under the
   owner's GitHub account and without the project's name, paths or code, as a comment on a matching
   issue or a new one, so the session does
-  not stop for it. The kit changes when a case repeats, not on one: a single incident does not
-  become an invariant. The owner's decision; not measured.
+  not stop for it. The issue quotes the kit text with its path, says what happened, how the owner
+  resolved it and what kit change is proposed, and marks what the owner did not decide; the
+  subagent's brief is written from the session's records — the spec, the ticket, commit messages,
+  committed files — not from memory, after observations filed from memory carried a wrong figure
+  and decisions nobody made. One case is not a basis for changing the kit, the maintainer's own
+  included, and not a reason to wait for a second project either: a case worth it is a reason to
+  look for a basis — research, a first-party source, established practice or a measurement. The
+  agent triaging the issues proposes that research and the maintainer decides; a case with no basis
+  found stays open. The owner's decision; not measured.
 - **Project skills from repetition** (`/harness:skill`). A skill comes from an operation the project
   needed a second time, not up front: Anthropic's skill authoring best practices build a skill from
   a completed task ("Complete a task without a Skill") and refine it "based on observed behavior

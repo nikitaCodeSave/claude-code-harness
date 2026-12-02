@@ -55,8 +55,10 @@ the owner out of a finished task for hours to change the kit. The owner decided 
   `/harness:wrap` leaves the pull request open, and the kit's reviewers-by-risk practice applies.
 - The light path rests on the agent classifying a change as leaving behavior as it is; a wrong
   call skips a review.
-- One case does not change the kit: an observation that recurs, across projects, is what the
-  maintainer acts on.
+- One case does not change the kit by itself: it is a reason to look for a basis — research, a
+  first-party source, established practice or a measurement — without waiting for it to recur in a
+  second project. *Amended by #29, on the owner's decision; this line read that an observation
+  recurring across projects is what the maintainer acts on.*
 - Not measured. The basis is the owner's decision, trunk-based development for small changes
   committed to trunk directly, and the kit's rule that a single incident does not become an
   invariant.

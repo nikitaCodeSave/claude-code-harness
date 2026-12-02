@@ -90,8 +90,12 @@ verdict.
 - **Language split is deliberate**: everything that ships to users is English, except the Russian
   twins of the README and the manual (`README.ru.md`, `docs/manual.ru.md`), which say what their
   English files say; the maintainer's dev harness under `.claude/` is Russian. Issues and PRs are English too: the repo is public.
-- **Single-incident does not become an invariant.** A new rule needs multi-source evidence or
-  repeated empirics; the kit rejects rules grounded in one observation, including its own.
+- **Single-incident does not become an invariant.** A new rule needs a basis — multi-source
+  evidence, repeated empirics, published research, a first-party source or established practice;
+  one observation, including the kit's own, is a reason to propose looking for one, not a basis by
+  itself. It is not a reason to wait for a second project either: an agent triaging the issues
+  proposes research for a case worth it, and the maintainer decides; a case with no basis found
+  stays open with `needs-info`.
 - **The kit is as willing to delete as to add.** A component lives only while it encodes something
   Claude Code does not do natively — see `CHANGELOG.md` for what has been retired and why.
 

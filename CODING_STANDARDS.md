@@ -6,9 +6,11 @@ enforces is not listed — the check is the rule. Read this with `AGENTS.md`: it
 *Conventions that are not obvious* and *Reviewing work here* are standards too and are not repeated
 here.
 
-A rule enters when the owner settles it on more than one source (`AGENTS.md`: a single incident
-does not become an invariant), as a named rule, the breach it catches and its basis; a mechanical
-one becomes a check instead. A rule nothing needs any more goes.
+A rule enters when the owner settles it on a basis — more than one source, research, a first-party
+source, established practice or a measurement — as a named rule, the breach it catches and its
+basis; one incident is a reason to look for a basis, not a basis by itself (`AGENTS.md`,
+*Single-incident does not become an invariant*). A mechanical rule becomes a check instead. A rule
+nothing needs any more goes.
 
 ## Checks and tests
 
@@ -91,6 +93,15 @@ Shipped text and documents use the `GLOSSARY.md` term; a term that enters them o
 updates the glossary in the same change.
 - Breach: "flow" for a route; "migration" for a translation.
 - Basis: 5589167; 15dddb6; 4413b03; 5108fbb; #10 user story 26.
+
+### A line goes in the flow text only if no command carries it
+
+A line goes in the flow text only if it must hold in a session where no command was typed; a step
+of one route goes in that route's command.
+- Breach: a step of the ticket route — the break step, the criterion table — written into the flow
+  text, where it is paid for on every turn of every session.
+- Basis: #29, decision 11; `AGENTS.md`, *Conventions that are not obvious*: every line of the flow
+  text is paid for on every turn of every session.
 
 ## Duplication that is deliberate
 

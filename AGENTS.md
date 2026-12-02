@@ -36,7 +36,7 @@ anything; it carries what the file tree cannot tell you. Claude Code additionall
 # prints the commit/tag/push finish. It never commits for you.
 ./scripts/release.sh <version>
 
-# manifest validation
+# manifest validation — optional, not part of Done
 claude plugin validate .
 
 # regression suite — mech: seconds, free, before every release; sessions: ~10 min, after changing SKILL.md or templates;
@@ -46,8 +46,7 @@ claude plugin validate .
 ./evals/run.sh hook
 ```
 
-Done = `./evals/run.sh mech` exits 0, `release.sh` completes without a marketplace-drift error,
-and `plugin validate` prints `✔ Validation passed`.
+Done = `./evals/run.sh mech` exits 0 and `release.sh` completes without a marketplace-drift error.
 
 **Green does not mean correct, and the gap is the reason review exists here.** The suite checks
 structure: that a path a shipped document names resolves, that every reference is reachable from

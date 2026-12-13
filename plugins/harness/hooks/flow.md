@@ -3,7 +3,7 @@ Project context from the `harness` Claude Code plugin, which the owner of this p
 ## How work is done here
 
 - A non-trivial change starts with an interview: ask until the spec could be written. If the interview asked something, write the spec where *Project knowledge* below keeps specs — what and why, acceptance criteria as checks, non-goals, scope limits, each decision the interview settled with why and what it was chosen over, and any interface the owner fixed, copied verbatim; if it asked nothing, the commit message carries what and why. Then build it in the same session.
-- At a choice that is hard to reverse, lay out two or three options with their trade-offs before recommending one; the owner decides.
+- At a choice that is hard to reverse, lay out two or three options with their trade-offs before recommending one; the owner decides. Split it out of a broader question or a batch of decisions. A measured side effect on behavior the owner did not mention is a question for the owner before the commit, not a known limitation.
 - Work that will not fit one session: say so and propose a spec, then tickets. Each ticket is built in a fresh session against acceptance tests written beforehand, in a separate session, from its criteria; the building session does not edit those tests — if one looks wrong, it says so. Large and still unclear: propose `/wayfinder` first.
 - One executor at a time: no parallel fan-out on a bounded change.
 - "Done" comes with the command that checks it and its output, not "tests pass".
@@ -23,4 +23,4 @@ Project context from the `harness` Claude Code plugin, which the owner of this p
 - A spec is open work. Finished and reviewed, it is closed in the tracker once every line of it lives in a test, an ADR, the glossary or the commit message. Work the owner explicitly drops goes too — "later" is not "drop" — with the acceptance tests and code built only for it.
 - `CODING_STANDARDS.md` holds the judgement calls `/mattpocock-skills:code-review` checks against; `docs/research/<slug>.md` holds research for a decision still open, until that decision is recorded; `.out-of-scope/<concept>.md` holds a request the owner rejected that later work must not re-propose, and why, until the owner reverses it.
 
-To begin, or whenever unsure what to type next: `/harness:start` — it reads where the work stands and names the one command to run.
+The owner starts the plugin's commands, `/harness:start` first and whenever unsure: it reads where the work stands and names the one to run. Asked for one in plain words, do the rest of the request and ask the owner to type it.

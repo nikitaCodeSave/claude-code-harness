@@ -89,12 +89,18 @@ verdict.
 - **Language split is deliberate**: everything that ships to users is English, except the Russian
   twins of the README and the manual (`README.ru.md`, `docs/manual.ru.md`), which say what their
   English files say; the maintainer's dev harness under `.claude/` is Russian. Issues and PRs are English too: the repo is public.
-- **Single-incident does not become an invariant.** A new rule needs a basis — multi-source
-  evidence, repeated empirics, published research, a first-party source or established practice;
-  one observation, including the kit's own, is a reason to propose looking for one, not a basis by
-  itself. It is not a reason to wait for a second project either: an agent triaging the issues
-  proposes research for a case worth it, and the maintainer decides; a case with no basis found
-  stays open with `needs-info`.
+- **Single-incident does not become an invariant.** An observation, the kit's own included, leads
+  to an edit only on need: a loss — the owner's correction, redone work, a false result — or a
+  defect in the kit's own text, two of its texts contradicting each other or one that is wrong. A
+  case where the agent departed from the letter of an instruction sensibly, settled it and reported
+  it is not a need. A line that passes on need then needs a basis, named and checked against its
+  source — multi-source evidence, repeated empirics, published research, a first-party source or
+  established practice; a basis alone shows that a rule is true, not that it is needed, and a defect
+  in the kit's text needs no outside one. A repeat raises priority and is not a threshold: an
+  independent case is another project or materially different conditions, and comments from one
+  run of one project are one case. An agent triaging the issues proposes research for a case that
+  passes on need, and the maintainer decides; a case with no need or no basis found stays open with
+  `needs-info` or closes with its reason in one sentence.
 - **The kit is as willing to delete as to add.** A component lives only while it encodes something
   Claude Code does not do natively — see `CHANGELOG.md` for what has been retired and why.
 

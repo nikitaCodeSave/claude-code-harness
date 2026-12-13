@@ -19,7 +19,10 @@ pinned to 4.0.0 once 4.1.0 is that release.
 
 The release check itself — `plugin.json` at 4.1.0, then `release.sh`, `mech` and `validate` — is
 deleted: its version assertion fails at every later release, and the three commands are the
-repository's *Done* for each release (`AGENTS.md`)."""
+repository's *Done* for each release (`AGENTS.md`).
+
+That nothing stands under `## [Unreleased]` is not asserted: it holds on a release commit only, and
+every later change is recorded there until its own release."""
 import json
 import re
 import shutil
@@ -71,10 +74,6 @@ def test_one_line_on_a_spec_left_under_specs():
 
 
 def test_4_1_0_takes_in_the_unreleased_entry():
-    text = CHANGELOG.read_text()
-    m = re.search(r"(?ms)^##\s+\[Unreleased\][^\n]*\n(.*?)(?=^##\s)", text)
-    left = blocks(m.group(1)) if m else []
-    assert not left, f"CHANGELOG.md still holds entries under [Unreleased]: {[short(b, 100) for b in left]}"
     absent = [n for n in ("#16", "#14") if not re.search(rf"{n}(?!\d)", entry())]
     assert not absent, f"CHANGELOG {VERSION} does not record {absent}"
 

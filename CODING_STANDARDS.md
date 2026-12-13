@@ -8,8 +8,8 @@ here.
 
 A rule enters when the owner settles it on a basis — more than one source, research, a first-party
 source, established practice or a measurement — as a named rule, the breach it catches and its
-basis; one incident is a reason to look for a basis, not a basis by itself (`AGENTS.md`,
-*Single-incident does not become an invariant*). A mechanical rule becomes a check instead. A rule
+basis; one incident is not a basis by itself (`AGENTS.md`, *Single-incident does not become an
+invariant*). A mechanical rule becomes a check instead. A rule
 nothing needs any more goes.
 
 ## Checks and tests
@@ -69,6 +69,17 @@ CHANGELOG says the changed part is not re-measured.
 - Breach: rewording the interview while changing where the spec goes.
 - Basis: ADR 0002 and ADR 0003, *Consequences*; #2; ee0d7c0.
 
+### An edit from an observation shows its need, then its basis
+
+A change that comes from an observation names the need — a loss, or a defect in the kit's own text —
+and then the basis of each line it adds or changes. An independent case is another project or
+materially different conditions; comments from one run of one project are one case, and a repeat
+raises priority without being a threshold.
+- Breach: a line taken because a source exists for it; two comments from one run counted as two
+  cases; a case the agent settled and reported taken as a loss.
+- Basis: #58, *Problem Statement* and decision 8.1; `AGENTS.md`, *Single-incident does not become
+  an invariant*.
+
 ## Documents
 
 ### Documents describe the present
@@ -102,6 +113,16 @@ of one route goes in that route's command.
   text, where it is paid for on every turn of every session.
 - Basis: #29, decision 11; `AGENTS.md`, *Conventions that are not obvious*: every line of the flow
   text is paid for on every turn of every session.
+
+### A line added to shipped text replaces or generalizes
+
+A line added to the flow text, a command or a template replaces or generalizes an existing phrase
+where it can; what does not fit goes to the manual. The change reports the word counts of the flow
+text and of the commands before and after (`wc -w`). No check enforces a count.
+- Breach: a caveat appended after a sentence it could have been folded into; a change to shipped
+  text reported without the counts.
+- Basis: #58, *Problem Statement* and decision 8.2; `AGENTS.md`, *Conventions that are not obvious*:
+  every line of the flow text is paid for on every turn of every session.
 
 ## Duplication that is deliberate
 

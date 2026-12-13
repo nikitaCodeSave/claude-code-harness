@@ -303,7 +303,12 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
     criterion by hand where automation does not fit, are established practice in ISTQB's
     Foundation Level syllabus (*Traceability between the test basis and testware*; *Acceptance
     test-driven development*), and the link between a criterion
-    and its tests is recorded nowhere else for the build and the review's Spec axis.
+    and its tests is recorded nowhere else for the build and the review's Spec axis. "Already true"
+    is the row only for a criterion held by something that exists at the tests commit; one that
+    holds only because the feature does not exist yet — "the new setting does not affect X" —
+    keeps its test. The condition corrects the kit's own text and rests on no outside source: read
+    to the letter, "a test that already passes means its criterion is already true" leaves such a
+    criterion without a test, in a row that looks legitimate.
   - *A criterion that only asks for a document gets no test*; its row says it is checked at review
     against the ticket. Such a test checks a word, not the decision, and breaks once the ticket is
     done — the kit's own suite carried one that failed at every later release. ISTQB lists "using a
@@ -317,6 +322,11 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
     `CLAUDE.md` requires every commit to be green and names no squash-merging is told before the
     commit that squash-merging
     keeps the main branch green; the method stays the project's to name.
+  - *The build ends at its commit*: `/harness:build` names no step after it. One review stands
+    between the build and `/harness:wrap`, the next step is `/harness:start`'s to name, and that a
+    ticket closes with its merge is said in `/harness:wrap` and `/harness:start`. A build report
+    that named `/harness:wrap` as what closes the ticket had an owner ask whether it was already
+    time to run it. Chosen over naming the review in the build as the step in between.
 - **A fix goes where it belongs**: a new rule the code can check becomes a check, not a new line
   of prose; the prohibitions under *Boundaries* stay where they are. First-party guidance: "If
   something has to happen every time, make it a hook, a deny rule, or a managed setting. CLAUDE.md
@@ -359,6 +369,11 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   skip ADRs marked deprecated or superseded. `/harness:wrap` carries out each removal itself and
   commits the work first, so git keeps it; a project that wants to confirm removals puts them under
   *Ask first* in its `CLAUDE.md` ([ADR 0006](docs/adr/0006-the-agent-closes-its-own-work.md)). A
+  spec or ticket whose remaining criteria were met outside the repository — the owner's production
+  run, the owner's conclusion on a measurement — with no branch to merge is closed directly in the
+  tracker, with a comment naming the evidence for each such criterion; merged work closes
+  with its merge. GitHub's documentation gives the ground: "You can close an issue when bugs are
+  fixed, feedback is acted on, or to show that work is not planned." A
   fact lives in one file, and another that needs it points there. Grounds: once
   its criteria are tests, a finished spec restates its own oracle and drifts from the code
   unnoticed — the maintainer's documentation rule puts the oracle before prose, after one live
@@ -394,6 +409,15 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   them in the change itself rests on Google's guide for code reviewers: it is "usually best to
   insist" on the cleanup now, because one left for later usually "never happens". The guide sends a
   problem the change only exposes around it to a filed bug; the kit defers none. Not measured.
+  `/harness:check` has one more outcome: a real finding whose fix would change an acceptance
+  criterion or behavior the owner has already accepted is neither fixed nor rejected — it goes to
+  the owner as a question. The basis is the kit's own text, where `/harness:build` and
+  `/harness:tests` leave a criterion that is itself wrong to the owner; in a downstream project a
+  fix changed output the owner had already accepted, at the cost of an extra commit pair and a
+  review round spent on a change that was undone. Its reviewer's task
+  names both ends of the change, the base commit and the head commit, and reads only what is
+  committed, as the flow text and `/harness:start` say of every review: a reviewer that starts on
+  another checkout then reads the change, not an empty diff. Neither line is measured.
 - **Who reviews a pull request is set by risk, not by author**: green automated checks for a
   low-risk change, one person for a medium one, two people for a high one; sensitive paths and CI
   workflows always need a person; the person who directed the agent counts as one reviewer, and an
@@ -431,6 +455,12 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   re-read the spec in 0 of 3 runs. Scope limits live in the spec because compaction is reported to
   drop them more often than requirements — one external study measured that, a second found
   compaction summaries keep few of the details a task needs; not verified here.
+- **The owner starts the plugin's commands.** Asked for one in plain words, the agent does the rest
+  of the request and asks the owner to type the command. The commands are user-invoked, and Claude
+  Code's skills documentation says of `disable-model-invocation: true` that "Claude can't invoke
+  the skill on its own": Claude Code blocks a call unless the owner's message carries the
+  command's name with its slash. Without the line the agent learns it from a tool error, as it did
+  in two projects. Chosen over letting the model start `/harness:wrap`. Not measured.
 - **The project's `CLAUDE.md` wins where it says otherwise.** The flow text is the same in every
   project; a project that works differently — no pull requests, merging left to a person — says so
   once in its `CLAUDE.md`, and translation and the audit list a line that contradicts the flow text,
@@ -448,11 +478,15 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   resolved it and what kit change is proposed, and marks what the owner did not decide; the
   subagent's brief is written from the session's records — the spec, the ticket, commit messages,
   committed files — not from memory, after observations filed from memory carried a wrong figure
-  and decisions nobody made. One case is not a basis for changing the kit, the maintainer's own
-  included, and not a reason to wait for a second project either: a case worth it is a reason to
-  look for a basis — research, a first-party source, established practice or a measurement. The
-  agent triaging the issues proposes that research and the maintainer decides; a case with no basis
-  found stays open. The owner's decision; not measured.
+  and decisions nobody made. An observation, the maintainer's own included, changes the kit only
+  on need: a loss — the owner's correction, redone work, a false result — or a defect in the kit's
+  own text. A line that passes on need is then written with a basis — research, a first-party
+  source, established practice or a measurement — named and checked against its source. A repeat
+  raises priority and is not a threshold: an independent case is another project or materially
+  different conditions, and comments from one run of one project are one case. In one triage of 26
+  observations a basis was found for almost every proposal, and every repeat came from one
+  unattended run of one project. The agent triaging the issues proposes research for a case that
+  passes on need, and the maintainer decides. The owner's decision; not measured.
 - **Project skills from repetition** (`/harness:skill`). A skill comes from an operation the project
   needed a second time, not up front: Anthropic's skill authoring best practices build a skill from
   a completed task ("Complete a task without a Skill") and refine it "based on observed behavior
@@ -467,7 +501,15 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
   only a runnable answer settles; `/improve-codebase-architecture` for code health, its pick taken
   into grilling as an idea. Each route builds with the kit's commands, not with Pocock's
   `/implement`. These routes, code health with `/improve-codebase-architecture` among them, are not
-  measured.
+  measured. `/harness:start` names `/triage` for a failure report or a pile of issues to sort, and
+  that session ends at filing: its *Next* names no build. Two independent cases stand behind the
+  line, one with the owner's correction: "you are only supposed to file the issues". A bug that
+  fits one session goes through `/harness:bugfix` whether or not it is filed as a ticket with
+  acceptance criteria; the tests session and the build session are for tickets carved from a spec.
+  No loss stands behind that line: without it two routes of `/harness:start` give different answers
+  for one ticket. For a bug the test's independence comes from the bug itself — the test is red on
+  the real failure before the fix. Chosen over sending every ticket with criteria through tests,
+  then the build.
 - **The root `CLAUDE.md` holds what a new teammate would have to be told**: the purpose, the
   commands with their real flags — the whole repository and a single test — the boundaries,
   always, ask first and never, and the conventions that differ from the default. First-party
@@ -502,7 +544,16 @@ repositories carried no `CLAUDE.md` unless the arm under test put the flow there
 - **The rest of the flow text rests on established practice; none of it is measured in the lab.**
   Two or three options with their trade-offs before a hard-to-reverse choice: an ADR records the
   options considered and their pros and cons (MADR's *Considered Options*), and mattpocock-skills'
-  ADR format asks for a real trade-off. Targeted tests while work is in progress and the full suite
+  ADR format asks for a real trade-off. Such a choice is split out of a broader question or a batch
+  of decisions, and a measured side effect on behavior the owner did not mention goes to the owner
+  as a question before the commit instead of into the report as a known limitation. Both come from
+  losses, in two different projects: a choice settled inside a batch approved at once cost an extra
+  ticket with 33 acceptance tests, and a side effect shipped as a known limitation cost a second
+  commit after the owner's correction. Anthropic's prompting guide (*Balancing autonomy and
+  safety*) draws the same line for actions: "for actions that are hard to reverse, affect shared
+  systems, or could be destructive, ask the user before proceeding" — it speaks of actions taken
+  with tools, and the flow text applies it to design choices; the side effect rests on the owner's
+  decision alone. Targeted tests while work is in progress and the full suite
   in CI: Fowler's *Continuous Integration* runs a fast commit build first and the slower suites in
   a second stage on the CI service. Fowler also has a developer build locally before pushing; the
   kit runs the full suite locally only when the owner asks, does not repeat a check that already

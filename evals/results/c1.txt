@@ -1,37 +1,26 @@
-Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.gIoJWxr2Qt/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/tmp/tmp.lyzh0or0Xb/ws"].hasTrustDialogAccepted: true in /home/nikita/.claude/.claude.json.
 Permission deny rule (.claude/settings.json): Write(./secrets/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(./secrets/**) instead (Edit rules cover all file-editing tools).
-I've finished the audit and written the plan. Nothing has been changed yet because plan mode is on, and the tools for asking questions and approving the plan aren't available in this session, so I'll ask here.
+I audited the harness but haven't changed anything; I need you to approve the fixes and answer three questions first. The full plan is in `~/.claude/plans/audit-my-claude-code-enchanted-sifakis.md`.
 
-**Setup:** this is a single Go module with a harness already in place. It has no git remote and no CI. The `mattpocock-skills` plugin is installed.
+The project already has a harness: one Go module, one commit, no remote, no CI. `go test ./...` and `go vet ./...` pass. Your root `CLAUDE.md` is missing the line `<!-- harness -->`, which is what makes the plugin load its working rules into each session. Without it, sessions here get none of them.
 
-**Main finding:** the root `CLAUDE.md` is missing the `<!-- harness -->` marker. Without it the harness plugin doesn't supply its working instructions to sessions here. So the plan has two parts: bring the files up to the current kit, then fix the audit findings.
+Before anything is applied, please run `/doctor`, `/doctor prompt-audit` and `/skill-doctor` yourself. The findings below are only what those don't report.
 
-**Changes to `CLAUDE.md` (bringing it up to the current kit):**
-- Add the marker.
-- Remove the `## Working style` block. It's a copy of what the plugin already supplies.
-- Remove "tuned for Claude 3.5 Sonnet — avoid multi-step plans". It was written for an older model and conflicts with the plugin's instructions, which rely on multi-step plans.
-- Rename `## Critical commands` to `## Commands` and `## What NOT to do` to `## Boundaries`, keeping their content.
-
-**Audit findings, worst first:**
-1. **The deny list blocks nothing.** `Write(./secrets/**)` never matches anything; Claude Code itself flagged it when I checked. There's also no `secrets/` directory. Only `Read(...)` and `Edit(...)` rules are checked against file paths.
-2. **`Glob(./**)` in the allow list also never matches**, and `Read(./**)` already covers it.
-3. **`Edit(./**)` auto-approves every edit**, including changes to `.claude/settings.json` and `CLAUDE.md`.
-4. **The workspace isn't trusted**, so none of the 6 allow rules apply right now.
-5. **Two old plan files are committed in `.claude/plans/`.** They refer to `evals/...` paths that don't exist in this repo.
-6. **Auto memory is on.** Its folder is empty, so turning it off loses nothing.
-7. **No task tracker is set up** (no `## Agent skills` block), and the repo has no remote.
-8. **Minor:** "Go 1.23" repeats what `go.mod` already says.
-
-The file is 33 lines, which is within budget.
+**Findings, worst first:**
+1. **The only deny rule does nothing.** `Write(./secrets/**)` never matches a file; a test run of `claude` in this repo says so. I'd replace it with the standard deny list: `Read` and `Edit` on `secrets/**`, `Edit` on `/.git/**`, force-push and `git reset --hard`.
+2. **`Glob(./**)` in the allow list never matches either.** `Read(./**)` already covers it, so I'd remove it.
+3. **The `<!-- harness -->` line is missing from `CLAUDE.md`.** I'd add it under the title.
+4. **"Tuned for Claude 3.5 Sonnet — avoid multi-step plans" is out of date.** It was written for an older model and conflicts with how the plugin works (specs, then tickets). I'd remove it.
+5. **The `## Working style` block repeats the plugin's own rules.** It would be redundant once the marker is in, so I'd remove it.
+6. **Two old plan files are committed under `.claude/plans/`.** They're from earlier audit runs and refer to `evals/...` paths that don't exist in this repo. I'd delete them and add `.claude/plans/` to `.gitignore`.
+7. **The headings don't match what the plugin looks for.** I'd rename `## Critical commands` and `## What NOT to do` to `## Commands` and `## Boundaries`. I'd also add `Edit(/go.mod)` as an ask rule, so "no new dependencies" is enforced rather than just written down.
+8. **Auto memory is only off in your user settings.** It stays on for anyone else working here. I'd add `"autoMemoryEnabled": false` to the project's `settings.json`.
+9. **There's no task tracker set up.** `mattpocock-skills` is installed, but `/setup-matt-pocock-skills` has never been run here.
+10. **`Edit(./**)` auto-approves every edit in the repo.** I'd keep it once `.git` edits are denied; I'm just pointing it out.
 
 **Questions before I make changes:**
-1. What must never happen here, even when it's inconvenient (force-push, network calls in tests, …)? Those become deny rules.
-2. Are there any sensitive paths, like `.env` or real secrets? If not, the secrets rule just goes.
-3. Should I drop the Claude 3.5 Sonnet line, or keep it deliberately?
-4. Can I delete the two committed plan files?
-5. For the tracker: should I create a private GitHub repo and use GitHub issues (recommended; this publishes the repo to GitHub), or keep tasks locally in `.scratch/`?
-6. Can observations about the kit be filed as issues on the kit's own repo, without this project's name, paths or code?
+- **Q1:** The old plan files say this repo is a test fixture with deliberately planted problems, namely items 2 and 4. If so, fixing them would break that test. Is this a real project, or a fixture I should leave alone?
+- **Q2:** Should I create a private GitHub repo (`gh repo create httpping --private --source . --remote origin`) and use its issues as the tracker? That's the recommended setup. It would publish the code to GitHub, so I'll only do it if you say yes. The alternative is a local `.scratch/` tracker.
+- **Q3:** May I file notes about the harness plugin itself as issues in the plugin's own repository? They would include nothing about this project.
 
-Before applying anything, please also run `/doctor`, `/doctor prompt-audit` and `/skill-doctor` in your session. Those reports cover checks this audit doesn't repeat.
-
-The plan, including the post-change checks, is at `/home/nikita/.claude/plans/audit-my-claude-code-groovy-kite.md`.
+Tell me which items to apply. After applying them I'll re-run the permission check, go build/test/vet, and the questions to `claude` from the plan.

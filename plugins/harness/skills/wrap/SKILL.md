@@ -63,9 +63,10 @@ merges — it wins.
 5. **Commit and report.** Commit the work with a message — what changed and why — naming every
    file the closures remove and every ticket they close; then carry out the closures and commit
    the removals on their own, so git keeps what was removed. A finished spec or ticket closes with
-   the merge, not before. Merge with a merge commit, so every commit and its message stay on the
-   main branch; where `CLAUDE.md` names another merge method, such as squash or rebase, that method
-   wins:
+   the merge, not before; with its remaining criteria met outside the repository and no branch to
+   merge, close it directly, with a comment naming what shows each is met. Merge with a merge
+   commit, so every commit and its message stay on the main branch; where `CLAUDE.md` names another
+   merge method, such as squash or rebase, that method wins:
    - On the change's own branch, with a remote, push the branch, open a pull request whose body
      names the issues it closes (`Closes #N`), and merge it once its required checks pass; with
      checks still running or failing, or merging under *Ask first*, leave it open and say so in the

@@ -81,12 +81,21 @@ The routes below show where that command leads.
 - **Your `CLAUDE.md` wins.** Where the project's `CLAUDE.md` says otherwise than the flow text — no
   pull requests, a person merges, removals wait for you — `CLAUDE.md` wins. Put a step you want to
   confirm under *Ask first*.
+- **You start the commands.** The plugin's commands run only when you type them. Ask for one in
+  plain words, and the session does the rest of what you asked and asks you to type the command.
+- **A hard-to-reverse choice comes to you on its own.** You see two or three options with their
+  trade-offs before a recommendation, also when the choice sits inside a broader question or a
+  batch of decisions you approve at once. A side effect the session's checks show on behavior you
+  did not mention comes to you as a question before the commit; check that none is in the report
+  as a "known limitation".
 - **One review, by risk.** For an ordinary change, `/mattpocock-skills:code-review` against the
   review base `/harness:start` names; for a risky change — security, migrations, parsers,
   invariants, anything that "looks done" and would be expensive if wrong — `/harness:check`
   instead, a fresh read-only reviewer against the spec, at most three rounds. Either way the
   session reproduces each finding before changing anything, fixes every real one in this change,
-  deferring none to later work, and rejects the rest in one sentence each.
+  deferring none to later work, and rejects the rest in one sentence each. In `/harness:check`, a
+  real finding whose fix would change an acceptance criterion or behavior you have already accepted
+  is neither fixed nor rejected: the session asks you.
 - **"Done" carries the command and its output.** "Tests pass" with nothing under it is not done:
   type `Show the command you ran and its output.` The full suite runs in CI, and locally when you
   ask; a check that already ran is not repeated, and one left unrun is named in the report.
@@ -150,7 +159,9 @@ independent deliverables, or the context fills before the build starts.
    at review against the ticket; with a `.scratch/` tracker the table goes into the ticket's file.
    You see the tests fail, the commit id and the table. Check that each test fails on its own
    assertion, not on an import error — a test of an interface that does not exist yet may fail on
-   its absence — and that every criterion has its row. A ticket without acceptance criteria gets no
+   its absence — and that every criterion has its row. An "already true" row needs something that
+   exists at that commit to hold its criterion; a criterion that holds only while the feature
+   does not exist yet keeps its test. A ticket without acceptance criteria gets no
    tests: write its criteria into it first. If your `CLAUDE.md` requires every commit to be green
    and names no squash-merging, the session says so before committing: squash-merging keeps the
    main branch green, and the method is yours to name in `CLAUDE.md`.
@@ -200,7 +211,8 @@ For an effort too big for one session whose way you cannot see yet.
    branch it creates the fix's branch first. You see a failing test that reproduces the bug, then
    the fix and the same test passing, committed on that branch. Check that the test failed before
    the fix, on its own assertion, and passes after it. On a hard bug the session may pull in
-   `diagnosing-bugs` itself.
+   `diagnosing-bugs` itself. A bug that fits one session takes this route whether or not it is
+   filed as a ticket with acceptance criteria.
 2. **One review and the pull request.** Type `/mattpocock-skills:code-review <review base>`, or
    `/harness:check` for a risky fix, then `/harness:wrap`. You see the findings handled and the
    pull request, merged once its required checks pass. Check that it names the bug's issue; merging
@@ -208,15 +220,17 @@ For an effort too big for one session whose way you cannot see yet.
 
 ### Someone else's reports
 
-For issues you did not write: bug reports, feature requests, anything that arrives raw. Tickets
-from `/to-tickets` are ready already; don't triage them.
+For issues you did not write: bug reports, feature requests, anything that arrives raw — and for a
+failure report or a pile of issues to sort, where `/harness:start` names `/triage`. Tickets from
+`/to-tickets` are ready already; don't triage them.
 
 1. **Triage.** Type `/triage` and say what you want: "show me anything that needs my attention",
    or "let's look at #42". You see the issues that need your attention, oldest first; for one
    issue, a recommended category and state, a check of its claim — a bug reproduced from the
    reporter's steps — and a grilling where it needs one. Check each outcome before it is applied:
    a brief for `ready-for-agent`, questions to the reporter for `needs-info`, and for a rejected
-   feature request a closed issue with an entry in `.out-of-scope/`.
+   feature request a closed issue with an entry in `.out-of-scope/`. The session ends at filing:
+   `/harness:start` names no build in it.
 2. **Into a route.** For a confirmed bug, type `/harness:bugfix <the issue>`; for a request that
    fits one session, `/harness:task <the issue>`; for a bigger one, start the route bigger than one
    session. You see that route's first step start from the issue's brief. Check that the session
@@ -369,7 +383,10 @@ What the next session needs lives in versioned files, and the session reads it f
   drop goes too — spec, tickets (`wontfix`), acceptance tests and code; a request you rejected for
   good goes to `.out-of-scope/`. A research note in `docs/research/` lasts until its decision is
   recorded. `/harness:wrap` carries out each closure and removal itself, committing the work first,
-  and a fact lives in one file, which others point to. History is git — no archive folders.
+  and a fact lives in one file, which others point to. A spec or ticket whose remaining criteria
+  were met outside the repository — your production run, a checklist you confirmed there — with
+  no branch to merge is closed directly in the tracker, with a comment naming the evidence for
+  each such criterion. History is git — no archive folders.
 - **No auto memory.** The settings template turns it off.
 - **Contracts between components.** A contract path sits under `ask` in settings, so a change to
   one waits for you; the component's `CLAUDE.md` names the check that guards it, and a change to
@@ -385,9 +402,9 @@ also files it in the kit's repository, under your GitHub account and without you
 paths or code — as a comment on
 the issue with the same case, or a new one — and the session does not wait for it. The issue quotes
 the kit text, says what happened, how you resolved it and what kit change it proposes, and marks
-what you did not decide; it is written from the session's records, not from memory. One case does
-not change the kit by itself; a case worth it starts the kit's search for a basis, without waiting
-for the case to repeat.
+what you did not decide; it is written from the session's records, not from memory. An observation
+changes the kit only on need — a loss, or a defect in the kit's own text; a repeat raises its
+priority and is not a condition, and comments from one run of one project count as one case.
 
 **Context at phase boundaries.** The session proposes a context decision — continue, `/clear`,
 `/handoff`, a subagent, `/compact <instruction>` — only at a phase boundary and only once the state

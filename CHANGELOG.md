@@ -8,6 +8,118 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Versions up to and including 1.12.2 were released from the maintainer's `dot-claude`
 practice layer, before the kit was extracted into this standalone repository.
 
+## [Unreleased]
+
+Eleven edits by need (#59, from spec #58): the flow text, five commands and the kit's own rules.
+`/harness:wrap` filed 26 observations from downstream projects (#30, #33–#57). A basis was found
+for almost every proposal, and every repeat came from one unattended run of one project, so neither
+filtered them; taken as written they would have added 1200–1800 words to the shipped text. The
+maintainer's triage kept the ones that carry a need — a loss, or a defect in the kit's own text.
+The chain of sessions for an absent owner (#36) is #60's and is not in this entry.
+
+### Before updating
+- **The build's report no longer names `/harness:wrap`.** `/harness:build` ends at its commit; the
+  review comes next, and `/harness:start` names it.
+- **`/harness:check` reads only committed work**, from the base commit to the head commit: it
+  commits what is still in the working tree before the review, and its fixes before the next round.
+- **A bug filed as a ticket goes to `/harness:bugfix`** when it fits one session, with acceptance
+  criteria or without; `/harness:start` no longer sends it through `/harness:tests` and
+  `/harness:build`.
+
+### Changed
+- **The flow text**, the line about a hard-to-reverse choice: such a choice is split out of a
+  broader question or a batch of decisions (#38), and a measured side effect on behavior the owner
+  did not mention is a question for the owner before the commit, not a known limitation (#43). Both
+  extend the existing line. Need: losses in two different projects — an extra ticket with 33
+  acceptance tests after a batch approved at once, and a second commit after the owner's
+  correction. Basis: Anthropic's prompting guide, *Balancing autonomy and safety* — "for actions
+  that are hard to reverse, affect shared systems, or could be destructive, ask the user before
+  proceeding" — read on its page for this change; it speaks of actions taken with tools, and the
+  flow text applies it to design choices. The side-effect half rests on the owner's decision alone.
+  Chosen over a list of examples, a required format for a batch of decisions and a narrower "asked
+  nothing" path. Not measured.
+- **The flow text**, its closing line: the owner starts the plugin's commands; asked for one in
+  plain words, the agent does the rest of the request and asks the owner to type it (#56). Need:
+  two projects met the restriction as a tool error (#36, #56). Basis: Claude Code's skills
+  documentation — with `disable-model-invocation: true` "Claude can't invoke the skill on its own",
+  and Claude Code blocks a call unless the message carries the command's name with its slash. The
+  line generalizes the pointer to `/harness:start` and names "the plugin's commands": the flow text
+  also names commands the model can run, `/mattpocock-skills:code-review` among them, and the basis
+  does not cover those. Chosen over letting the model start `/harness:wrap`. Not measured.
+- **`/harness:build`** names no step after its commit: the sentence about the ticket closing
+  through the pull request `/harness:wrap` opens is deleted, and nothing replaces it (#33). Need:
+  the flow text puts one review between the build and `/harness:wrap`, and an owner had to ask
+  whether it was already time to run it. That a ticket closes with its merge stays in
+  `/harness:wrap` and `/harness:start`. Chosen over naming the review as the step in between.
+- **`/harness:tests`:** "already true" is the row only for a criterion held by something that
+  exists at the tests commit; a test that passes only because the feature does not exist yet stays
+  (#48). A defect in the kit's own text, so no outside basis: read to the letter, the sentence left
+  a criterion such as "the new setting does not affect X" without a test, in a row that looks
+  legitimate. Chosen over a rule for how such a test is built.
+- **`/harness:check`, step 3:** a real finding whose fix would change an acceptance criterion or
+  behavior the owner already accepted is neither fixed nor rejected — the session asks the owner
+  (#30). Basis: the kit's own text — `/harness:build` and `/harness:tests` leave a criterion that
+  is itself wrong to the owner. Need: a fix changed output the owner had already accepted, at the
+  cost of an extra commit pair and a review round spent on a change that was undone. In the check
+  command only, not in the flow text. Not measured.
+- **`/harness:check`, steps 1, 2 and 4:** step 1 finds the head of the change as well as its base,
+  the reviewer's task names both — "from commit <base> to commit <head>" — and "(committed and
+  uncommitted)" is gone (#50); step 4 commits a fix before the next round, since the reviewer reads
+  commits. A defect in the kit's own text: the flow text says a change is "committed before its
+  review" and `/harness:start` that the review "reads only what is committed", and a reviewer that
+  starts on another checkout and takes the task to the letter reviews an empty diff. The task still passes none of the session's
+  reasoning. Chosen over a rule that an empty diff is a broken setup; the round limit is unchanged.
+- **`/harness:wrap`, step 5:** a spec or ticket whose remaining criteria were met outside the
+  repository, with no branch to merge, is closed directly, with a comment naming what shows each is
+  met (#57); merged work closes with its merge, and a spec's line-by-line pass (step 3) comes
+  before either. Need: step 5 forbade every direct closure, which is wrong where there is no pull
+  request to merge. Basis: GitHub's documentation — "You can close an issue when bugs are fixed,
+  feedback is acted on, or to show that work is not planned." Not measured.
+- **`/harness:start`**, a new on-ramp: a failure report or issues to sort go to `/triage`; that
+  session ends at filing, and *Next* then names no build (#40). Need: two independent cases, one
+  with the owner's correction — "you are only supposed to file the issues". The manual already
+  describes `/triage` as a route. Not measured.
+- **`/harness:start`**, the bug on-ramp and the route for open tickets: a bug that fits one session
+  goes through `/harness:bugfix`, filed as a ticket with acceptance criteria or not (#41). No loss:
+  the two routes gave different answers for one ticket, a defect in the kit's own text. For a bug
+  the test's independence comes from the bug itself — it is red on the real failure before the
+  fix. Chosen over sending every ticket with criteria through tests, then the build.
+- **Need, then a basis.** `AGENTS.md` (*Single-incident does not become an invariant*),
+  `GLOSSARY.md` (*Observation*, and the new term *Need*), `CODING_STANDARDS.md`, the README and the
+  manual: an observation leads to an edit only on need — a loss, or a defect in the kit's own text;
+  a line that passes on need is then written with a named, checked basis; a repeat raises priority
+  and is not a threshold, an independent case being another project or materially different
+  conditions, and comments from one run of one project one case. It replaces "a case worth it is a
+  reason to look for a basis". The owner's decision; chosen over a threshold of a basis alone and a
+  threshold of two cases.
+- **`CODING_STANDARDS.md`**, two rules: *An edit from an observation shows its need, then its
+  basis*, and *A line added to shipped text replaces or generalizes* — what does not fit goes to
+  the manual, and the change reports the word counts before and after. No check enforces a count.
+- **README, both languages:** *How we work — and why* names the need and the basis of each line
+  above. **The manual, both languages,** describes them where it describes the flow and these
+  commands.
+
+### Word counts
+`wc -w`, whole file, at 13689ce and with this change: the flow text 930 → 984; `/harness:build`
+332 → 291, `/harness:tests` 624 → 643, `/harness:check` 224 → 257, `/harness:wrap` 1112 → 1137,
+`/harness:start` 1131 → 1166 — the five commands 3423 → 3494.
+
+### Verified
+- Text level: the acceptance suites under `tests/acceptance/`, each on its own without the headless
+  tests; `./evals/run.sh mech`. No test is written for this change — a criterion about what a text
+  says is checked at review against the ticket — and one is deleted: the `/triage` half of "the
+  retired routes are gone".
+- Headless: `./evals/run.sh hook` (6 of 6) and `./evals/run.sh sessions` (22 of 22).
+- Sources read on their pages for this change: Anthropic's prompting guide and Claude Code's skills
+  documentation. GitHub's sentence on closing an issue is as #58 checked it.
+- Not measured: whether the new lines prevent the losses they come from. No command was run
+  end to end with these texts.
+
+### Not changed
+- The setup skill and its templates; `/harness:task`, `/harness:bugfix` and `/harness:skill`; the
+  round limit of `/harness:check`. No command, hook, agent, label or setting is added, and no
+  permanent check.
+
 ## [4.3.0] — 2026-12-02
 
 The ticket route runs through the ticket, `/harness:wrap` merges with a merge commit by default,

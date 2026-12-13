@@ -9,6 +9,9 @@ session, then `/harness:build` in a fresh one; large and foggy → `/wayfinder`,
 `/to-spec`. On-ramps: idea → `/grill-with-docs`, bug → `/harness:bugfix`, research → `/research` →
 file → grilling, code health → `/improve-codebase-architecture`, resume → `/harness:start`.
 
+#59 retired the `/triage` part of "are gone": a failure report or a pile of issues to sort goes to
+`/triage` (#58, decision 6.1), so that name is not in `GONE` and its check is deleted.
+
 These read the command's text: it is what the model reads when `/harness:start` is typed."""
 import re
 
@@ -94,7 +97,7 @@ def test_research_and_improve_codebase_architecture_are_present():
 
 # --- what is gone -----------------------------------------------------------------------------
 
-GONE = ["/grill-me", "/retro", "/to-questionnaire", "/wait-what", "/triage", "/handoff"]
+GONE = ["/grill-me", "/retro", "/to-questionnaire", "/wait-what", "/handoff"]
 
 
 def test_the_retired_routes_are_gone():

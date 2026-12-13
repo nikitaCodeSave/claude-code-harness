@@ -54,7 +54,9 @@ On-ramps onto those routes:
 - A raw idea, not yet a task, or one I want challenged → `/grill-with-docs <the idea>` (it also
   writes terms and decisions down); then `/harness:task` in the same session to spec and build what
   was settled.
-- A bug → `/harness:bugfix <the bug>`.
+- A bug that fits one session → `/harness:bugfix <the bug>`.
+- A failure report or issues to sort → `/triage`; that session ends at filing, and *Next* then
+  names no build.
 - A question to read up on before deciding → `/research <the question>`: a background agent leaves
   a cited file in the repo (`docs/research/<slug>.md`), and that file goes into grilling with
   `/grill-with-docs`.
@@ -84,12 +86,13 @@ Route by what you found:
 - A spec left half-built by an earlier session: with acceptance criteria → `/harness:tests <spec>`
   now, then `/harness:build <spec>` in a fresh session; without acceptance criteria →
   `/to-tickets <spec>`.
-- Open tickets → the first unblocked one: without acceptance tests → `/harness:tests <ticket>`
-  when it has acceptance criteria, and without criteria tell me they are mine to write into it
-  first; with tests committed → `/harness:build <ticket>` in a fresh session, unless a comment in
-  which `/harness:build` stopped on a wrong test is newer than the last commit to the ticket's
-  tests (on a `.scratch/` ticket: comes after the last comment `/harness:tests` left there): then
-  `/harness:tests <ticket>` in a new session, which fixes only the tests that comment names.
+- Open tickets → the first unblocked one: a bug that fits one session → `/harness:bugfix <ticket>`;
+  otherwise, without acceptance tests → `/harness:tests <ticket>` when it has acceptance criteria,
+  and without criteria tell me they are mine to write into it first; with tests committed →
+  `/harness:build <ticket>` in a fresh session, unless a comment in which `/harness:build` stopped
+  on a wrong test is newer than the last commit to the ticket's tests (on a `.scratch/` ticket:
+  comes after the last comment `/harness:tests` left there): then `/harness:tests <ticket>` in a
+  new session, which fixes only the tests that comment names.
 - A conversation that just settled work too big for one session → `/to-spec`, then `/to-tickets`,
   then `/harness:wrap` before leaving.
 - An operation this session needed a second time → `/harness:skill <what it does>`.

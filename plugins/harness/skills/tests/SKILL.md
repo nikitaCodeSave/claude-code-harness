@@ -30,9 +30,10 @@ feature: these tests should fail for now. Report the command you ran and its out
 Then look at how they fail. Each test must fail on its own assertion, not on an import error or a
 broken fixture; rewrite any that doesn't. A test of an interface that does not exist yet may fail on
 an assertion that the interface exists; the build shows that the rest can fail. A test that already
-passes means its criterion is already true at this commit — its row in the table below says so,
-instead of keeping a test that cannot fail. If `CLAUDE.md` names another place for acceptance tests,
-use it.
+passes means its criterion is already true only if something that exists at this commit holds it —
+its row in the table below says so, instead of keeping a test that cannot fail; one that passes only
+because the feature does not exist yet stays. If `CLAUDE.md` names another place for acceptance
+tests, use it.
 
 Once the tests are written, and before you commit them, create the branch for $ARGUMENTS if this
 session is on the main branch: `<issue>-<slug>` (`<feature>` for a `.scratch/` tracker), unless `CLAUDE.md`
